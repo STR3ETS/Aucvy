@@ -43,7 +43,10 @@ it('plaatst met --publish een nieuwe kavel met verkooproute', function () {
     expect(Lot::query()->count())->toBe($before + 1)
         ->and($lot->status->isPublic())->toBeTrue()
         ->and($lot->hasValueEstimate())->toBeTrue()
-        ->and($lot->auction()->exists())->toBeTrue();
+        ->and($lot->auction()->exists())->toBeTrue()
+        // Met foto's die bij de titel passen, niet met een lege plaatshouder.
+        ->and($lot->media()->count())->toBeGreaterThanOrEqual(1)
+        ->and($lot->media()->first()->path)->toStartWith('https://images.pexels.com/');
 });
 
 it('stopt met bieden boven het prijsplafond', function () {

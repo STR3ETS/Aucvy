@@ -22,6 +22,7 @@ use App\Models\Category;
 use App\Models\Deposit;
 use App\Models\Lot;
 use App\Models\User;
+use App\Support\DemoPhotos;
 use App\Support\Money\Money;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
@@ -159,8 +160,7 @@ final class SimulateActivity extends Command
     /**
      * Plaatst een nieuwe kavel uit de catalogus: realistische titel, waarde-
      * indicatie met jitter, en een willekeurige verkoopvorm met passende
-     * instellingen. Geen foto's - de eerlijke plaatshouder uit het ontwerp
-     * doet dan zijn werk.
+     * instellingen, en twee demofoto's die bij de titel passen.
      *
      * @param  array<int, User>  $bots
      */
@@ -257,6 +257,9 @@ final class SimulateActivity extends Command
 
             return [$lot, $label];
         });
+
+        // Een kavel zonder foto oogt in een demo kaal: twee passende demofoto's van wat er in de titel staat.
+        DemoPhotos::attach($lot);
 
         $this->line(sprintf(
             '%s  Nieuw geplaatst (%s): "%s" door %s',
