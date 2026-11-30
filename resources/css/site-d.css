@@ -170,11 +170,11 @@
 
 /* ---------- Het logo en het menu van de home ---------- */
 .c.sd .header .brand{display:flex;align-items:center;gap:10px}
-.c.sd .header .brand .mk{overflow:visible}
-.c.sd .header .brand .mk path{stroke-dasharray:40;stroke-dashoffset:0}
-.c.sd .header .brand .mk .gv{transform-box:view-box;transform-origin:8.8px 40.8px}
-.c.sd .header .brand .mk .l2{transform-box:view-box;transform-origin:24px 10px}
-.c.sd .header .brand .mk .dt{transform-box:fill-box;transform-origin:50% 100%}
+.c .brand .mk{overflow:visible}
+.c .brand .mk path{stroke-dasharray:40;stroke-dashoffset:0}
+.c .brand .mk .gv{transform-box:view-box;transform-origin:8.8px 40.8px}
+.c .brand .mk .l2{transform-box:view-box;transform-origin:24px 10px}
+.c .brand .mk .dt{transform-box:fill-box;transform-origin:50% 100%}
 .c.sd .header .nav a{position:relative}
 .c.sd .header .nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:8px;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s var(--sd-ease)}
 .c.sd .header .nav a:hover::after,.c.sd .header .nav a.is-on::after{transform:scaleX(1)}
@@ -182,13 +182,13 @@
 .c.sd .header:is(.is-scrolled,.solid) .nav a::after{background:var(--sd-blue)}
 .c.sd .header:is(.is-scrolled,.solid) .nav a.is-on{background:none;color:var(--sd-ink)}
 @media (prefers-reduced-motion:no-preference){
-  .c.sd .header .brand .mk path{animation:sdDraw .7s var(--sd-ease) both}
-  .c.sd .header .brand .mk .dt{animation:sdDrop .95s cubic-bezier(.3,0,.6,1) .45s both}
-  .c.sd .header .brand span{display:inline-block;animation:sdWord .6s var(--sd-ease) .75s both}
-  .c.sd .header .brand.ready :is(.mk path,.mk .dt,span){animation:none}
-  .c.sd .header .brand.hammer .mk .gv{animation:sdSwing 2.6s linear both}
-  .c.sd .header .brand.hammer .mk .l2{animation:sdHead 2.6s linear both}
-  .c.sd .header .brand.hammer .mk .dt{animation:sdDot 2.6s linear both}
+  .c .brand .mk path{animation:sdDraw .7s var(--sd-ease) both}
+  .c .brand .mk .dt{animation:sdDrop .95s cubic-bezier(.3,0,.6,1) .45s both}
+  .c .brand .mk+span{display:inline-block;animation:sdWord .6s var(--sd-ease) .75s both}
+  .c .brand.ready :is(.mk path,.mk .dt,.mk+span){animation:none}
+  .c .brand.hammer .mk .gv{animation:sdSwing 2.6s linear both}
+  .c .brand.hammer .mk .l2{animation:sdHead 2.6s linear both}
+  .c .brand.hammer .mk .dt{animation:sdDot 2.6s linear both}
 }
 @keyframes sdDraw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
 @keyframes sdDrop{0%{transform:translateY(-34px) scale(.6);opacity:0}18%{opacity:1}45%{transform:translateY(0) scale(1.25,.7)}62%{transform:translateY(-9px) scale(.95,1.08)}78%{transform:translateY(0) scale(1.1,.88)}100%{transform:none;opacity:1}}

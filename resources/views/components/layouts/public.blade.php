@@ -79,7 +79,7 @@
     {{-- Header uit aucvy-home.html. --}}
     <header class="header {{ ($overHero || $showHero) ? '' : 'solid' }}" x-data="{ menu: false }">
         <div class="wrap">
-            <a class="brand" id="brand" href="{{ route('home') }}" aria-label="Aucvy - home">@if ($theme === 'c'){{-- Het logo van de home: de A tekent zich, de stip valt erin en af en toe slaat hij als een veilinghamer. --}}<svg class="mark mk" viewBox="0 0 48 48" fill="none" aria-hidden="true"><g class="gv"><path class="l1" d="M8.8 40.8 L24 10" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path class="l2" d="M24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></g><circle class="dt" cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg><span>Aucvy</span>@else<i></i> Aucvy @endif</a>
+            <a class="brand" data-brand-hammer href="{{ route('home') }}" aria-label="Aucvy - home">@if ($theme === 'c')<x-brand-mark /><span>Aucvy</span>@else<i></i> Aucvy @endif</a>
             <nav class="nav" aria-label="Hoofdnavigatie">
                 @foreach ($navItems as $item)
                     <a href="{{ $item['url'] }}"{!! $item['isActive'] ? ' class="is-on" aria-current="page"' : '' !!}>{{ $item['label'] }}</a>
@@ -197,8 +197,8 @@
     @endif
 
     {{-- De header wordt een witte pil zodra er gescrold wordt, zoals op de home. --}}
-    {{-- Het logo slaat als een veilinghamer: bij aanwijzen, na het intekenen en daarna elke twintig seconden. --}}
-    <script>(function(){var h=document.querySelector('.header');if(!h)return;var f=function(){h.classList.toggle('is-scrolled',window.scrollY>40)};f();window.addEventListener('scroll',f,{passive:true});var b=document.getElementById('brand');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var s=function(){if(document.hidden)return;b.classList.add('ready');b.classList.remove('hammer');void b.offsetWidth;b.classList.add('hammer')};b.addEventListener('pointerenter',s);setTimeout(s,2600);setInterval(s,20000);b.addEventListener('animationend',function(e){if(e.animationName==='sdSwing')b.classList.remove('hammer')})})();</script>
+    <script>(function(){var h=document.querySelector('.header');if(!h)return;var f=function(){h.classList.toggle('is-scrolled',window.scrollY>40)};f();window.addEventListener('scroll',f,{passive:true})})();</script>
+    <x-brand-script />
 
     <x-privacy.cookie-banner />
 

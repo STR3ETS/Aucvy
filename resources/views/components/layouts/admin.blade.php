@@ -99,8 +99,8 @@
 
         {{-- De zijbalk ------------------------------------------------------ --}}
         <aside class="dash-side">
-            <a class="brand" href="{{ route('admin.index') }}" aria-label="Aucvy Backoffice - vandaag">
-                <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>
+            <a class="brand" data-brand-hammer href="{{ route('admin.index') }}" aria-label="Aucvy Backoffice - vandaag">
+                <x-brand-mark /><span>Aucvy</span>
             </a>
 
             <div class="dash-profile" aria-label="Ingelogd als {{ $user->name }}">
@@ -136,7 +136,7 @@
             <div class="dash-top">
                 <div class="dash-top-row">
                     <a class="brand" href="{{ route('admin.index') }}" aria-label="Aucvy Backoffice">
-                        <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>
+                        <x-brand-mark />
                         Backoffice
                     </a>
                     <form method="POST" action="{{ route('logout') }}">
@@ -203,5 +203,6 @@
             </main>
         </div>
     </div>
+    <x-brand-script />
 </body>
 </html>

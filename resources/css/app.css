@@ -42,6 +42,12 @@
  */
 @import './site-d.css' layer(components);
 
+/*
+ | Het dashboard, het beheer en Kavel plaatsen in dezelfde stijl: alleen onder
+ | body.c.dash en body.c.funnel. Zie dash-d.css.
+ */
+@import './dash-d.css' layer(components);
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';

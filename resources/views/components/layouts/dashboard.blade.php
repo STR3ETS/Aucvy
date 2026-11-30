@@ -106,8 +106,8 @@
         {{-- De zijbalk ------------------------------------------------------ --}}
         <aside class="dash-side">
             {{-- Alleen het beeldmerk; de naam staat al overal in de bovenbalk. --}}
-            <a class="brand" href="{{ route('home') }}" aria-label="Aucvy - home">
-                <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>
+            <a class="brand" data-brand-hammer href="{{ route('home') }}" aria-label="Aucvy - home">
+                <x-brand-mark /><span>Aucvy</span>
             </a>
 
             {{-- De profielkaart: wie je bent en of je geverifieerd bent. --}}
@@ -162,7 +162,7 @@
             <div class="dash-top">
                 <div class="dash-top-row">
                     <a class="brand" href="{{ route('home') }}" aria-label="Aucvy - home">
-                        <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>
+                        <x-brand-mark />
                         Aucvy
                     </a>
                     <form method="POST" action="{{ route('logout') }}">
@@ -179,8 +179,8 @@
             </div>
 
             {{-- Het navy vlak: de bovenbalk ligt er doorzichtig op, de band eronder. --}}
-            <div class="dash-hero{{ $hasTiles ? '' : ' no-tiles' }}" style="background-image:url('{{ asset('images/design/dash-head.png') }}')">
-            {{-- De achtergrond is het verloop uit het ontwerp van november (images/design/dash-head.png): navy links, blauw rechts, zonder beweging. --}}
+            <div class="dash-hero{{ $hasTiles ? '' : ' no-tiles' }}">
+            {{-- Marine met stippen en een blauwe gloed, zoals de kopband van de website (dash-d.css). --}}
 
             <header class="dash-bar">
                 {{-- Eén kruimelpad, in de bovenbalk: Dashboard, dan het pad van de pagina (slot crumbs) of anders de titel. --}}
@@ -260,6 +260,7 @@
     <x-dashboard.notifications-drawer :unread="$unreadCount" />
 
     <x-ivy.launcher :lot="$ivyLot ?? null" :page="$ivyPage ?? (request()->route()?->getName() ?? 'dashboard')" />
+    <x-brand-script />
     {!! $pageScripts !!}
 </body>
 </html>

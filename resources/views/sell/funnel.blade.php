@@ -61,9 +61,8 @@
 
         {{-- De balk bovenin: het logo, de acht stappen en rechts de compleetheid, de concepten en sluiten. --}}
         <header class="fn-bar">
-            <a class="fn-brand" href="{{ route('home') }}" aria-label="Aucvy - home">
-                <svg width="20" height="20" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>
-                <span class="fn-brand-name">Aucvy</span>
+            <a class="fn-brand brand" data-brand-hammer href="{{ route('home') }}" aria-label="Aucvy - home">
+                <x-brand-mark :size="24" /><span class="fn-brand-name">Aucvy</span>
             </a>
 
             {{-- De acht stappen op een rij (briefing 13.4): klikbaar; wat achter je ligt krijgt een vinkje. --}}

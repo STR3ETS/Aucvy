@@ -343,7 +343,7 @@
 <tr><td>Ondergrond</td><td>#f4f5f9</td><td class="now">#e8ecf4, iets grijzer</td><td>#f4f5f9, kaarten wit</td></tr>
 <tr><td>Kopband</td><td>Marine met stippen en een blauwe gloed</td><td class="now">Navy verloop met beeld (dash-head.png)</td><td>Marine vlak met stippen, hoeken 28 tot 32px</td></tr>
 <tr><td>Koppen</td><td>500, -0,05em, groot</td><td class="now">800, -0,02em</td><td>Paginakop 500, kaartkop 600; vet alleen voor bedragen</td></tr>
-<tr><td>Hoofdknop</td><td>Inkt op licht, wit op blauw; 54px, 600</td><td class="now">Blauw, 44px, 700</td><td>Inkt voor de hoofdknop, blauw alleen voor bieden, kopen, betalen en zoeken</td></tr>
+<tr><td>Hoofdknop</td><td>Inkt op licht, wit op blauw; 54px, 600</td><td class="now">Blauw, 44px, 700</td><td>Eén blauwe knop per scherm voor wat eerst moet (betalen, bieden, verder); de rest inkt of wit met lijn, allemaal pillen</td></tr>
 <tr><td>Kaart</td><td>Hoeken 28px (paneel) of 14px (lijstkaart), blauwe lange schaduw</td><td class="now">Hoeken 16px, korte grijze schaduw</td><td>Panelen 20 tot 28px, rijen 14px, schaduw uit hoofdstuk 06</td></tr>
 <tr><td>Labels</td><td>Pil met stip, wit met lijn op licht</td><td class="now">Gekleurde tag zonder stip</td><td>Sectielabels als pil met stip; status blijft gekleurd</td></tr>
 <tr><td>Bovenkop</td><td>11 tot 12px, 700, hoofdletters, +0,12em</td><td class="now">12px, 800, +0,08em</td><td>Zoals de home</td></tr>

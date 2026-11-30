@@ -1,0 +1,127 @@
+/*
+ | Het dashboard, het beheer en Kavel plaatsen in de stijl van de home
+ | (ontwerp D, /brandbook hoofdstuk 14). De opbouw en de eenvoudsregels
+ | blijven (één blauwe knop per scherm, tegels als filter); deze laag geeft de
+ | bestaande bouwstenen de kleuren, vormen, schaduw en beweging van de home.
+ | Alles hangt aan .c.dash (dashboard en beheer) en .c.funnel (Kavel plaatsen).
+ */
+.c:is(.dash,.funnel){
+  --sd-deep:#132a7c;--sd-blue:#2f6bff;--sd-ink:#0e1526;--sd-dim:#4b556e;--sd-line:rgba(14,21,38,.1);
+  --sd-shadow:0 1px 2px rgba(14,21,38,.04),0 26px 50px -38px rgba(31,65,155,.4);
+  --sd-ease:cubic-bezier(.22,.9,.3,1);
+  --sd-glow:radial-gradient(closest-side,rgba(96,140,255,.42),rgba(96,140,255,0) 70%);
+  --sd-dots:radial-gradient(rgba(255,255,255,.2) 1.2px,transparent 1.9px);
+  --d-floor:#f4f5f9;--d-inset:#f5f7fb;--d-lift:var(--sd-shadow);
+  background:#f4f5f9;color:var(--sd-ink)
+}
+
+/* ---------- Zijbalk: wit paneel, het logo van de home, menu als pillen ---------- */
+.c.dash .dash-side{border:1px solid var(--sd-line);border-radius:28px;box-shadow:var(--sd-shadow)}
+.c.dash .dash-side .brand{gap:10px;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--sd-ink)}
+.c.dash .dash-side .brand .mark{width:28px;height:28px;color:var(--sd-blue)}
+.c.dash .dash-top .brand .mark{color:var(--sd-blue)}
+/* Geen intekenen bij elke pagina: in het dashboard staat het logo er meteen en slaat het alleen af en toe als hamer. */
+.c:is(.dash,.funnel) .brand:not(.hammer) :is(.mk path,.mk .dt,.mk+span){animation:none}
+.c.dash .dash-profile{border-radius:18px;background:#f4f5f9;transition:background-color .2s}
+.c.dash .dash-profile:hover{background:#eaf0ff}
+.c.dash .dash-profile .avatar{background:var(--sd-deep)}
+.c.dash .dash-profile .badge{background:var(--sd-blue)}
+.c.dash .dash-nav-label{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--sd-dim)}
+.c.dash .dash-nav a{border-radius:999px;font-weight:500;transition:background-color .2s,color .2s,transform .18s var(--sd-ease)}
+.c.dash .dash-nav a:hover{background:#f4f5f9;transform:translateX(3px)}
+.c.dash .dash-nav a.is-on{background:#eaf0ff;color:#1f419b;font-weight:600;transform:none}
+.c.dash .dash-nav a .count{background:var(--sd-blue)}
+.c.dash .dash-side-foot .btn{min-height:48px;border-radius:999px;background:var(--sd-ink);border-color:var(--sd-ink);color:#fff;font-size:15px;font-weight:600}
+.c.dash .dash-side-foot .btn:hover{background:#26304a;border-color:#26304a}
+
+/* ---------- Kopband: marine met stippen en een blauwe gloed ---------- */
+.c.dash .dash-hero{position:relative;isolation:isolate;border-radius:28px;background:var(--sd-deep) radial-gradient(1000px 560px at 18% -40%,rgba(96,140,255,.55),rgba(96,140,255,0) 70%) !important}
+.c.dash .dash-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:var(--sd-dots);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 95%);mask-image:linear-gradient(180deg,#000 10%,transparent 95%);opacity:.55;pointer-events:none;z-index:0}
+.c.dash .dash-band h1{font-size:clamp(30px,3.2vw,46px);font-weight:500;letter-spacing:-.05em;line-height:1.04;text-wrap:balance}
+.c.dash .dash-band .lead{color:#e3eaff;font-size:16.5px}
+.c.dash .dash-band .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:6px 13px 6px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.c.dash .dash-band .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;flex:none}
+.c.dash .dash-crumbs{font-size:13.5px}
+.c.dash .dash-band :is(.btn-primary,.btn-white,.d-btn:not(.d-btn-secondary)){background:#fff;border-color:#fff;color:var(--sd-ink)}
+.c.dash .dash-band :is(.btn-outline,.btn-ghost,.btn-outline-white,.d-btn-secondary){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24);color:#fff}
+.c.dash .dash-band :is(.btn-outline,.btn-ghost,.btn-outline-white,.d-btn-secondary):hover{background:rgba(255,255,255,.22)}
+.c.dash :is(.dash-search,.dash-bar-link){border-radius:999px}
+.c.dash .dash-bar-link.dash-bell{border-radius:50%}
+
+/* ---------- Tegels: wit, een fijne lijn, de lange blauwe schaduw ---------- */
+.c.dash .d-tile{padding:18px 20px;border:1px solid var(--sd-line);border-radius:22px;box-shadow:var(--sd-shadow);transition:transform .22s var(--sd-ease),border-color .2s,box-shadow .2s}
+.c.dash a.d-tile:hover,.c.dash .d-tile:is(a,button):hover{transform:translateY(-3px);border-color:rgba(47,107,255,.5)}
+.c.dash .d-tile.is-on{border-color:var(--sd-blue);box-shadow:0 0 0 1.5px var(--sd-blue) inset,var(--sd-shadow)}
+.c.dash .d-tile-label{font-size:13.5px;font-weight:600;color:var(--sd-dim)}
+.c.dash .d-tile-value{font-size:32px;font-weight:600;letter-spacing:-.04em}
+
+/* ---------- Kaarten: hoeken 24px voor panelen, 16px voor rijen ---------- */
+.c.dash :is(.d-card,.d-col-aside,.feed,.d-datatable,.d-notifs,.d-profilecard,.d-thread,.d-side-card,.d-sheet,.d-admintable,.d-lottable){border:1px solid var(--sd-line);border-radius:24px;box-shadow:var(--sd-shadow)}
+.c.dash :is(.d-listrow,.d-lot,.d-salecard,.d-navtile,.d-conv){border:1px solid var(--sd-line);border-radius:16px;box-shadow:var(--sd-shadow)}
+.c.dash :is(.d-card,.feed,.d-col-aside) :is(.d-card,.d-listrow,.d-lot,.d-datatable,.d-lottable){border-color:transparent;box-shadow:none}
+.c.dash .d-col-aside.is-stack{border:0;box-shadow:none}
+.c.dash .d-col-aside.is-stack>*{border-radius:24px}
+.c.dash .d-card{padding:24px}
+.c.dash .d-navtile{transition:transform .22s var(--sd-ease),border-color .2s}
+.c.dash .d-navtile:hover{transform:translateY(-3px);border-color:rgba(47,107,255,.5)}
+.c.dash .d-convlist .d-conv{border:0;box-shadow:none}
+
+/* ---------- Koppen: paginakop 500, kaartkop 600; vet alleen voor bedragen ---------- */
+.c:is(.dash,.funnel) .d-h2{font-size:20px;font-weight:600;letter-spacing:-.03em}
+.c:is(.dash,.funnel) .d-h2-page{font-size:24px;font-weight:500;letter-spacing:-.04em}
+.c.dash .dash-body :is(h2,h3):not([class]){font-weight:600;letter-spacing:-.03em}
+.c:is(.dash,.funnel) .d-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 6px 10px;border:1px solid var(--sd-line);border-radius:999px;background:#fff;color:var(--sd-ink);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.c:is(.dash,.funnel) .d-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sd-blue);flex:none}
+
+/* ---------- Knoppen: pillen met de veer van de home ---------- */
+.c:is(.dash,.funnel) :is(.btn,.d-btn){border-radius:999px;font-weight:600;transition:transform .18s var(--sd-ease),background-color .15s,border-color .15s,box-shadow .18s,color .15s}
+.c:is(.dash,.funnel) :is(.btn,.d-btn):hover{transform:translateY(-1px)}
+.c:is(.dash,.funnel) :is(.btn,.d-btn):active{transform:scale(1.03,.94);transition-duration:.07s}
+.c:is(.dash,.funnel) .d-btn-sq{border-radius:999px}
+.c:is(.dash,.funnel) .d-btn:not(.d-btn-secondary,.d-btn-dark):hover{box-shadow:0 14px 30px -14px rgba(47,107,255,.7)}
+.c:is(.dash,.funnel) .d-btn-dark{background:var(--sd-ink);border-color:var(--sd-ink)}
+.c.dash .dash-body .btn-primary{background:var(--sd-ink);border-color:var(--sd-ink);color:#fff}
+.c.dash .dash-body .btn-primary:hover{background:#26304a;border-color:#26304a}
+.c:is(.dash,.funnel) .d-chip{transition:border-color .15s,color .15s,background-color .15s,transform .18s var(--sd-ease)}
+.c:is(.dash,.funnel) .d-chip.is-on{background:var(--sd-blue);border-color:var(--sd-blue);color:#fff}
+.c:is(.dash,.funnel) .d-chip:not(.is-on):hover{border-color:var(--sd-blue);color:var(--sd-blue)}
+.c:is(.dash,.funnel) .d-seg{border-color:var(--sd-line);background:#fff;box-shadow:var(--sd-shadow)}
+.c:is(.dash,.funnel) .d-seg .is-on{background:var(--sd-ink)}
+
+/* ---------- Velden: hoeken 14px, focus met een blauwe gloed; zoeken als pil ---------- */
+.c:is(.dash,.funnel) :is(.d-input,.d-select,.fn-input,.fn-textarea,.dash-body input:is([type=text],[type=email],[type=number],[type=tel],[type=url],[type=password],[type=date],[type=datetime-local],:not([type])),.dash-body select,.dash-body textarea){border-radius:14px;border-color:rgba(14,21,38,.16);transition:border-color .15s,box-shadow .15s}
+.c:is(.dash,.funnel) :is(.d-input,.d-select,.dash-body input,.dash-body select,.dash-body textarea,.fn-page input,.fn-page textarea,.fn-page select):focus{outline:none;border-color:var(--sd-blue);box-shadow:0 0 0 4px rgba(47,107,255,.16)}
+.c.dash .dash-body input[type=search]{border-radius:999px}
+
+/* ---------- Voettekst: marine met stippen ---------- */
+.c.dash .d-foot{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;background:var(--sd-deep) radial-gradient(700px 300px at 85% -40%,rgba(96,140,255,.5),transparent 70%)}
+.c.dash .d-foot::after{content:"";position:absolute;inset:0;background-image:var(--sd-dots);background-size:26px 26px;opacity:.4;pointer-events:none;z-index:-1}
+.c.dash .d-foot-brand span,.c.dash .d-foot a{color:#e3eaff}
+
+/* ---------- Kavel plaatsen: de zachte vloer, losse kaarten, de veer ---------- */
+.c.funnel .fn-bar{background:rgba(244,245,249,.86);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.c.funnel .fn-brand{gap:9px;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--sd-ink)}
+.c.funnel .fn-brand .mark{width:24px;height:24px;color:var(--sd-blue)}
+.c.funnel .fn-question h1{font-weight:500;letter-spacing:-.05em;line-height:1.04;font-size:clamp(32px,4.4vw,56px)}
+.c.funnel .fn-question p{color:var(--sd-dim)}
+.c.funnel :is(.fn-block,.fn-sidecard){border:1px solid var(--sd-line);border-radius:24px;box-shadow:var(--sd-shadow)}
+.c.funnel .fn-block{padding:26px}
+.c.funnel .fn-stepper{border:1px solid var(--sd-line);border-radius:999px;box-shadow:var(--sd-shadow)}
+.c.funnel .fn-option{border-radius:18px;transition:transform .22s var(--sd-ease),border-color .2s,background-color .2s,box-shadow .2s}
+.c.funnel .fn-option:hover{transform:translateY(-2px);border-color:rgba(47,107,255,.5)}
+.c.funnel .fn-option.is-on{border-color:var(--sd-blue);background:#eaf0ff}
+.c.funnel :is(.fn-check.is-card,.fn-lotcard,.fn-drop){border-radius:18px}
+.c.funnel .fn-note{border-radius:16px}
+.c.funnel .fn-bar-btn{min-height:40px;transition:border-color .15s,transform .18s var(--sd-ease)}
+.c.funnel .fn-bar-btn:hover{transform:translateY(-1px)}
+
+@media (prefers-reduced-motion:reduce){
+  .c:is(.dash,.funnel) :is(.btn,.d-btn,.d-tile,.d-navtile,.dash-nav a,.fn-option,.d-chip){transition:none}
+  .c:is(.dash,.funnel) :is(.btn,.d-btn,.d-tile,.d-navtile,.fn-option):hover,.c.dash .dash-nav a:hover{transform:none}
+}
+@media (max-width:980px){
+  .c.dash .dash-hero{border-radius:22px}
+  .c.dash .dash-band h1{font-size:clamp(28px,7vw,36px)}
+  .c.dash .d-tile-value{font-size:24px;white-space:nowrap}
+}
+@media (max-width:560px){.c.dash .d-tile{padding:16px}.c.dash .d-tile-value{font-size:20px}}
