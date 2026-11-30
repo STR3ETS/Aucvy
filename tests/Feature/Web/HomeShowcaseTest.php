@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\ValueConfidence;
 use App\Models\Auction;
 use App\Models\Lot;
+use App\Models\User;
 
 /*
 | De home in ontwerp D ("Word zelf veilingmeester") en het brandbook dat
@@ -48,6 +49,15 @@ it('linkt de knoppen en de voettekst naar de echte pagina\'s', function () {
         ->assertSee('action="'.route('lots.index').'"', escape: false)
         ->assertSee('<title>Aucvy: word zelf veilingmeester, zonder opgeld</title>', escape: false)
         ->assertSee('"@type":"FAQPage"', escape: false);
+});
+
+it('wijst een ingelogde bezoeker naar het dashboard in plaats van naar inloggen', function () {
+    $this->actingAs(User::factory()->create())
+        ->get('/')
+        ->assertOk()
+        ->assertSee('href="'.route('dashboard').'"', escape: false)
+        ->assertSee('href="'.route('account.settings').'"', escape: false)
+        ->assertDontSee('href="'.route('login').'"', escape: false);
 });
 
 it('laat de eerdere ontwerpen bereikbaar via de url', function () {

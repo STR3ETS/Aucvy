@@ -76,7 +76,7 @@
 <a href="#reviews">Reviews</a>
 <a href="#vragen">Vragen</a>
 </nav>
-<div class="top-cta">@auth<a class="login" href="{{ route('dashboard') }}">Dashboard</a>@else<a class="login" href="{{ route('login') }}">Inloggen</a>@endauth<a class="btn btn-white btn-sm" href="{{ route('sell') }}">Start uw veiling</a></div>
+<div class="top-cta">@auth<a class="login" href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Dashboard</a>@else<a class="login" href="{{ route('login') }}">Inloggen</a>@endauth<a class="btn btn-white btn-sm" href="{{ route('sell') }}">Start uw veiling</a></div>
 </div>
 </header>
 
@@ -444,12 +444,12 @@
 <li>Betaling automatisch afgehandeld</li>
 </ul>
 </div>
-<nav aria-label="Ontdek"><h3>Ontdek</h3><a href="{{ route('lots.index') }}">Live veilingen</a><a href="{{ route('lots.buy-now') }}">Direct kopen</a><a href="{{ route('categories.index') }}">Categorieën</a></nav><nav aria-label="Verkopen"><h3>Verkopen</h3><a href="{{ route('business') }}">Zakelijk verkopen</a><a href="{{ route('sell') }}">Kavel plaatsen</a><a href="{{ route('selling.guide') }}">Verkooproute</a><a href="{{ route('pricing') }}">Prijzen</a></nav><nav aria-label="Hulp"><h3>Hulp</h3><a href="{{ route('assurance') }}">Zekerheid</a><a href="{{ route('faq') }}">Veelgestelde vragen</a><a href="{{ route('blog.index') }}">Blog</a><a href="{{ route('contact') }}">Contact</a></nav><nav aria-label="Account"><h3>Account</h3><a href="{{ route('login') }}">Inloggen</a><a href="{{ route('register') }}">Registreren</a></nav>
+<nav aria-label="Ontdek"><h3>Ontdek</h3><a href="{{ route('lots.index') }}">Live veilingen</a><a href="{{ route('lots.buy-now') }}">Direct kopen</a><a href="{{ route('categories.index') }}">Categorieën</a><a href="{{ route('how-it-works') }}#kopen">Hoe bieden werkt</a></nav><nav aria-label="Verkopen"><h3>Verkopen</h3><a href="{{ route('business') }}">Zakelijk verkopen</a><a href="{{ route('sell') }}">Kavel plaatsen</a><a href="{{ route('selling.guide') }}">Verkooproute</a><a href="{{ route('pricing') }}">Prijzen</a><a href="{{ route('verification.overview') }}">Verificatie</a></nav><nav aria-label="Hulp"><h3>Hulp</h3><a href="{{ route('assurance') }}">Zekerheid</a><a href="{{ route('faq') }}">Veelgestelde vragen</a><a href="{{ route('blog.index') }}">Blog</a><a href="{{ route('contact') }}">Contact</a></nav><nav aria-label="Account"><h3>Account</h3>@auth<a href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Dashboard</a><a href="{{ route('account.settings') }}">Instellingen</a>@else<a href="{{ route('login') }}">Inloggen</a><a href="{{ route('register') }}">Registreren</a>@endauth</nav>
 </div>
 <div class="foot-bar">
 <span>© {{ now()->year }} Aucvy B.V.</span>
 <div><a href="{{ route('legal.terms') }}">Voorwaarden</a><a href="{{ route('legal.privacy') }}">Privacy</a><a href="{{ route('legal.cookies') }}">Cookies</a></div>
-<span>Gebouwd door Eazyonline</span>
+<span>Gebouwd door <a href="https://eazyonline.nl" target="_blank" rel="noopener noreferrer">Eazyonline</a></span>
 </div>
 </div>
 </footer>
