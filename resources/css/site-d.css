@@ -147,7 +147,7 @@
 }
 
 /* ---------- Donkere vlakken: marine in plaats van bijna-zwart ---------- */
-.c.sd :is(.d-rate.is-dark,.d-compare article.is-dark,.d-facts-band,.d-blogcard.is-dark,.d-catgrid .more,.d-pay,.d-home-facts,.d-article-body blockquote){background:var(--sd-deep);border-color:var(--sd-deep)}
+.c.sd :is(.d-rate.is-dark,.d-compare article.is-dark,.d-blogcard.is-dark,.d-catgrid .more,.d-pay,.d-home-facts,.d-article-body blockquote){background:var(--sd-deep);border-color:var(--sd-deep)}
 .c.sd .d-rate.is-dark{box-shadow:0 30px 60px -30px rgba(19,42,124,.7)}
 .c.sd :is(.d-seg .is-on,.d-home-tabs button.is-on){background:var(--sd-ink)}
 
@@ -167,3 +167,227 @@
 .c.sd .auth-head h1{font-weight:500;letter-spacing:-.045em}
 .c.sd .auth-head .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 11px;border:1px solid var(--sd-line);border-radius:999px;background:#fff;color:var(--sd-ink);font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none}
 .c.sd .auth-head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sd-blue);flex:none}
+
+/* ---------- Het logo en het menu van de home ---------- */
+.c.sd .header .brand{display:flex;align-items:center;gap:10px}
+.c.sd .header .brand .mk{overflow:visible}
+.c.sd .header .brand .mk path{stroke-dasharray:40;stroke-dashoffset:0}
+.c.sd .header .brand .mk .gv{transform-box:view-box;transform-origin:8.8px 40.8px}
+.c.sd .header .brand .mk .l2{transform-box:view-box;transform-origin:24px 10px}
+.c.sd .header .brand .mk .dt{transform-box:fill-box;transform-origin:50% 100%}
+.c.sd .header .nav a{position:relative}
+.c.sd .header .nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:8px;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s var(--sd-ease)}
+.c.sd .header .nav a:hover::after,.c.sd .header .nav a.is-on::after{transform:scaleX(1)}
+.c.sd .header .nav a.is-on{background:none}
+.c.sd .header:is(.is-scrolled,.solid) .nav a::after{background:var(--sd-blue)}
+.c.sd .header:is(.is-scrolled,.solid) .nav a.is-on{background:none;color:var(--sd-ink)}
+@media (prefers-reduced-motion:no-preference){
+  .c.sd .header .brand .mk path{animation:sdDraw .7s var(--sd-ease) both}
+  .c.sd .header .brand .mk .dt{animation:sdDrop .95s cubic-bezier(.3,0,.6,1) .45s both}
+  .c.sd .header .brand span{display:inline-block;animation:sdWord .6s var(--sd-ease) .75s both}
+  .c.sd .header .brand.ready :is(.mk path,.mk .dt,span){animation:none}
+  .c.sd .header .brand.hammer .mk .gv{animation:sdSwing 2.6s linear both}
+  .c.sd .header .brand.hammer .mk .l2{animation:sdHead 2.6s linear both}
+  .c.sd .header .brand.hammer .mk .dt{animation:sdDot 2.6s linear both}
+}
+@keyframes sdDraw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes sdDrop{0%{transform:translateY(-34px) scale(.6);opacity:0}18%{opacity:1}45%{transform:translateY(0) scale(1.25,.7)}62%{transform:translateY(-9px) scale(.95,1.08)}78%{transform:translateY(0) scale(1.1,.88)}100%{transform:none;opacity:1}}
+@keyframes sdWord{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes sdHead{0%{transform:translate(0,0) rotate(0deg) rotate(63.7deg) scale(1,1) rotate(-63.7deg);animation-timing-function:cubic-bezier(.34,1.4,.64,1)}
+ 16%,80%{transform:translate(-8.6px,-4.2px) rotate(-37.4deg) rotate(63.7deg) scale(.5,1) rotate(-63.7deg);animation-timing-function:cubic-bezier(.34,1.3,.64,1)}
+ 100%{transform:translate(0,0) rotate(0deg) rotate(63.7deg) scale(1,1) rotate(-63.7deg)}}
+@keyframes sdSwing{0%,16%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.3,0,.3,1)}
+ 31%{transform:rotate(-22deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
+ 40%{transform:rotate(38deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+ 48%{transform:rotate(22deg);animation-timing-function:cubic-bezier(.6,0,.9,.4)}
+ 55%{transform:rotate(38deg);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+ 64%,80%{transform:rotate(30deg);animation-timing-function:cubic-bezier(.34,1.3,.64,1)}
+ 100%{transform:rotate(0deg)}}
+@keyframes sdDot{0%{transform:translate(0,0) scale(1,1);animation-timing-function:cubic-bezier(.34,1.3,.64,1)}
+ 16%,38%{transform:translate(15px,6.5px) scale(1.35,.62)}
+ 40%{transform:translate(15px,6.5px) scale(1.7,.38)}
+ 46%,53%{transform:translate(15px,6.5px) scale(1.35,.62)}
+ 55%{transform:translate(15px,6.5px) scale(1.6,.42)}
+ 62%,80%{transform:translate(15px,6.5px) scale(1.35,.62);animation-timing-function:cubic-bezier(.34,1.3,.64,1)}
+ 100%{transform:translate(0,0) scale(1,1)}}
+
+/* ---------- Ritme: elk blok op dezelfde afstand, vlakken raken elkaar nooit ---------- */
+.c.sd .page-body:has(>.d-sec){padding-top:96px}
+.c.sd .page-body:has(>.d-sec)>*{margin-bottom:0}
+.c.sd .page-body:has(>.d-sec)>*+*{margin-top:120px}
+.c.sd .page-body:has(>.d-sec) .d-sec{padding-top:0 !important;padding-bottom:0}
+.c.sd .page-body:has(>.d-sec)>:is(.d-band-grey,.d-stepsband,.d-routeband,.d-cta,.sd-panel){padding-block:88px !important}
+/* Een lichter vlak is een afgeronde witte kaart binnen de kolom, nooit een band over de volle breedte. */
+.c.sd .d-band-grey,.c.sd .d-band-grey.d-bleed{margin-inline:0;padding-inline:clamp(24px,5vw,64px);border:1px solid var(--sd-line);border-radius:32px;background:#fff;box-shadow:var(--sd-shadow)}
+.c.sd .d-band-grey :is(.d-cards3>div,.d-faq-item){background:#f7f8fc;box-shadow:none}
+@media (max-width:980px){
+  .c.sd .page-body:has(>.d-sec){padding-top:64px}
+  .c.sd .page-body:has(>.d-sec)>*+*{margin-top:80px}
+  .c.sd .page-body:has(>.d-sec)>:is(.d-band-grey,.d-stepsband,.d-routeband,.d-cta,.sd-panel){padding-block:56px !important}
+}
+
+/* ---------- Twee knoppen onder elke sectie ---------- */
+.c.sd .sd-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:36px}
+.c.sd .sd-actions.is-center{justify-content:center}
+.c.sd .sd-actions .btn-outline{background:#fff;border:1px solid rgba(14,21,38,.16);color:var(--sd-ink)}
+.c.sd .sd-actions .btn-outline:hover{border-color:var(--sd-ink)}
+
+/* ---------- Zwevende kaarten in de paginakop ---------- */
+.c.sd .page-hero-row:has(.sd-floats){align-items:center;flex-wrap:nowrap;gap:48px}
+.c.sd .page-hero-row:has(.sd-floats)>.page-actions{flex:0 1 520px;min-width:0;justify-content:flex-end}
+.c.sd .page-hero:has(.sd-floats){padding-bottom:88px}
+.sd-floats{position:relative;width:100%;max-width:520px;height:400px;color:#0e1526;pointer-events:none}
+.sd-floats::before{content:"";position:absolute;left:12%;top:8%;width:76%;height:84%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,160,255,.45),rgba(120,160,255,0));filter:blur(10px)}
+.sd-fc{position:absolute;padding:16px;border:1px solid rgba(255,255,255,.7);border-radius:20px;background:#fff;box-shadow:0 2px 4px rgba(4,10,40,.12),0 34px 60px -24px rgba(4,10,40,.6);font-size:13.5px;line-height:1.35}
+.sd-fc.p1{left:0;top:10px;width:min(280px,57%);z-index:1}
+.sd-fc.p2{right:0;top:170px;width:min(228px,45%);z-index:3}
+.sd-fc.p3{left:20px;bottom:6px;width:min(250px,50%);z-index:2}
+.sd-fc.is-dark{border-color:rgba(255,255,255,.16);background:rgba(13,24,74,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff}
+.sd-fc-img{display:block;width:100%;height:132px;margin-bottom:12px;border-radius:12px;object-fit:cover;background:#e9edf7}
+.sd-fc-row{display:flex;align-items:center;gap:12px}
+.sd-fc-row+.sd-fc-row{margin-top:10px}
+.sd-fc-sb{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sd-fc-ic{display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#eaf0ff;color:#2f6bff}
+.sd-fc-ic.is-ok{background:#e3f7ee;color:#15803d}
+.sd-fc-ic.is-deep{background:#132a7c;color:#fff}
+.sd-fc-k{display:block;font-size:12px;font-weight:600;color:#4b556e}
+.sd-fc.is-dark .sd-fc-k{color:#c9d6ff}
+.sd-fc-t{display:block;font-size:15px;font-weight:700;letter-spacing:-.015em}
+.sd-fc-v{display:block;font-size:26px;font-weight:600;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+.sd-fc-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#eaf0ff;color:#1f419b;font-size:12px;font-weight:700;white-space:nowrap}
+.sd-fc-pill.is-live{background:#e3f7ee;color:#15803d}
+.sd-fc-pill.is-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;animation:sdPulse 1.6s ease-out infinite}
+.sd-fc-bar{position:relative;height:8px;margin-top:10px;border-radius:999px;background:#e9edf7;overflow:hidden}
+.sd-fc-bar i{position:absolute;inset:0 auto 0 0;width:var(--w,60%);border-radius:inherit;background:linear-gradient(90deg,#2f6bff,#7aa2ff);transform-origin:left;animation:sdGrow 1.6s cubic-bezier(.22,.9,.3,1) .9s both}
+.sd-fc.is-dark .sd-fc-bar{background:rgba(255,255,255,.16)}
+.sd-fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sd-fc-chips span{padding:5px 10px;border:1px solid rgba(14,21,38,.1);border-radius:999px;background:#f7f8fc;font-size:12px;font-weight:600}
+.sd-fc-list{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.sd-fc-list li{display:flex;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid rgba(14,21,38,.08)}
+.sd-fc.is-dark .sd-fc-list li{border-color:rgba(255,255,255,.14)}
+.sd-fc-list b{font-variant-numeric:tabular-nums}
+.sd-fc-faces{display:flex}
+.sd-fc-faces img{width:32px;height:32px;margin-left:-8px;border:2px solid #fff;border-radius:50%;object-fit:cover}
+.sd-fc-faces img:first-child{margin-left:0}
+@media (prefers-reduced-motion:no-preference){
+  .sd-fc{animation:sdIn .8s cubic-bezier(.22,.9,.3,1) .1s both,sdFloat 7s ease-in-out .9s infinite alternate}
+  .sd-fc.p2{animation:sdIn .8s cubic-bezier(.22,.9,.3,1) .35s both,sdFloat 6s ease-in-out 1.2s infinite alternate-reverse}
+  .sd-fc.p3{animation:sdIn .8s cubic-bezier(.22,.9,.3,1) .6s both,sdFloat 8s ease-in-out 1.5s infinite alternate}
+  .sd-fc .sd-pop{animation:sdPop 6s cubic-bezier(.22,.9,.3,1) 2s infinite}
+}
+@keyframes sdIn{from{translate:0 26px;scale:.96}to{translate:0 0;scale:1}}
+@keyframes sdFloat{from{transform:translateY(-7px) rotate(-.6deg)}to{transform:translateY(9px) rotate(.7deg)}}
+@keyframes sdGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes sdPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 9px rgba(34,197,94,0)}}
+@keyframes sdPop{0%,70%,100%{transform:none}76%{transform:scale(1.08)}84%{transform:scale(.97)}}
+@media (max-width:980px){
+  .c.sd .page-hero-row:has(.sd-floats){flex-wrap:wrap;gap:36px}
+  .c.sd .page-hero-row:has(.sd-floats)>.page-actions{flex-basis:100%;justify-content:center}
+}
+@media (max-width:620px){.c.sd .page-hero-row:has(.sd-floats)>.page-actions{display:none}}
+
+/* De afspraken onder de veilingen: een lichte kaart, zodat hij niet tegen de marine afsluiter plakt. */
+.c.sd .d-facts-band{margin-top:120px;padding:64px clamp(24px,5vw,64px);border:1px solid var(--sd-line);border-radius:32px;background:#fff;color:var(--sd-ink);box-shadow:var(--sd-shadow)}
+.c.sd .d-facts-band h2{font-weight:500;letter-spacing:-.05em;max-width:18ch;color:var(--sd-ink)}
+.c.sd .d-facts-band .g{background:none;-webkit-text-fill-color:currentColor;color:var(--sd-blue)}
+.c.sd .d-facts-grid b{font-weight:600;background:none;-webkit-text-fill-color:currentColor;color:var(--sd-deep)}
+.c.sd .d-facts-grid span{color:var(--sd-dim)}
+.c.sd .d-facts-band+.cta-band{margin-top:120px !important}
+@media (max-width:980px){.c.sd .d-facts-band{margin-top:80px;padding:40px 24px}.c.sd .d-facts-band+.cta-band{margin-top:80px !important}}
+
+/* ---------- Een marine vlak als sectie (Hoe het werkt, deel 2) ---------- */
+.c.sd .sd-panel{position:relative;overflow:hidden;isolation:isolate;padding-inline:clamp(24px,5vw,64px);border-radius:32px;background:var(--sd-deep);color:#fff}
+.c.sd .sd-panel::before{content:"";position:absolute;left:50%;top:-40%;width:140%;height:120%;margin-left:-70%;border-radius:50%;background:var(--sd-glow);pointer-events:none;z-index:-1}
+.c.sd .sd-panel::after{content:"";position:absolute;inset:0;background-image:var(--sd-dots);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 60%);mask-image:linear-gradient(180deg,#000,transparent 60%);opacity:.55;pointer-events:none;z-index:-1}
+.c.sd .d-sec.sd-panel>h2{color:#fff}
+.c.sd .sd-panel .d-sec-lead{color:#e3eaff}
+.c.sd .sd-panel .btn-primary{background:#fff;border-color:#fff;color:var(--sd-ink)}
+
+/* ---------- Twee routekaarten ---------- */
+.c.sd .sd-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.c.sd .sd-route{display:flex;flex-direction:column;gap:14px;padding:32px;border:1px solid var(--sd-line);border-radius:28px;background:#fff;box-shadow:var(--sd-shadow);color:var(--sd-ink);text-decoration:none;transition:transform .22s var(--sd-ease),border-color .2s}
+.c.sd .sd-route:hover{transform:translateY(-3px);border-color:rgba(47,107,255,.55)}
+.c.sd .sd-route .ic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:#eaf0ff;color:var(--sd-blue)}
+.c.sd .sd-route h3{margin:4px 0 0;font-size:clamp(26px,2.6vw,34px);font-weight:500;letter-spacing:-.045em;line-height:1.05}
+.c.sd .sd-route p{margin:0;font-size:16px;line-height:1.5;color:var(--sd-dim)}
+.c.sd .sd-route ol{display:grid;gap:10px;margin:8px 0 0;padding:16px 0 0;border-top:1px solid var(--sd-line);list-style:none}
+.c.sd .sd-route li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}
+.c.sd .sd-route li i{display:flex;align-items:center;justify-content:center;flex:0 0 26px;height:26px;border-radius:50%;background:#f4f5f9;font-size:12.5px;font-style:normal;font-weight:700;color:var(--sd-dim)}
+.c.sd .sd-route .go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-weight:700;color:var(--sd-blue)}
+.c.sd .sd-route.is-dark{border-color:var(--sd-deep);background:var(--sd-deep) radial-gradient(600px 300px at 80% 0%,rgba(96,140,255,.4),transparent 70%);color:#fff}
+.c.sd .sd-route.is-dark .ic{background:rgba(255,255,255,.12);color:#fff}
+.c.sd .sd-route.is-dark p{color:#e3eaff}
+.c.sd .sd-route.is-dark ol{border-color:rgba(255,255,255,.16)}
+.c.sd .sd-route.is-dark li i{background:rgba(255,255,255,.12);color:#fff}
+.c.sd .sd-route.is-dark .go{color:#9db9ff}
+
+/* ---------- De stappenkiezer: stappen links, het podium rechts ---------- */
+.c.sd .sd-stepper{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px;align-items:start;margin-top:48px}
+.c.sd .sd-steplist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.c.sd .sd-steplist button{display:flex;align-items:center;gap:16px;width:100%;padding:14px 16px;border:1px solid var(--sd-line);border-radius:18px;background:#fff;color:var(--sd-ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,background-color .2s,transform .2s var(--sd-ease)}
+.c.sd .sd-steplist button:hover{border-color:rgba(47,107,255,.5);transform:translateX(3px)}
+.c.sd .sd-steplist button.is-on{border-color:var(--sd-blue);box-shadow:0 0 0 3px rgba(47,107,255,.14),var(--sd-shadow);transform:none}
+.c.sd .sd-steplist .n{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border-radius:13px;background:#eaf0ff;color:var(--sd-blue);transition:background-color .2s,color .2s}
+.c.sd .sd-steplist button.is-on .n{background:var(--sd-blue);color:#fff}
+.c.sd .sd-steplist small{display:block;font-size:12.5px;font-weight:600;color:var(--sd-dim)}
+.c.sd .sd-steplist strong{display:block;margin-top:2px;font-size:16.5px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.c.sd .sd-stage{position:sticky;top:96px;padding:10px;border:1px solid var(--sd-line);border-radius:28px;background:#fff;box-shadow:var(--sd-shadow);color:var(--sd-ink)}
+.c.sd .sd-stage-panel{animation:sdStage .45s var(--sd-ease) both}
+.c.sd .sd-stage-media{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:20px;background:var(--sd-deep)}
+.c.sd .sd-stage-media video{display:block;width:100%;height:100%;object-fit:cover}
+.c.sd .sd-stage-forms{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:24px;background:var(--sd-dots) 0 0/26px 26px,radial-gradient(500px 300px at 50% 0%,rgba(96,140,255,.45),transparent 70%)}
+.c.sd .sd-stage-forms span{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:16px;font-weight:600}
+.c.sd .sd-stage-forms span.is-on{border-color:#fff;background:#fff;color:var(--sd-ink);box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}
+.c.sd .sd-stage-body{padding:22px 16px 12px}
+.c.sd .sd-stage-label{display:block;font-size:13px;font-weight:600;color:var(--sd-blue)}
+.c.sd .sd-stage-body h3{margin:6px 0 0;font-size:clamp(24px,2.2vw,30px);font-weight:500;letter-spacing:-.045em;line-height:1.08}
+.c.sd .sd-stage-body p{margin:12px 0 0;font-size:16px;line-height:1.6;color:var(--sd-dim)}
+.c.sd .sd-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.c.sd .sd-pair>div{padding:14px 16px;border-radius:16px;background:#f4f5f9}
+.c.sd .sd-pair>div:last-child{background:#eaf0ff}
+.c.sd .sd-pair strong{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px;font-weight:700}
+.c.sd .sd-pair>div:last-child strong{color:#1f419b}
+.c.sd .sd-pair span{display:block;font-size:14.5px;line-height:1.45}
+.c.sd .sd-panel .sd-steplist button{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff}
+.c.sd .sd-panel .sd-steplist button:hover{border-color:rgba(255,255,255,.4)}
+.c.sd .sd-panel .sd-steplist small{color:#c9d6ff}
+.c.sd .sd-panel .sd-steplist .n{background:rgba(255,255,255,.12);color:#fff}
+.c.sd .sd-panel .sd-steplist button.is-on{border-color:#fff;background:#fff;color:var(--sd-ink);box-shadow:0 24px 44px -24px rgba(0,0,0,.6)}
+.c.sd .sd-panel .sd-steplist button.is-on small{color:var(--sd-dim)}
+.c.sd .sd-panel .sd-steplist button.is-on .n{background:var(--sd-blue);color:#fff}
+.c.sd .sd-panel .sd-stage{border-color:transparent;box-shadow:0 40px 80px -40px rgba(0,0,0,.65)}
+@keyframes sdStage{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+
+/* ---------- Tijdlijn: vier stappen met een termijn ---------- */
+.c.sd .sd-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:44px 0 0;padding:0;list-style:none}
+.c.sd .sd-timeline li{position:relative;padding:24px;border:1px solid var(--sd-line);border-radius:20px;background:#fff;box-shadow:var(--sd-shadow)}
+.c.sd .sd-timeline li:not(:last-child)::after{content:"";position:absolute;top:45px;left:82px;right:-17px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sd-blue),rgba(47,107,255,.12))}
+.c.sd .sd-timeline b{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--sd-deep);color:#fff;font-size:16px;font-weight:700}
+.c.sd .sd-timeline strong{display:block;margin-top:20px;font-size:18px;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.c.sd .sd-timeline span{display:block;margin-top:8px;font-size:15px;line-height:1.5;color:var(--sd-dim)}
+
+/* ---------- Kosten in drie grote getallen ---------- */
+.c.sd .sd-costs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.c.sd .sd-costs>div{padding:28px;border-radius:20px;background:#f4f5f9}
+.c.sd .sd-costs b{display:block;font-size:clamp(44px,4.6vw,64px);font-weight:500;letter-spacing:-.05em;line-height:1;color:var(--sd-deep)}
+.c.sd .sd-costs span{display:block;margin-top:14px;font-size:15.5px;line-height:1.5;color:var(--sd-dim)}
+
+@media (max-width:980px){
+  .c.sd .sd-routes,.c.sd .sd-costs{grid-template-columns:minmax(0,1fr)}
+  .c.sd .sd-stepper{grid-template-columns:minmax(0,1fr);gap:20px}
+  .c.sd .sd-stage{position:static;order:-1}
+  .c.sd .sd-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c.sd .sd-timeline li::after{display:none}
+}
+@media (max-width:560px){
+  .c.sd .sd-timeline,.c.sd .sd-pair{grid-template-columns:minmax(0,1fr)}
+  .c.sd .sd-route{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .c.sd .sd-stage-panel{animation:none}
+  .c.sd .sd-route,.c.sd .sd-steplist button{transition:none}
+}
+
+/* Het menu staat, net als op de home, in het midden tussen het logo en de knoppen. */
+.c.sd .header>.wrap{justify-content:space-between}
+.c.sd .header .nav{margin-inline:auto}

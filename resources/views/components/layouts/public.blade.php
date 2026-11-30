@@ -41,16 +41,8 @@
 @php
     $showHero = $theme === 'c' && $hero && ! $overHero;
 
-    // Het hoofdmenu, met de routes waarop elk item de actieve staat krijgt.
-    $navItems = [
-        [route('lots.index'), 'Veilingen', ['lots.*']],
-        // Een categoriepagina hoort bij Categorieën, niet bij Veilingen.
-        [route('categories.index'), 'Categorieën', ['categories.*', 'lots.category']],
-        [route('how-it-works'), 'Hoe het werkt', ['how-it-works', 'selling.guide', 'faq']],
-        [route('business'), 'Zakelijk', ['business']],
-        [route('pricing'), 'Prijzen', ['pricing']],
-        [route('assurance'), 'Zekerheid', ['assurance']],
-    ];
+    // Het hoofdmenu: dezelfde lijst als op de home.
+    $navItems = \App\Support\SiteNavigation::items();
 @endphp
 
 <!DOCTYPE html>
@@ -87,11 +79,10 @@
     {{-- Header uit aucvy-home.html. --}}
     <header class="header {{ ($overHero || $showHero) ? '' : 'solid' }}" x-data="{ menu: false }">
         <div class="wrap">
-            <a class="brand" href="{{ route('home') }}" aria-label="Aucvy - home">@if ($theme === 'c')<svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>@else<i></i>@endif Aucvy</a>
+            <a class="brand" id="brand" href="{{ route('home') }}" aria-label="Aucvy - home">@if ($theme === 'c'){{-- Het logo van de home: de A tekent zich, de stip valt erin en af en toe slaat hij als een veilinghamer. --}}<svg class="mark mk" viewBox="0 0 48 48" fill="none" aria-hidden="true"><g class="gv"><path class="l1" d="M8.8 40.8 L24 10" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path class="l2" d="M24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></g><circle class="dt" cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg><span>Aucvy</span>@else<i></i> Aucvy @endif</a>
             <nav class="nav" aria-label="Hoofdnavigatie">
-                @foreach ($navItems as [$url, $label, $patterns])
-                    @php $isOn = request()->routeIs(...$patterns) && ! ($label === 'Veilingen' && request()->routeIs('lots.category')); @endphp
-                    <a href="{{ $url }}"{!! $isOn ? ' class="is-on" aria-current="page"' : '' !!}>{{ $label }}</a>
+                @foreach ($navItems as $item)
+                    <a href="{{ $item['url'] }}"{!! $item['isActive'] ? ' class="is-on" aria-current="page"' : '' !!}>{{ $item['label'] }}</a>
                 @endforeach
             </nav>
             <div class="header-actions">
@@ -114,9 +105,8 @@
 
         {{-- TOEVOEGING: het mobiele menu achter de burger. --}}
         <nav class="mobile-menu" x-show="menu" x-cloak aria-label="Menu" @click.outside="menu = false">
-            @foreach ($navItems as [$url, $label, $patterns])
-                @php $isOn = request()->routeIs(...$patterns) && ! ($label === 'Veilingen' && request()->routeIs('lots.category')); @endphp
-                <a href="{{ $url }}"{!! $isOn ? ' class="is-on" aria-current="page"' : '' !!}>{{ $label }}</a>
+            @foreach ($navItems as $item)
+                <a href="{{ $item['url'] }}"{!! $item['isActive'] ? ' class="is-on" aria-current="page"' : '' !!}>{{ $item['label'] }}</a>
             @endforeach
             @auth
                 <a href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Dashboard</a>
@@ -207,7 +197,8 @@
     @endif
 
     {{-- De header wordt een witte pil zodra er gescrold wordt, zoals op de home. --}}
-    <script>(function(){var h=document.querySelector('.header');if(!h)return;var f=function(){h.classList.toggle('is-scrolled',window.scrollY>40)};f();window.addEventListener('scroll',f,{passive:true})})();</script>
+    {{-- Het logo slaat als een veilinghamer: bij aanwijzen, na het intekenen en daarna elke twintig seconden. --}}
+    <script>(function(){var h=document.querySelector('.header');if(!h)return;var f=function(){h.classList.toggle('is-scrolled',window.scrollY>40)};f();window.addEventListener('scroll',f,{passive:true});var b=document.getElementById('brand');if(!b||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var s=function(){if(document.hidden)return;b.classList.add('ready');b.classList.remove('hammer');void b.offsetWidth;b.classList.add('hammer')};b.addEventListener('pointerenter',s);setTimeout(s,2600);setInterval(s,20000);b.addEventListener('animationend',function(e){if(e.animationName==='sdSwing')b.classList.remove('hammer')})})();</script>
 
     <x-privacy.cookie-banner />
 

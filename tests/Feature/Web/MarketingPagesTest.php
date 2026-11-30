@@ -62,7 +62,7 @@ it('geeft een categorie een eigen kop met het kruimelpad en de subcategorieën a
 it('legt uit hoe het werkt, met termijnen en tarieven uit dezelfde bron als de code', function () {
     $this->get('/hoe-het-werkt')
         ->assertOk()
-        ->assertSee('Het verhaal van één heftruck')
+        ->assertSeeText('Het verhaal van één heftruck')
         ->assertSee('Deel 1 · Het bedrijf dat verkoopt')
         ->assertSee('Deel 2 · Het bedrijf dat koopt')
         ->assertSee('binnen '.config('aucvy.orders.payment_deadline_hours').' uur')

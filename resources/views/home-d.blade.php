@@ -64,19 +64,16 @@
 <a class="skip" href="#hoofdinhoud">Naar de hoofdinhoud</a>
 <header class="top" id="topbar">
 <div class="wrap">
-<a class="brand" id="brand" href="#hoofdinhoud">
+<a class="brand" id="brand" href="{{ route('home') }}" aria-label="Aucvy - home">
 <svg class="mk" aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none"><g class="gv"><path class="l1" d="M8.8 40.8 L24 10" stroke="currentColor" stroke-width="10" stroke-linecap="round"></path><path class="l2" d="M24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round"></path></g><circle class="dt" cx="24" cy="35.6" r="6.9" fill="currentColor"></circle></svg>
 <span>Aucvy</span>
 </a>
 <nav class="nav" aria-label="Hoofdmenu">
-<a href="#kavels">Veilingen</a>
-<a href="#verkopen">Hoe het werkt</a>
-<a href="#vergelijk">Vergelijk</a>
-<a href="#prijzen">Prijzen</a>
-<a href="#reviews">Reviews</a>
-<a href="#vragen">Vragen</a>
+@foreach (\App\Support\SiteNavigation::items() as $item)
+<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>
+@endforeach
 </nav>
-<div class="top-cta">@auth<a class="login" href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Dashboard</a>@else<a class="login" href="{{ route('login') }}">Inloggen</a>@endauth<a class="btn btn-white btn-sm" href="{{ route('sell') }}">Start uw veiling</a></div>
+<div class="top-cta">@auth<a class="login" href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Dashboard</a>@else<a class="login" href="{{ route('login') }}">Inloggen</a>@endauth<a class="btn btn-white btn-sm" href="{{ route('sell') }}">Kavel plaatsen</a></div>
 </div>
 </header>
 

@@ -79,21 +79,46 @@
                 <a class="btn btn-outline-white" href="{{ route('lots.buy-now') }}">Direct kopen</a>
             </div>
             <div class="d-hero-trust">
-                <span><i aria-hidden="true">✓</i><b>Geen opgeld</b>&nbsp;voor kopers</span>
-                <span><i aria-hidden="true">✓</i><b>Kosten</b>&nbsp;vooraf zichtbaar</span>
-                <span><i aria-hidden="true">✓</i><b>Rondkijken</b>&nbsp;zonder verificatie</span>
+                <span><i aria-hidden="true"><x-v4.icon name="check" :size="10" stroke="3.4" /></i><b>Geen opgeld</b>&nbsp;voor kopers</span>
+                <span><i aria-hidden="true"><x-v4.icon name="check" :size="10" stroke="3.4" /></i><b>Kosten</b>&nbsp;vooraf zichtbaar</span>
+                <span><i aria-hidden="true"><x-v4.icon name="check" :size="10" stroke="3.4" /></i><b>Rondkijken</b>&nbsp;zonder verificatie</span>
             </div>
         </x-slot:lead>
-        @if (\App\Ivy\Chat\IvyFlags::on('ivy.enabled'))
-            <x-slot:actions>
-                <button type="button" class="d-hero-ivy" @click="$dispatch('ivy-open', { text: 'Ik zoek een koelcel onder de € 1.000.' })" aria-label="Vraag het Ivy">
-                    <span class="top"><span>● Aucvy</span><span>Ivy, jouw AI-hulp</span></span>
-                    <span class="q">Ik zoek een koelcel onder de € 1.000.</span>
-                    <span class="a"><img src="{{ asset('images/agents/ivy.jpg') }}" alt=""><span>Zeg wat je zoekt en ik laat zien wat er live staat, met de waarde-indicatie van Atlas erbij.</span></span>
-                    <span class="chips"><span>Toon alles</span><span>Alert instellen</span><span>Hoe werkt afslag?</span></span>
-                </button>
-            </x-slot:actions>
-        @endif
+        @php
+            // De zwevende kaarten tonen een echte kavel uit de lijst, met foto, stand en de waarde-indicatie van Atlas.
+            $heroLot = $results->getCollection()->first(fn ($lot): bool => $lot->media->isNotEmpty() && $lot->auction !== null && ! $lot->auction->isClosed() && $lot->auction->ends_at->isFuture())
+                ?? $results->getCollection()->first(fn ($lot): bool => $lot->media->isNotEmpty() && $lot->auction !== null);
+            $heroLotOpen = $heroLot !== null && ! $heroLot->auction->isClosed() && $heroLot->auction->ends_at->isFuture();
+            $heroEuro = fn (int $cents): string => '€ '.number_format(intdiv($cents, 100), 0, ',', '.');
+        @endphp
+        <x-slot:actions>
+            <div class="sd-floats" aria-hidden="true">
+                @if ($heroLot)
+                    <div class="sd-fc p1">
+                        <img class="sd-fc-img" src="{{ $heroLot->media->first()->path }}" alt="">
+                        <span class="sd-fc-t" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">{{ $heroLot->title }}</span>
+                        <div class="sd-fc-sb" style="margin-top:8px">
+                            <div><span class="sd-fc-k">Huidige stand</span><span class="sd-fc-v" style="font-size:22px">{{ $heroEuro($heroLot->currentPriceCents()) }}</span></div>
+                            @if ($heroLotOpen)<span class="sd-fc-pill is-live">Sluit {{ $heroLot->auction->ends_at->diffForHumans() }}</span>@endif
+                        </div>
+                    </div>
+                    @if ($heroLot->mayShowValueComparison())
+                        <div class="sd-fc p2 is-dark">
+                            <span class="sd-fc-k">Waarde-indicatie van Atlas</span>
+                            <span class="sd-fc-t" style="margin-top:6px;font-size:17px">{{ $heroEuro((int) $heroLot->value_min_cents) }} tot {{ $heroEuro((int) $heroLot->value_max_cents) }}</span>
+                            <div class="sd-fc-bar" style="--w:{{ max(8, min(100, (int) round(100 * ($heroLot->currentPriceCents() - $heroLot->value_min_cents) / max(1, $heroLot->value_max_cents - $heroLot->value_min_cents)))) }}%"><i></i></div>
+                            <span class="sd-fc-k" style="margin-top:8px">Opgeld voor kopers: € 0</span>
+                        </div>
+                    @endif
+                @endif
+                <div class="sd-fc p3">
+                    <div class="sd-fc-row">
+                        <img src="{{ asset('images/agents/ivy.jpg') }}" alt="" style="width:38px;height:38px;border-radius:12px;object-fit:cover">
+                        <div><span class="sd-fc-k">Vraag het Ivy</span><span class="sd-fc-t">"Een koelcel onder de € 1.000"</span></div>
+                    </div>
+                </div>
+            </div>
+        </x-slot:actions>
     @else
         {{-- Direct kopen: dezelfde lijst, de verkoopvorm staat vast. --}}
         <x-slot:headline>Direct kopen. <span class="g">Geen biedstrijd.</span></x-slot:headline>
@@ -366,9 +391,10 @@
                 <div><b>{{ $facts['dispute_window_hours'] }} u</b><span>meldtermijn voor de koper na levering</span></div>
                 <div><b>{{ $facts['seller_response_hours'] }} u</b><span>voor jouw reactie als er iets gemeld wordt</span></div>
             </div>
+            <x-marketing.actions primary="Lees hoe zekerheid werkt" :primary-url="route('assurance')" secondary="Bekijk de prijzen" :secondary-url="route('pricing')" />
         </section>
 
-        <section class="cta-band" style="margin-top:24px" aria-label="Verkopen">
+        <section class="cta-band" aria-label="Verkopen">
             <canvas class="dots" x-data="dotField" aria-hidden="true"></canvas>
             <div class="cta-band-text">
                 <h2>Wat staat er <span class="g">bij jou stil?</span></h2>

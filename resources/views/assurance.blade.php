@@ -29,12 +29,34 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <div class="d-hero-table" aria-label="De termijnen">
-            <span class="title">De termijnen</span>
-            <div><span>Betalen na de hamerslag</span><b>{{ $betalen }} u</b></div>
-            <div><span>Melden na levering</span><b>{{ $melden }} u</b></div>
-            <div><span>Reactie verkoper</span><b>{{ $reageren }} u</b></div>
-            <div><span>Borg vanaf</span><b>{{ $borg }}</b></div>
+        {{-- Zwevende kaarten: een gecontroleerde verkoper, de termijnen uit de instellingen en een melding die een mens beoordeelt. --}}
+        <div class="sd-floats" aria-hidden="true">
+            <div class="sd-fc p1">
+                <div class="sd-fc-row">
+                    <span class="sd-fc-ic is-deep"><x-v4.icon name="shield-check" :size="18" stroke="2.2" /></span>
+                    <div><span class="sd-fc-t">Verkoper gecontroleerd</span><span class="sd-fc-k">Voordat een kavel live gaat</span></div>
+                </div>
+                <ul class="sd-fc-list">
+                    <li><span>KVK-inschrijving</span><b style="color:#15803d">Klopt</b></li>
+                    <li><span>Identiteit</span><b style="color:#15803d">Klopt</b></li>
+                    <li><span>Zakelijke rekening</span><b style="color:#15803d">Klopt</b></li>
+                </ul>
+            </div>
+            <div class="sd-fc p2 is-dark">
+                <span class="sd-fc-k">De termijnen</span>
+                <ul class="sd-fc-list">
+                    <li><span>Betalen</span><b>{{ $betalen }} u</b></li>
+                    <li><span>Melden</span><b>{{ $melden }} u</b></li>
+                    <li><span>Reactie verkoper</span><b>{{ $reageren }} u</b></li>
+                    <li><span>Borg vanaf</span><b>{{ $borg }}</b></li>
+                </ul>
+            </div>
+            <div class="sd-fc p3">
+                <div class="sd-fc-row">
+                    <span class="sd-fc-ic sd-pop"><x-v4.icon name="users" :size="18" stroke="2.2" /></span>
+                    <div><span class="sd-fc-t">Een medewerker beoordeelt</span><span class="sd-fc-k">Uitbetaling staat stil tot er een uitkomst is.</span></div>
+                </div>
+            </div>
         </div>
     </x-slot:actions>
 
@@ -47,6 +69,7 @@
             <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Biedhistorie vastgelegd</h3><p>Elk bod krijgt een volgnummer en blijft controleerbaar bewaard.</p></div>
             <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Bezichtiging mogelijk</h3><p>Waar de verkoper dat aanbiedt, plan je een kijkdag vóór je biedt.</p></div>
         </div>
+        <x-marketing.actions primary="Naar de veilingen" :primary-url="route('lots.index')" secondary="Hoe bieden werkt" :secondary-url="route('how-it-works').'#kopen'" />
     </section>
 
     <section class="d-stepsband d-bleed" aria-labelledby="misgaat">
@@ -54,6 +77,7 @@
             <span class="d-pill is-dark">Als het misgaat</span>
             <h2 id="misgaat">Vier stappen, <span class="g">met een mens aan het eind.</span></h2>
             <p>Elke stap heeft een termijn. Zo weet iedereen waar hij aan toe is.</p>
+            <x-marketing.actions primary="Zo werkt het, stap voor stap" :primary-url="route('how-it-works').'#zekerheid'" secondary="Neem contact op" :secondary-url="route('contact')" dark />
         </div>
         <ol class="d-numlist">
             <li><b>01</b><div><strong>Je meldt binnen {{ $melden }} uur</strong><span>Na levering. Vanaf dat moment wordt de uitbetaling aan de verkoper aangehouden.</span></div></li>
@@ -87,7 +111,7 @@
                 <p>Boven {{ Money::format($borgCents) }} vragen we een reservering vóór je eerste bod. Win je niet, dan komt hij direct vrij; win je wel, dan komt hij vrij zodra je betaling binnen is.</p>
             </details>
         </div>
-        <a class="btn btn-primary" style="margin-top:22px" href="{{ route('faq') }}">Alle vragen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+        <x-marketing.actions primary="Alle vragen" :primary-url="route('faq')" secondary="Bekijk de prijzen" :secondary-url="route('pricing')" />
     </section>
 
     <x-marketing.cta text="Waarde-indicaties, de kosten vooraf en zien wat er hot is. Rondkijken en volgen kan zonder verificatie."

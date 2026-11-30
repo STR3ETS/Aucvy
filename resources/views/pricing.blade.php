@@ -50,12 +50,28 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <div class="d-hero-table" aria-label="Wat kost het?">
-            <span class="title">Wat kost het?</span>
-            <div><span>Plaatsen</span><b>€ 0</b></div>
-            <div><span>Opgeld voor kopers</span><b>€ 0</b></div>
-            <div><span>Niet verkocht</span><b>€ 0</b></div>
-            <div><span>Verkocht</span><b>Succesfee</b></div>
+        {{-- Zwevende kaarten: een rekenvoorbeeld met het begintarief, opgeld nul en niet verkocht, geen kosten. --}}
+        <div class="sd-floats" aria-hidden="true">
+            <div class="sd-fc p1">
+                <div class="sd-fc-sb"><span class="sd-fc-k">Rekenvoorbeeld</span><span class="sd-fc-pill">Verkocht</span></div>
+                <span class="sd-fc-t" style="margin-top:6px">Verkoopprijs {{ $whole(500000) }}</span>
+                <ul class="sd-fc-list">
+                    <li><span>Plaatsen</span><b>€ 0</b></li>
+                    <li><span>Succesfee ({{ $percent($first['percent']) }})</span><b>{{ $whole((int) round(5000 * $first['percent'])) }}</b></li>
+                    <li><span>Jij houdt over</span><b style="color:#2f6bff">{{ $whole((int) round(500000 - 5000 * $first['percent'])) }}</b></li>
+                </ul>
+            </div>
+            <div class="sd-fc p2 is-dark">
+                <span class="sd-fc-k">Opgeld voor kopers</span>
+                <span class="sd-fc-v" style="font-size:40px">€ 0</span>
+                <span class="sd-fc-k">Wat je biedt, is wat je betaalt.</span>
+            </div>
+            <div class="sd-fc p3">
+                <div class="sd-fc-row">
+                    <span class="sd-fc-ic is-ok sd-pop"><x-v4.icon name="check" :size="18" stroke="2.6" /></span>
+                    <div><span class="sd-fc-t">Niet verkocht?</span><span class="sd-fc-k">Dan betaal je niets en plaats je opnieuw.</span></div>
+                </div>
+            </div>
         </div>
     </x-slot:actions>
 
@@ -131,6 +147,7 @@
                 <p class="d-hint">Rekenvoorbeeld, nog zonder de btw over de fee.</p>
             </div>
         </div>
+        <x-marketing.actions primary="Kavel plaatsen" :primary-url="route('sell')" secondary="Zakelijk verkopen" :secondary-url="route('business')" />
     </section>
 
     <section class="d-sec d-band-grey d-bleed" aria-labelledby="buyers">
@@ -142,6 +159,7 @@
             <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Borg boven {{ $borg }}</h3><p>Bij een bod boven {{ $borg }} vraagt het platform een reservering als zekerheid dat de winnaar betaalt. Wie niet wint, krijgt de borg direct na de hamerslag terug.</p></div>
             <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Transport apart</h3><p>Ophalen is gratis. Kies je voor transport, dan zie je de indicatie vooraf en regel je het na de hamerslag.</p></div>
         </div>
+        <x-marketing.actions primary="Bekijk de veilingen" :primary-url="route('lots.index')" secondary="Hoe bieden werkt" :secondary-url="route('how-it-works').'#kopen'" />
     </section>
 
     <section class="d-sec" aria-labelledby="sellers">
@@ -154,6 +172,7 @@
             <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Niet verkocht, geen kosten</h3><p>Haalt een kavel de reserveprijs niet of blijft hij zonder bod, dan betaal je niets en plaats je hem opnieuw.</p></div>
         </div>
         <p class="d-callout-info" style="margin-top:14px;padding:14px 18px"><span><strong style="display:inline;font-size:inherit;margin:0">Later meer.</strong> Pakketten met extra zichtbaarheid en Ivy Boost volgen; die prijzen zijn nog niet vastgesteld. Tot die tijd geldt alleen de succesfee.</span></p>
+        <x-marketing.actions primary="Start met één foto" :primary-url="route('sell')" secondary="Veelgestelde vragen" :secondary-url="route('faq')" />
     </section>
 
     <x-marketing.cta />
