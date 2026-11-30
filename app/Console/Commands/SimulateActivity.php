@@ -448,7 +448,7 @@ final class SimulateActivity extends Command
 
         // Zelfde vrijstelling als een seeder: dit command ís demodata.
         return Model::unguarded(fn (): array => collect($names)
-            ->map(fn (string $name, int $index): User => User::firstOrCreate(
+            ->map(fn (string $name, int $index): User => tap(User::firstOrCreate(
                 ['email' => 'sim'.($index + 1).'@aucvy.test'],
                 [
                     'name' => $name,
@@ -459,7 +459,14 @@ final class SimulateActivity extends Command
                     'kyc_verified_at' => now(),
                     'can_bid' => true,
                 ],
-            ))->all());
+            ), function (User $bot): void {
+                // Kleine biedingen vragen een geverifieerd telefoonnummer; ook bij bieders van vóór die regel.
+                if ($bot->getAttributes()['phone_verified_at'] ?? null) {
+                    return;
+                }
+
+                $bot->forceFill(['phone_verified_at' => now()])->save();
+            }))->all());
     }
 
     /**
