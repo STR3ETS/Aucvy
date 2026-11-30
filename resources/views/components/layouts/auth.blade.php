@@ -30,7 +30,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="no-js c auth">
+<body class="no-js c sd auth">
 
     <a href="#hoofdinhoud" class="skip-link">Naar de hoofdinhoud</a>
 

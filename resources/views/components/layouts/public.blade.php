@@ -80,7 +80,7 @@
 </head>
 {{-- `no-js` wordt door het script verwijderd; zonder JavaScript blijven de
      .rv-blokken daardoor gewoon zichtbaar (zoals in het ontwerp). --}}
-<body class="no-js{{ $theme ? ' '.$theme : '' }}">
+<body class="no-js{{ $theme ? ' '.$theme : '' }}{{ $theme === 'c' ? ' sd'.($showHero || $overHero ? '' : ' sd-plain') : '' }}">
 
     <a href="#hoofdinhoud" class="skip-link">Naar de hoofdinhoud</a>
 
@@ -185,7 +185,7 @@
          de dichtstbijzijnde bestaande route. --}}
     @if ($theme === 'c')
         {{-- Variant C heeft een uitgebreide footer in de hybride stijlgids. --}}
-        <x-marketing.footer-c />
+        <x-marketing.footer-d />
     @else
     <footer>
         <div class="wrap">
@@ -205,6 +205,9 @@
         </div>
     </footer>
     @endif
+
+    {{-- De header wordt een witte pil zodra er gescrold wordt, zoals op de home. --}}
+    <script>(function(){var h=document.querySelector('.header');if(!h)return;var f=function(){h.classList.toggle('is-scrolled',window.scrollY>40)};f();window.addEventListener('scroll',f,{passive:true})})();</script>
 
     <x-privacy.cookie-banner />
 

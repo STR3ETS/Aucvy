@@ -24,7 +24,8 @@
 .bb-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4b556e}
 .bb-code{font:600 13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#1f419b;background:#eaf0ff;border-radius:8px;padding:2px 7px;white-space:nowrap}
 .bb-stage{border-radius:28px;padding:40px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;position:relative;overflow:hidden}
-.bb-stage.blue{background:var(--blue);color:#fff}
+.bb-stage.blue{background:#132a7c;color:#fff}
+.bb-stage.blue::before{content:"";position:absolute;left:50%;top:-60%;width:120%;height:160%;margin-left:-60%;border-radius:50%;background:radial-gradient(closest-side,rgba(96,140,255,.42),rgba(96,140,255,0) 70%);pointer-events:none}
 .bb-stage.night{background:#0a0c13;color:#fff}
 .bb-stage.light{background:#fff;border:1px solid rgba(14,21,38,.1)}
 .bb-stage.page{background:#f4f5f9;border:1px solid rgba(14,21,38,.08)}

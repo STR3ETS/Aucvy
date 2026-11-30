@@ -1,0 +1,169 @@
+/*
+ | De website in de stijl van de home (ontwerp D, zie /brandbook), voor elke
+ | pagina in layouts.public: body.c.sd. De opbouw van de pagina's blijft; deze
+ | laag geeft de bestaande bouwstenen de kleuren, vormen en maten van de home.
+ | Alles hangt aan .c.sd, zodat het dashboard en het beheer niet meeveranderen.
+ */
+.c.sd{--sd-deep:#132a7c;--sd-blue:#2f6bff;--sd-ink:#0e1526;--sd-dim:#4b556e;--sd-line:rgba(14,21,38,.1);--sd-shadow:0 1px 2px rgba(14,21,38,.04),0 26px 50px -38px rgba(31,65,155,.4);--sd-ease:cubic-bezier(.22,.9,.3,1);--sd-glow:radial-gradient(closest-side,rgba(96,140,255,.42),rgba(96,140,255,0) 70%);--sd-dots:radial-gradient(rgba(255,255,255,.2) 1.2px,transparent 1.9px);background:#f4f5f9;color:var(--sd-ink)}
+.c.sd.sd-plain main{padding-top:84px}
+
+/* ---------- Knoppen: pillen, inkt op licht en wit op marine ---------- */
+.c.sd .btn{min-height:54px;height:auto;padding:0 26px;border-radius:999px;font-size:17px;font-weight:600;letter-spacing:-.01em;box-shadow:none;transition:transform .18s var(--sd-ease),background-color .15s,box-shadow .18s,border-color .15s}
+.c.sd .btn:hover{transform:translateY(-2px)}
+.c.sd .btn:active{transform:scale(1.03,.94);transition-duration:.07s}
+.c.sd .btn svg{transition:transform .22s var(--sd-ease)}
+.c.sd .btn:hover svg{transform:translateX(5px)}
+.c.sd main .btn-primary{background:var(--sd-ink);border-color:var(--sd-ink);color:#fff}
+.c.sd main .btn-primary:hover{box-shadow:0 14px 34px -14px rgba(14,21,38,.55)}
+.c.sd main :is(.page-hero,.d-cta,.d-stepsband,.d-routeband) .btn-primary{background:#fff;border-color:#fff;color:var(--sd-ink)}
+.c.sd .btn-outline-white{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff}
+.c.sd .btn-outline-white:hover{background:rgba(255,255,255,.22)}
+.c.sd main :is(.btn-outline,.btn-ghost){background:#fff;border:1px solid rgba(14,21,38,.16);color:var(--sd-ink)}
+.c.sd .d-btn{font-weight:600;transition:transform .18s var(--sd-ease),background-color .15s}
+.c.sd .d-btn:hover{transform:translateY(-1px)}
+
+/* ---------- Header: een zwevende pil, doorzichtig op marine en wit bij scrollen ---------- */
+.c.sd .header{position:fixed;inset:0 0 auto 0;z-index:40;padding:0 12px;background:none;border:0;color:#fff}
+.c.sd .header>.wrap{height:auto;min-height:60px;margin-top:8px;margin-bottom:8px;border-radius:999px;border:1px solid transparent;padding-left:24px;padding-right:9px;transition:background-color .3s,border-color .3s,box-shadow .3s}
+.c.sd .header:is(.is-scrolled,.solid)>.wrap{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-color:rgba(14,21,38,.08);box-shadow:0 1px 2px rgba(14,21,38,.05),0 24px 48px -30px rgba(14,21,38,.35)}
+.c.sd .header:is(.is-scrolled,.solid){color:var(--sd-ink)}
+.c.sd .header .brand{font-size:22px;font-weight:800;letter-spacing:-.02em;color:inherit}
+.c.sd .header .brand .mark{width:30px;height:30px}
+.c.sd .header:is(.is-scrolled,.solid) .brand .mark{color:var(--sd-blue)}
+.c.sd .header .nav{gap:2px}
+.c.sd .header .nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;box-shadow:none;color:#fff;font-size:15.5px;font-weight:600;transition:background-color .15s,color .3s}
+.c.sd .header .nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+.c.sd .header .nav a.is-on{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.c.sd .header:is(.is-scrolled,.solid) .nav a{color:var(--sd-ink)}
+.c.sd .header:is(.is-scrolled,.solid) .nav a:hover{background:rgba(47,107,255,.09);color:var(--sd-ink)}
+.c.sd .header:is(.is-scrolled,.solid) .nav a.is-on{background:rgba(47,107,255,.1);color:#1f419b}
+.c.sd .header-actions{gap:8px}
+.c.sd .header-actions .link{min-height:44px;height:auto;padding:0 16px;border:1px solid rgba(255,255,255,.3);border-radius:999px;font-size:15.5px;font-weight:600;transition:background-color .15s,border-color .3s}
+.c.sd .header-actions .link:hover{background:rgba(255,255,255,.14)}
+.c.sd .header:is(.is-scrolled,.solid) .header-actions .link{border-color:rgba(14,21,38,.18)}
+.c.sd .header:is(.is-scrolled,.solid) .header-actions .link:hover{background:rgba(14,21,38,.05)}
+.c.sd .header .btn{min-height:44px;height:44px;padding:0 20px;font-size:15px}
+.c.sd .header .btn-white{background:#fff;border-color:#fff;color:var(--sd-ink);box-shadow:none}
+.c.sd .header:is(.is-scrolled,.solid) .btn-white{background:var(--sd-blue);border-color:var(--sd-blue);color:#fff}
+.c.sd .header:is(.is-scrolled,.solid) .user-menu>button{border-color:rgba(14,21,38,.16);background:#fff;color:var(--sd-ink)}
+.c.sd .burger{border-radius:999px}
+.c.sd .header:is(.is-scrolled,.solid) .burger{border-color:rgba(14,21,38,.18);color:var(--sd-ink)}
+.c.sd .mobile-menu{left:12px;right:12px;top:calc(100% - 4px);border:1px solid rgba(14,21,38,.08);border-radius:24px;background:#fff;color:var(--sd-ink);box-shadow:0 24px 48px -24px rgba(14,21,38,.35)}
+
+/* ---------- Paginakop: marine met stippen en een blauwe gloed ---------- */
+.c.sd .page-hero{background:var(--sd-deep);padding:140px 0 72px;isolation:isolate}
+.c.sd .page-hero::before{content:"";position:absolute;left:50%;top:-55%;width:min(1500px,160vw);height:150%;margin-left:min(-750px,-80vw);right:auto;bottom:auto;transform:none;border-radius:50%;background:var(--sd-glow);opacity:1;pointer-events:none;z-index:0}
+.c.sd .page-hero::after{content:"";position:absolute;inset:0;background-image:var(--sd-dots);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000 20%,transparent 95%);mask-image:linear-gradient(180deg,#000 20%,transparent 95%);opacity:.55;pointer-events:none;z-index:0}
+.c.sd .page-hero>canvas.dots{display:none}
+.c.sd .page-hero .wrap{z-index:1}
+.c.sd .page-hero h1{font-weight:500;font-size:clamp(40px,5.2vw,72px);line-height:1.02;letter-spacing:-.05em;text-wrap:balance}
+.c.sd .page-hero .lead{margin-top:16px;font-size:18px;line-height:1.5;color:#e3eaff;max-width:60ch}
+.c.sd .page-hero .eyebrow{display:inline-flex;align-items:center;gap:9px;margin-bottom:18px;padding:7px 14px 7px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.c.sd .page-hero .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;flex:none}
+.c.sd .page-crumbs{font-size:13.5px;color:rgba(255,255,255,.6)}
+.c.sd .g,.c.sd .page-hero .g,.c.sd .d-cta .g{background:none;-webkit-text-fill-color:currentColor;color:#9db9ff}
+.c.sd .d-sec .g,.c.sd .d-sec h2 .g{color:var(--sd-blue)}
+@media (max-width:760px){
+  .c.sd .page-hero{padding:116px 0 48px}
+  .c.sd .page-hero h1{font-size:clamp(32px,9vw,42px)}
+  .c.sd .page-hero .lead{font-size:16px}
+}
+
+/* ---------- Secties: grote, rustige koppen en labels met een stip ---------- */
+.c.sd .d-sec>h2,.c.sd .d-sec h2.d-sec-title,.c.sd .d-h2-page{font-weight:500;letter-spacing:-.05em;line-height:1.02;color:var(--sd-ink)}
+.c.sd .d-sec>h2{font-size:clamp(32px,4vw,52px);max-width:20ch}
+.c.sd .d-h2-page{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.035em}
+.c.sd .d-sec-lead{font-size:18px;line-height:1.5;color:var(--sd-dim)}
+.c.sd .d-pill{display:inline-flex;align-items:center;gap:9px;min-height:0;padding:7px 14px 7px 11px;border:1px solid var(--sd-line);border-radius:999px;background:#fff;color:var(--sd-ink);font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.c.sd .d-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sd-blue);flex:none}
+.c.sd .d-pill.is-dark{border-color:transparent;background:rgba(255,255,255,.12);color:#fff}
+.c.sd .d-pill.is-dark::before{background:#fff}
+.c.sd .d-sec{padding-bottom:112px}
+.c.sd .d-band-grey{background:#fff}
+
+/* ---------- Kaarten: wit, een fijne lijn en de lange blauwe schaduw ---------- */
+.c.sd :is(.d-cards3>div,.d-card,.d-sidecard,.d-side-card,.d-trust,.d-faq-item,.d-lottabs,.d-tile,.d-sheet,.d-calc,.auth-card,.d-profile-card,.d-insight){border-color:var(--sd-line);box-shadow:var(--sd-shadow)}
+.c.sd :is(.d-cards3>div,.d-card,.d-sidecard,.d-side-card,.d-trust,.d-lottabs,.d-calc){border-radius:20px}
+.c.sd .d-cards3>div{padding:28px;transition:border-color .2s,transform .22s var(--sd-ease)}
+.c.sd .d-cards3>div:hover{border-color:rgba(47,107,255,.55);transform:translateY(-2px)}
+.c.sd .d-cards3 h3{margin-top:18px;font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.c.sd .d-cards3 p{font-size:15.5px;color:var(--sd-dim)}
+.c.sd .d-cards3 i{background:#eaf0ff;color:var(--sd-blue)}
+.c.sd .d-tile{background:#fff}
+.c.sd .d-faq-item{border-radius:20px}
+.c.sd .d-faq-item[open]{background:#eaf0ff}
+.c.sd .d-chip.is-on{background:var(--sd-blue);border-color:var(--sd-blue);color:#fff}
+.c.sd .d-chip:not(.is-on):hover{border-color:var(--sd-blue);color:var(--sd-blue)}
+
+/* De kavelkaart: zoals op de home, met de schaduw en een rustigere titel. */
+.c.sd .d-lotcard{border-color:var(--sd-line);border-radius:14px;box-shadow:var(--sd-shadow);transition:transform .22s var(--sd-ease),border-color .2s}
+.c.sd .d-lotcard:hover{transform:translateY(-3px);border-color:rgba(47,107,255,.55)}
+.c.sd .d-lotcard-media{margin:8px 8px 0;border-radius:10px}
+.c.sd .d-lotcard h3{font-size:16px;font-weight:600;letter-spacing:-.015em}
+.c.sd .d-lotcard-cat{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sd-dim)}
+.c.sd .d-lotcard-range{background:#f4f5f9}
+
+/* ---------- Marine banden: stappen, route en de afsluiter, als afgerond vlak ---------- */
+.c.sd :is(.d-stepsband,.d-routeband,.d-cta){position:relative;overflow:hidden;isolation:isolate;background:var(--sd-deep);border-radius:32px;color:#fff}
+.c.sd :is(.d-stepsband,.d-routeband,.d-cta).d-bleed{margin-inline:0;padding-inline:clamp(24px,5vw,64px)}
+.c.sd :is(.d-stepsband,.d-routeband,.d-cta)::before{content:"";position:absolute;left:50%;top:-60%;width:140%;height:160%;margin-left:-70%;border-radius:50%;background:var(--sd-glow);pointer-events:none;z-index:-1}
+.c.sd :is(.d-stepsband,.d-routeband,.d-cta)::after{content:"";position:absolute;inset:0;background-image:var(--sd-dots);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent);opacity:.55;pointer-events:none;z-index:-1}
+.c.sd .d-cta{margin:24px 0 0;padding-block:88px}
+.c.sd .d-cta h2,.c.sd .d-stepsband h2{font-weight:500;letter-spacing:-.05em;line-height:1.02}
+.c.sd .d-cta p{color:#e3eaff}
+.c.sd .d-cta-photo{border-radius:0 32px 32px 0}
+
+/* ---------- Voettekst: marine, afgeronde bovenkant, stippen en het lint ---------- */
+.sd-foot{position:relative;overflow:hidden;isolation:isolate;margin-top:120px;background:#132a7c;color:#fff;border-radius:40px 40px 0 0}
+.sd-foot::before{content:"";position:absolute;left:50%;top:-30%;width:1500px;height:900px;margin-left:-750px;border-radius:50%;background:radial-gradient(closest-side,rgba(96,140,255,.42),rgba(96,140,255,0) 70%);pointer-events:none;z-index:-1}
+.sd-foot::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.2) 1.2px,transparent 1.9px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%);opacity:.55;pointer-events:none;z-index:-1}
+.sd-foot .sd-ribbon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.sd-foot .sd-ribbon path{fill:rgba(255,255,255,.08)}
+.sd-foot-in{padding-top:88px;padding-bottom:28px}
+.sd-foot-cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 40px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.25)}
+.sd-foot-cta h2{margin:0;max-width:760px;font-size:clamp(38px,6vw,84px);font-weight:500;line-height:1;letter-spacing:-.05em;color:#fff}
+.sd-foot-cta .sd-btns{display:flex;flex-wrap:wrap;gap:12px}
+.sd-foot .btn{min-height:54px;padding:0 26px;border-radius:999px;font-size:17px;font-weight:600}
+.sd-foot .btn-white{background:#fff;border-color:#fff;color:#0e1526}
+.sd-foot-grid{display:grid;grid-template-columns:1.6fr repeat(4,minmax(0,1fr));gap:40px 32px;padding:56px 0}
+.sd-fbrand{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:#fff;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.sd-fbrand svg{width:34px;height:34px}
+.sd-foot-brand p{margin:14px 0 0;max-width:340px;font-size:16px;color:#e3eaff}
+.sd-foot-brand ul{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14.5px;font-weight:600}
+.sd-foot-brand li{display:flex;align-items:center;gap:10px}
+.sd-foot-brand li::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;flex:0 0 7px}
+.sd-foot nav{display:flex;flex-direction:column;gap:2px}
+.sd-foot nav h3{margin:0 0 8px;font-size:14px;font-weight:700;color:#dbe6ff}
+.sd-foot nav a{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;color:#fff;font-size:17px;font-weight:500;letter-spacing:-.015em;text-decoration:none;transition:transform .2s var(--sd-ease)}
+.sd-foot nav a:hover{transform:translateX(6px);text-decoration:underline;text-underline-offset:4px}
+.sd-foot-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.25);font-size:14.5px;color:#e3eaff}
+.sd-foot-bar a{display:inline-flex;align-items:center;min-height:44px;margin:0 12px;color:#fff}
+@media (max-width:980px){.sd-foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-foot-brand{grid-column:1/-1}}
+@media (max-width:560px){.sd-foot{border-radius:28px 28px 0 0}.sd-foot-grid{grid-template-columns:minmax(0,1fr)}}
+
+@media (prefers-reduced-motion:reduce){
+  .c.sd :is(.btn,.d-btn,.d-cards3>div,.d-lotcard),.sd-foot nav a{transition:none}
+  .c.sd .btn:hover,.c.sd .d-lotcard:hover,.c.sd .d-cards3>div:hover{transform:none}
+}
+
+/* ---------- Donkere vlakken: marine in plaats van bijna-zwart ---------- */
+.c.sd :is(.d-rate.is-dark,.d-compare article.is-dark,.d-facts-band,.d-blogcard.is-dark,.d-catgrid .more,.d-pay,.d-home-facts,.d-article-body blockquote){background:var(--sd-deep);border-color:var(--sd-deep)}
+.c.sd .d-rate.is-dark{box-shadow:0 30px 60px -30px rgba(19,42,124,.7)}
+.c.sd :is(.d-seg .is-on,.d-home-tabs button.is-on){background:var(--sd-ink)}
+
+/* De korte afsluitende band (cta-band) op de lijstpagina's: marine met stippen, witte hoofdknop. */
+.c.sd .cta-band{position:relative;overflow:hidden;isolation:isolate;background:var(--sd-deep);border:0;border-radius:32px;color:#fff;box-shadow:none}
+.c.sd .cta-band::before{content:"";position:absolute;left:50%;top:-80%;width:140%;height:200%;margin-left:-70%;border-radius:50%;background:var(--sd-glow);pointer-events:none;z-index:-1}
+.c.sd .cta-band::after{content:"";position:absolute;inset:0;background-image:var(--sd-dots);background-size:26px 26px;opacity:.5;pointer-events:none;z-index:-1}
+.c.sd .cta-band>canvas.dots{display:none}
+.c.sd .cta-band h2{font-weight:500;letter-spacing:-.045em}
+.c.sd main .cta-band .btn-primary{background:#fff;border-color:#fff;color:var(--sd-ink)}
+
+/* ---------- Inloggen, registreren en wachtwoord: marine ondergrond, witte kaart ---------- */
+.c.sd .auth-shell{position:relative;isolation:isolate;background:var(--sd-deep) !important}
+.c.sd .auth-shell::before{content:"";position:absolute;left:50%;top:-30%;width:1500px;height:1100px;margin-left:-750px;border-radius:50%;background:var(--sd-glow);pointer-events:none;z-index:-1}
+.c.sd .auth-shell::after{content:"";position:absolute;inset:0;background-image:var(--sd-dots);background-size:26px 26px;opacity:.5;pointer-events:none;z-index:-1}
+.c.sd .auth-card{border-radius:28px}
+.c.sd .auth-head h1{font-weight:500;letter-spacing:-.045em}
+.c.sd .auth-head .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 11px;border:1px solid var(--sd-line);border-radius:999px;background:#fff;color:var(--sd-ink);font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.c.sd .auth-head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sd-blue);flex:none}

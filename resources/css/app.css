@@ -36,6 +36,12 @@
  */
 @import './ivy.css' layer(components);
 
+/*
+ | De website in de stijl van de home (ontwerp D, /brandbook): alleen onder
+ | body.c.sd, dus niet in het dashboard of het beheer. Zie site-d.css.
+ */
+@import './site-d.css' layer(components);
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';

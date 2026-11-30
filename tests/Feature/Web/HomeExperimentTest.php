@@ -187,7 +187,7 @@ describe('de hybride variant', function () {
 
         $this->get('/?variant=c')
             ->assertOk()
-            ->assertSee('class="no-js c"', escape: false)
+            ->assertSee('class="no-js c sd"', escape: false)
             ->assertSee('Ivy regelt de rest.')
             ->assertSee('Waar ben je naar op zoek?')
             // De categoriekaart telt de zichtbare kavels en linkt naar het aanbod.

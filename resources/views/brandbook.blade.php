@@ -22,7 +22,8 @@
 
     $colors = [
         'Kern' => [
-            ['Aucvy-blauw', '#2f6bff', '--blue', 'De merkkleur: de kopband, blauwe vlakken, knoppen voor bieden en kopen, accenten.'],
+            ['Marine', '#132a7c', '--deep', 'De grote vlakken: kopband, stappenblok, afsluiter en voettekst, met stippen en een lichte gloed.'],
+            ['Aucvy-blauw', '#2f6bff', '--blue', 'Knoppen voor bieden, kopen en zoeken, accenten, de stip in labels, de actieve chip.'],
             ['Diepblauw', '#1f4fe0', '--blue-2', 'Ingedrukt en hover op blauw.'],
             ['Navyblauw', '#1f419b', '--lav op licht', 'Links, rollabels en accenttekst op een lichte ondergrond.'],
             ['Inkt', '#0e1526', '--ink', 'Tekst op licht en de hoofdknop op licht.'],
@@ -77,7 +78,7 @@
 
 <main class="lt">
 
-<div class="heroband" style="margin-top:-76px;padding-top:76px;background:var(--blue)">
+<div class="heroband" style="margin-top:-76px;padding-top:76px;background:#132a7c">
 <div class="dotwrap" aria-hidden="true"><div class="dots" style="bottom:0"></div><div class="dots glow" style="bottom:0"></div></div>
 <section class="hero" style="padding:72px 0 88px">
 <div class="wrap">
@@ -128,7 +129,7 @@
 
 {{-- Kleur --}}
 <section class="bb-sec" id="kleur">
-<header><span class="tag">02 · Kleur</span><h2>Blauw, inkt en veel licht</h2><p>De pagina is licht (#f4f5f9) met witte kaarten. Blauw is voor de grote vlakken en voor de handelingen die geld raken. Inkt is de tekst en de hoofdknop. Groen betekent "goed geregeld", rood alleen wat weg is of fout gaat.</p></header>
+<header><span class="tag">02 · Kleur</span><h2>Blauw, inkt en veel licht</h2><p>De pagina is licht (#f4f5f9) met witte kaarten. Marine is voor de grote vlakken, helder blauw voor de handelingen die geld raken. Inkt is de tekst en de hoofdknop. Groen betekent "goed geregeld", rood alleen wat weg is of fout gaat.</p></header>
 @foreach ($colors as $group => $swatches)
 <span class="bb-label">{{ $group }}</span>
 <div class="bb-grid c3">
@@ -139,7 +140,7 @@
 @endforeach
 <div class="bb-grid c2">
 <div class="bb-card"><span class="bb-label">Lijnen</span><p>Op licht: <span class="bb-code">rgba(14,21,38,.1)</span>. Op donker of blauw: <span class="bb-code">rgba(255,255,255,.1)</span> tot <span class="bb-code">.22</span> voor glazen knoppen.</p></div>
-<div class="bb-card"><span class="bb-label">Verhouding</span><p>Ongeveer 70% licht (pagina en kaarten), 20% blauw (kopband, stappen, afsluiter, voettekst), 10% inkt en status. Nooit twee blauwe vlakken direct onder elkaar zonder licht ertussen.</p></div>
+<div class="bb-card"><span class="bb-label">Verhouding</span><p>Ongeveer 70% licht (pagina en kaarten), 20% marine (kopband, stappen, afsluiter, voettekst), 10% blauw, inkt en status. Nooit twee marine vlakken direct onder elkaar zonder licht ertussen.</p></div>
 </div>
 </section>
 
@@ -238,9 +239,9 @@
 
 {{-- Vlakken --}}
 <section class="bb-sec" id="vlakken">
-<header><span class="tag">07 · Vlakken</span><h2>Blauw met stippen</h2><p>De grote blauwe vlakken (kopband, "Hoe werkt Aucvy", de afsluiter en de voettekst) dragen een rustig drijvend stippenraster met een lichtvlek die erdoorheen trekt, en in de kopband de muis volgt.</p></header>
+<header><span class="tag">07 · Vlakken</span><h2>Marine met stippen</h2><p>De grote vlakken (kopband, "Hoe werkt Aucvy", de afsluiter en de voettekst) zijn marine (#132a7c) en dragen een rustig drijvend stippenraster met een lichtvlek die erdoorheen trekt, en in de kopband de muis volgt.</p></header>
 <div class="bb-grid c2">
-<div class="bb-stage blue" style="min-height:220px;align-items:flex-end"><div class="dots" aria-hidden="true"></div><div class="dots glow" aria-hidden="true"></div><div><span class="bb-label" style="color:#e3eaff">Blauw vlak</span><p style="color:#fff;font-size:20px;font-weight:500">Aucvy-blauw, hoeken 32px, stippen om de 26px.</p></div></div>
+<div class="bb-stage blue" style="min-height:220px;align-items:flex-end"><div class="dots" aria-hidden="true"></div><div class="dots glow" aria-hidden="true"></div><div><span class="bb-label" style="color:#e3eaff">Marine vlak</span><p style="color:#fff;font-size:20px;font-weight:500">Marine, hoeken 32px, stippen om de 26px, een lichte blauwe gloed.</p></div></div>
 <div class="bb-stage night" style="min-height:220px;align-items:flex-end;background:linear-gradient(165deg,#132f8a 0,#0e1638 46%,#0b0e1c 100%)"><div><span class="bb-label" style="color:#b9c0d4">Diep vlak</span><p style="color:#fff;font-size:20px;font-weight:500">Verloop van #132f8a naar #0b0e1c, voor donkere cellen.</p></div></div>
 </div>
 <div class="bb-card"><span class="bb-label">Stippenraster</span><p><span class="bb-code">radial-gradient(rgba(255,255,255,.2) 1.2px, transparent 1.9px)</span> op 26 × 26px, naar onder weggevaagd met een masker. Op licht: niet gebruiken.</p></div>
@@ -281,9 +282,9 @@
 
 {{-- Beweging --}}
 <section class="bb-sec" id="beweging">
-<header><span class="tag">10 · Beweging</span><h2>Veren en glijden</h2><p>Twee curves. Wat je aanraakt veert (overshoot), wat binnenkomt glijdt. Beweging maakt duidelijk wat er gebeurt; ze is nooit decoratie die wacht.</p></header>
+<header><span class="tag">10 · Beweging</span><h2>Rustig en snel</h2><p>Twee curves. Wat je aanraakt reageert meteen en loopt zacht uit, wat binnenkomt glijdt. De achtergrond staat stil: de stippen drijven niet. Beweging maakt duidelijk wat er gebeurt; ze is nooit decoratie die wacht.</p></header>
 <div class="bb-grid c2">
-<div class="bb-card"><span class="bb-label">Veer · --spring</span><div class="bb-ease spring"><i></i></div><p><span class="bb-code">cubic-bezier(.34,1.56,.64,1)</span> · knoppen, kaarten, chips, het vinkje. 0,18 tot 0,22s.</p></div>
+<div class="bb-card"><span class="bb-label">Veer · --spring</span><div class="bb-ease spring"><i></i></div><p><span class="bb-code">cubic-bezier(.22,.9,.3,1)</span> · knoppen, kaarten, chips: snel weg, zacht uitlopend, zonder doorschieten. 0,18 tot 0,22s. Alleen het logo en een losgelaten kaart veren echt door (<span class="bb-code">cubic-bezier(.34,1.56,.64,1)</span>).</p></div>
 <div class="bb-card"><span class="bb-label">Glijden · --smooth</span><div class="bb-ease smooth"><i></i></div><p><span class="bb-code">cubic-bezier(.22,.8,.26,1)</span> · onthullen bij scrollen, het logo, panelen. 0,5 tot 0,9s.</p></div>
 </div>
 <div class="bb-card"><span class="bb-label">Vaste bewegingen</span><ul>
@@ -340,7 +341,7 @@
 <thead><tr><th>Onderdeel</th><th>Home (de norm)</th><th>Dashboard nu</th><th>Wordt</th></tr></thead>
 <tbody>
 <tr><td>Ondergrond</td><td>#f4f5f9</td><td class="now">#e8ecf4, iets grijzer</td><td>#f4f5f9, kaarten wit</td></tr>
-<tr><td>Kopband</td><td>Aucvy-blauw met stippen en lichtvlek</td><td class="now">Navy verloop met beeld (dash-head.png)</td><td>Blauw vlak met stippen, hoeken 28 tot 32px</td></tr>
+<tr><td>Kopband</td><td>Marine met stippen en een blauwe gloed</td><td class="now">Navy verloop met beeld (dash-head.png)</td><td>Marine vlak met stippen, hoeken 28 tot 32px</td></tr>
 <tr><td>Koppen</td><td>500, -0,05em, groot</td><td class="now">800, -0,02em</td><td>Paginakop 500, kaartkop 600; vet alleen voor bedragen</td></tr>
 <tr><td>Hoofdknop</td><td>Inkt op licht, wit op blauw; 54px, 600</td><td class="now">Blauw, 44px, 700</td><td>Inkt voor de hoofdknop, blauw alleen voor bieden, kopen, betalen en zoeken</td></tr>
 <tr><td>Kaart</td><td>Hoeken 28px (paneel) of 14px (lijstkaart), blauwe lange schaduw</td><td class="now">Hoeken 16px, korte grijze schaduw</td><td>Panelen 20 tot 28px, rijen 14px, schaduw uit hoofdstuk 06</td></tr>
@@ -354,7 +355,7 @@
 </table>
 </div>
 <div class="bb-grid c2">
-<div class="bb-card"><span class="bb-label">Tokens om over te nemen</span><p><span class="bb-code">--blue:#2f6bff</span> <span class="bb-code">--blue-2:#1f4fe0</span> <span class="bb-code">--ink:#0e1526</span> <span class="bb-code">--dim:#4b556e</span> <span class="bb-code">--line:rgba(14,21,38,.1)</span> <span class="bb-code">--page:#f4f5f9</span> <span class="bb-code">--spring</span> <span class="bb-code">--smooth</span></p></div>
+<div class="bb-card"><span class="bb-label">Tokens om over te nemen</span><p><span class="bb-code">--deep:#132a7c</span> <span class="bb-code">--blue:#2f6bff</span> <span class="bb-code">--blue-2:#1f4fe0</span> <span class="bb-code">--ink:#0e1526</span> <span class="bb-code">--dim:#4b556e</span> <span class="bb-code">--line:rgba(14,21,38,.1)</span> <span class="bb-code">--page:#f4f5f9</span> <span class="bb-code">--spring</span> <span class="bb-code">--smooth</span></p></div>
 <div class="bb-card"><span class="bb-label">Open vraag</span><p>De home zegt "u", het dashboard en de rest van de site zeggen "je". Kiezen we voor de hele site één vorm?</p></div>
 </div>
 </section>
