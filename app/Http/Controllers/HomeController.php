@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\HomeVariant;
 use App\Lots\CategoryCounts;
 use App\Lots\FeaturedLots;
 use App\Models\Category;
@@ -36,7 +37,10 @@ final class HomeController extends Controller
             'variant' => $variant,
             // In de vergelijkingspagina (iframe) blijft de wisselknop weg.
             'demo' => $request->boolean(HomeExperiment::DEMO),
-            'featured' => $featured->get(),
+            // De schuifbalk van ontwerp D toont er acht, elk product één keer; de andere ontwerpen vier.
+            'featured' => $variant === HomeVariant::Showcase
+                ? $featured->get(16)->unique(fn ($lot): string => mb_strtolower(trim((string) $lot->title)))->take(8)->values()
+                : $featured->get(),
             // Acht rijen plus hun subcategorieën. Cachen levert hier niets op en
             // zou een nieuwe categorie tien minuten onzichtbaar maken.
             'categories' => $categories,

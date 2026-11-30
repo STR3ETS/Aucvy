@@ -31,10 +31,10 @@ function homeLot(string $title): Lot
 }
 
 describe('zonder lopende test', function () {
-    it('toont iedereen het gekozen ontwerp: variant c', function () {
+    it('toont iedereen het gekozen ontwerp: variant d', function () {
         $this->get('/')
             ->assertOk()
-            ->assertViewIs('home-c')
+            ->assertViewIs('home-d')
             ->assertCookieMissing(HomeExperiment::COOKIE);
     });
 
@@ -42,7 +42,7 @@ describe('zonder lopende test', function () {
         $this->withCookie(HomeExperiment::COOKIE, 'a')
             ->get('/')
             ->assertOk()
-            ->assertViewIs('home-c');
+            ->assertViewIs('home-d');
     });
 
     it('laat het oude ontwerp bekijken via de url, zonder cookie', function () {
@@ -55,7 +55,7 @@ describe('zonder lopende test', function () {
     it('negeert een variant die niet bestaat', function () {
         $this->get('/?variant=z')
             ->assertOk()
-            ->assertViewIs('home-c');
+            ->assertViewIs('home-d');
     });
 
     it('laat de hybride variant bekijken via de url', function () {
@@ -86,7 +86,7 @@ describe('de toewijzing', function () {
         $this->withCookie(CookieConsent::COOKIE, json_encode(['v' => CookieConsent::VERSION, 'statistics' => false, 'marketing' => false]))
             ->get('/')
             ->assertOk()
-            ->assertViewIs('home-c')
+            ->assertViewIs('home-d')
             ->assertCookieMissing(HomeExperiment::COOKIE);
     });
 

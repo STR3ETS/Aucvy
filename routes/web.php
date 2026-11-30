@@ -103,6 +103,9 @@ use Illuminate\Support\Facades\Storage;
 
 Route::get('/', HomeController::class)->name('home');
 
+// Het brandbook: de bouwstenen van de home (ontwerp D), om het dashboard op af te stemmen. Niet voor zoekmachines.
+Route::view('/brandbook', 'brandbook')->name('brandbook');
+
 // De zoekpagina's doen per bezoek een stuk of tien queries met LIKE over de
 // beschrijving; één client die ze in een lus opvraagt mag dat niet onbeperkt.
 Route::get('/veilingen', [LotIndexController::class, 'index'])->middleware('throttle:120,1')->name('lots.index');

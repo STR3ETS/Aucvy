@@ -59,6 +59,7 @@ return [
         'a' => 'Ontwerp A (oud)',
         'b' => 'Ontwerp B (v4)',
         'c' => 'Ontwerp C (hybride)',
+        'd' => 'Ontwerp D (veilingmeester)',
     ],
 
     'lot_status' => [

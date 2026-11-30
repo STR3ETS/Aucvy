@@ -460,7 +460,7 @@ return [
     'experiments' => [
         'home' => [
             'enabled' => (bool) env('AUCVY_HOME_EXPERIMENT_ENABLED', false),
-            'default' => env('AUCVY_HOME_VARIANT', 'c'),
+            'default' => env('AUCVY_HOME_VARIANT', 'd'),
             'redesign_share' => 0.5,
             'cookie_days' => 30,
         ],
