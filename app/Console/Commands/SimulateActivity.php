@@ -41,7 +41,7 @@ use Illuminate\Support\Str;
  */
 final class SimulateActivity extends Command
 {
-    protected $signature = 'aucvy:simulate {--once : Eén beurt en stoppen} {--min=6 : Minimale pauze in seconden} {--max=18 : Maximale pauze in seconden} {--publish : Plaats in deze beurt gegarandeerd een nieuwe kavel}';
+    protected $signature = 'aucvy:simulate {--once : Eén beurt en stoppen} {--min=6 : Minimale pauze in seconden} {--max=18 : Maximale pauze in seconden} {--publish : Plaats in deze beurt gegarandeerd een nieuwe kavel} {--spread : Verdeel dubbele demokavels over de catalogus en stop}';
 
     protected $description = 'Simuleert bieders en kijkers op de lopende veilingen (niet voor productie)';
 
@@ -59,6 +59,12 @@ final class SimulateActivity extends Command
             $this->error('De simulator draait niet op productie.');
 
             return self::FAILURE;
+        }
+
+        if ($this->option('spread')) {
+            $this->info($this->spread().' demokavels verdeeld over de catalogus.');
+
+            return self::SUCCESS;
         }
 
         $bots = $this->bots();
@@ -271,6 +277,64 @@ final class SimulateActivity extends Command
     }
 
     /**
+     * Een demo met twaalf keer dezelfde trilplaat oogt niet vol maar herhaald.
+     * Lopende kavels van de simulatiebieders waarvan de titel al twee keer
+     * voorkomt, krijgen een ander product uit de catalogus met een
+     * vergelijkbare waarde (zodat de stand en de biedingen blijven kloppen),
+     * met de bijpassende tekst, categorie en foto's.
+     */
+    private function spread(): int
+    {
+        $catalogue = collect($this->catalogue());
+        $categories = Category::query()->whereIn('slug', $catalogue->pluck('category'))->pluck('id', 'slug');
+
+        $lots = Lot::query()
+            ->whereIn('seller_id', collect($this->bots())->pluck('id'))
+            ->whereIn('status', [LotStatus::Live, LotStatus::Closing])
+            ->whereNotNull('value_min_cents')
+            ->orderBy('id')
+            ->get();
+
+        $usage = $lots->countBy('title')->all();
+        $seen = [];
+        $moved = 0;
+
+        foreach ($lots as $lot) {
+            $seen[$lot->title] = ($seen[$lot->title] ?? 0) + 1;
+
+            if ($seen[$lot->title] <= 2) {
+                continue;
+            }
+
+            $valueMin = (int) $lot->value_min_cents;
+            $choice = $catalogue
+                ->filter(fn (array $item): bool => isset($categories[$item['category']])
+                    && abs($item['value_min_cents'] - $valueMin) <= $valueMin * 0.4)
+                ->sortBy(fn (array $item): string => sprintf('%05d-%012d', $usage[$item['title']] ?? 0, abs($item['value_min_cents'] - $valueMin)))
+                ->first();
+
+            if ($choice === null || ($usage[$choice['title']] ?? 0) >= $usage[$lot->title] - 1) {
+                continue;
+            }
+
+            $usage[$lot->title]--;
+            $usage[$choice['title']] = ($usage[$choice['title']] ?? 0) + 1;
+
+            $lot->forceFill([
+                'title' => $choice['title'],
+                'slug' => Str::slug($choice['title']).'-'.random_int(1000, 9999),
+                'description' => $choice['description'],
+                'category_id' => $categories[$choice['category']],
+            ])->save();
+
+            DemoPhotos::attach($lot);
+            $moved++;
+        }
+
+        return $moved;
+    }
+
+    /**
      * Realistische kavels om te plaatsen, verspreid over de categorieën.
      *
      * @return array<int, array{title: string, description: string, category: string, value_min_cents: int, value_max_cents: int}>
@@ -295,6 +359,41 @@ final class SimulateActivity extends Command
             ['title' => 'Consoleboot 4,7 meter met 50pk viertakt', 'description' => 'Inclusief trailer. Motor uit 2021, 90 draaiuren, antifouling vorig seizoen.', 'category' => 'boten-recreatie-sloepen', 'value_min_cents' => 950_000, 'value_max_cents' => 1_400_000],
             ['title' => 'Sony FX3 cinema-camera met twee lenzen', 'description' => 'Inclusief 24-70 f/2.8 en 85 f/1.8, drie accu\'s en koffer. Sluiterteller laag.', 'category' => 'elektronica-cameras-optiek', 'value_min_cents' => 380_000, 'value_max_cents' => 520_000],
             ['title' => 'Partij van 10 Dell Latitude laptops, 14 inch', 'description' => 'i7, 16GB, 512GB, allemaal gewist en voorzien van verse installatie. Lichte gebruikssporen.', 'category' => 'elektronica-computers', 'value_min_cents' => 240_000, 'value_max_cents' => 380_000],
+            // Elke titel hieronder heeft een eigen, gecontroleerde foto in App\Support\DemoPhotos::BY_TITLE.
+            ['title' => 'Vorkheftruck Linde H25 diesel, 2,5 ton', 'description' => 'Bouwjaar 2017, 6.900 draaiuren, sideshift en nieuwe banden. Rijdt en heft zonder lekkage.', 'category' => 'machines-techniek-heftrucks', 'value_min_cents' => 1_150_000, 'value_max_cents' => 1_600_000],
+            ['title' => 'Palletstelling 40 strekkende meter, 3 niveaus', 'description' => 'Staanders van 4 meter, liggers en aanrijbeveiliging. Gedemonteerd en gebundeld, klaar voor transport.', 'category' => 'machines-techniek-heftrucks', 'value_min_cents' => 180_000, 'value_max_cents' => 290_000],
+            ['title' => 'Formaatzaag Altendorf F45 met schuiftafel', 'description' => 'Schuiftafel van 3,2 meter, digitale aanslag en voorritser. Uit een meubelmakerij die stopt.', 'category' => 'machines-techniek-houtbewerking', 'value_min_cents' => 650_000, 'value_max_cents' => 950_000],
+            ['title' => 'Minigraafmachine Kubota KX019-4', 'description' => '1,9 ton, 2.300 draaiuren, drie bakken en een snelwissel. Rubberrupsen in goede staat.', 'category' => 'machines-techniek-graafmachines', 'value_min_cents' => 1_400_000, 'value_max_cents' => 1_900_000],
+            ['title' => 'Bouwcontainer met schaftruimte, 6 meter', 'description' => 'Geïsoleerd, met verwarming, verlichting en twee ramen. Op te halen met een kraanwagen.', 'category' => 'bouw-materieel-gereedschap', 'value_min_cents' => 280_000, 'value_max_cents' => 420_000],
+            ['title' => 'Steigermateriaal, partij voor 200 m² gevel', 'description' => 'Staanders, liggers, vloeren en koppelingen. Alles geteld en per soort gebundeld.', 'category' => 'bouw-materieel-steigers', 'value_min_cents' => 420_000, 'value_max_cents' => 650_000],
+            ['title' => 'Espressomachine La Marzocco Linea PB, 2-groeps', 'description' => 'Uit een koffiebar die verbouwt. Jaarlijks onderhouden, ontkalkt en getest, met twee portafilters.', 'category' => 'horeca-keuken-kookapparatuur', 'value_min_cents' => 250_000, 'value_max_cents' => 340_000],
+            ['title' => 'Koffiemolen Mazzer Kony, on demand', 'description' => 'Conische maalschijven, recent vervangen. Uit dezelfde koffiebar als de espressomachine.', 'category' => 'horeca-keuken-kookapparatuur', 'value_min_cents' => 60_000, 'value_max_cents' => 95_000],
+            ['title' => 'Combisteamer Rational iCombi Pro 6-1/1', 'description' => 'Bouwjaar 2020, met onderstel en reinigingstabletten. Service in het voorjaar.', 'category' => 'horeca-keuken-kookapparatuur', 'value_min_cents' => 420_000, 'value_max_cents' => 560_000],
+            ['title' => 'Bakoven Unox 4 niveaus, heteluchtoven', 'description' => 'Uit een lunchroom. Werkt op krachtstroom, inclusief vier bakplaten.', 'category' => 'horeca-keuken-kookapparatuur', 'value_min_cents' => 120_000, 'value_max_cents' => 190_000],
+            ['title' => 'Planetaire mixer 10 liter met drie hulpstukken', 'description' => 'Garde, haak en menger. Gebruikt in een banketbakkerij, motor loopt stil.', 'category' => 'horeca-keuken-kookapparatuur', 'value_min_cents' => 45_000, 'value_max_cents' => 75_000],
+            ['title' => 'Doorschuifvaatwasser Hobart met voorspoeltafel', 'description' => 'RVS, inclusief korven en de voorspoeldouche. Ontkalkt bij de laatste servicebeurt.', 'category' => 'horeca-keuken-kookapparatuur', 'value_min_cents' => 160_000, 'value_max_cents' => 260_000],
+            ['title' => 'IJsblokjesmachine Hoshizaki, 50 kg per dag', 'description' => 'Luchtgekoeld, met voorraadbak. Recent gereinigd en gedesinfecteerd.', 'category' => 'horeca-keuken-koeling-vriescellen', 'value_min_cents' => 80_000, 'value_max_cents' => 130_000],
+            ['title' => 'Koelvitrine met twee glazen deuren', 'description' => 'Uit een delicatessenzaak. Led-verlichting, koelt stabiel op 3 graden.', 'category' => 'horeca-keuken-koeling-vriescellen', 'value_min_cents' => 70_000, 'value_max_cents' => 115_000],
+            ['title' => 'Complete designkeuken met Siemens-apparatuur', 'description' => 'Showroomkeuken van 4,2 meter met kookeiland, inductie, twee ovens en een vaatwasser.', 'category' => 'horeca-keuken-complete-keukens', 'value_min_cents' => 600_000, 'value_max_cents' => 900_000],
+            ['title' => 'Statafels en barkrukken, 14-delig', 'description' => 'Vier statafels met tien barkrukken uit een grand café. Stoffering in goede staat.', 'category' => 'horeca-keuken-horecameubilair', 'value_min_cents' => 70_000, 'value_max_cents' => 120_000],
+            ['title' => 'Loungebank velours, 4 meter', 'description' => 'Modulair, in donkergroen velours. Uit een hotellobby, stoffering professioneel gereinigd.', 'category' => 'horeca-keuken-horecameubilair', 'value_min_cents' => 90_000, 'value_max_cents' => 150_000],
+            ['title' => 'Tuinset teak voor dakterras, 8 personen', 'description' => 'Tafel van 2,4 meter met acht stoelen. Vorig seizoen geolied.', 'category' => 'horeca-keuken-horecameubilair', 'value_min_cents' => 140_000, 'value_max_cents' => 220_000],
+            ['title' => 'Partij van 40 vergaderstoelen, stapelbaar', 'description' => 'Zwart netweave met armleuningen. Uit een congrescentrum, allemaal gecontroleerd.', 'category' => 'kantoor-inventaris-bureaustoelen', 'value_min_cents' => 120_000, 'value_max_cents' => 200_000],
+            ['title' => 'Flexplekken met scheidingswand, 10 stuks', 'description' => 'Bureaus van 160x80 met akoestische tussenwanden en kabelgoten.', 'category' => 'kantoor-inventaris-bureaus-kasten', 'value_min_cents' => 180_000, 'value_max_cents' => 280_000],
+            ['title' => 'Archiefkasten staal, 9 stuks', 'description' => 'Roldeurkasten van 198 cm hoog, met sleutels. Lichte gebruikssporen.', 'category' => 'kantoor-inventaris-bureaus-kasten', 'value_min_cents' => 90_000, 'value_max_cents' => 140_000],
+            ['title' => 'Lockerkast met 24 vakken', 'description' => 'Metalen personeelslockers met cijfersloten. Uit een distributiecentrum.', 'category' => 'kantoor-inventaris-bureaus-kasten', 'value_min_cents' => 40_000, 'value_max_cents' => 70_000],
+            ['title' => 'Receptiebalie wit hoogglans, 3 meter', 'description' => 'Met verlichte front en afsluitbare lades. Demontage door de koper.', 'category' => 'kantoor-inventaris-complete-inventaris', 'value_min_cents' => 60_000, 'value_max_cents' => 110_000],
+            ['title' => 'Akoestische wandpanelen, 40 stuks', 'description' => 'Vilt in antraciet en blauw, 120x60 cm. Met montageclips.', 'category' => 'kantoor-inventaris-complete-inventaris', 'value_min_cents' => 50_000, 'value_max_cents' => 85_000],
+            ['title' => 'Hanglampen design, partij van 12', 'description' => 'Messing met opaalglas, inclusief plafondkappen. Uit een restaurant dat verbouwt.', 'category' => 'kantoor-inventaris-complete-inventaris', 'value_min_cents' => 70_000, 'value_max_cents' => 120_000],
+            ['title' => 'Kantoorinventaris complete verdieping, 30 werkplekken', 'description' => 'Bureaus, stoelen, kasten en een pantry. Alles in één keer op te halen.', 'category' => 'kantoor-inventaris-complete-inventaris', 'value_min_cents' => 900_000, 'value_max_cents' => 1_400_000],
+            ['title' => 'Presentatiescherm 86 inch met standaard', 'description' => 'Interactief touchscreen met verrijdbare standaard en afstandsbediening.', 'category' => 'kantoor-inventaris-it-elektronica', 'value_min_cents' => 140_000, 'value_max_cents' => 220_000],
+            ['title' => 'Partij van 30 Dell monitoren, 27 inch', 'description' => 'QHD met in hoogte verstelbare voet. Allemaal getest, zonder pixelfouten.', 'category' => 'kantoor-inventaris-it-elektronica', 'value_min_cents' => 180_000, 'value_max_cents' => 300_000],
+            ['title' => 'Partij van 20 HP EliteBook laptops', 'description' => 'i5, 16GB, 256GB SSD, gewist en opnieuw geïnstalleerd. Met laders.', 'category' => 'elektronica-computers', 'value_min_cents' => 300_000, 'value_max_cents' => 460_000],
+            ['title' => 'Canon EOS R5 camera met RF 24-105 lens', 'description' => 'Uit een fotostudio, sluiterteller 28.000. Inclusief twee accu\'s en tas.', 'category' => 'elektronica-cameras-optiek', 'value_min_cents' => 280_000, 'value_max_cents' => 380_000],
+            ['title' => 'PlayStation 5, partij van 6 met controllers', 'description' => 'Uit een gameroom die sluit. Alle consoles getest, met twee controllers per stuk.', 'category' => 'elektronica-audio-video', 'value_min_cents' => 150_000, 'value_max_cents' => 230_000],
+            ['title' => 'Sloep 6,5 meter met elektromotor', 'description' => 'Polyester romp, kussens en buiskap. Accu\'s twee jaar oud, inclusief trailer.', 'category' => 'boten-recreatie-sloepen', 'value_min_cents' => 1_200_000, 'value_max_cents' => 1_700_000],
+            ['title' => 'Partij bedrijfskleding, 180 stuks nieuw', 'description' => 'Polo\'s, softshells en broeken in maten S t/m XXL, zonder logo.', 'category' => 'winkel-voorraad-kleding-mode', 'value_min_cents' => 70_000, 'value_max_cents' => 120_000],
+            ['title' => 'Projectvloer eiken visgraat, 80 m²', 'description' => 'Nieuw in de verpakking, restpartij van een project. Geborsteld en geolied.', 'category' => 'winkel-voorraad-restpartijen', 'value_min_cents' => 320_000, 'value_max_cents' => 480_000],
         ];
     }
 

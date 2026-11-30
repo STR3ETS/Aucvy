@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Console\Commands\SimulateActivity;
 use App\Models\Auction;
 use App\Models\Lot;
+use App\Models\User;
+use App\Support\DemoPhotos;
 use Database\Seeders\CategorySeeder;
 
 /*
@@ -61,4 +64,44 @@ it('stopt met bieden boven het prijsplafond', function () {
     $this->artisan('aucvy:simulate', ['--once' => true])
         ->expectsOutputToContain('Geen veiling')
         ->assertSuccessful();
+});
+
+it('heeft voor elk product in de catalogus een foto die bij de titel past', function () {
+    $catalogue = (fn (): array => $this->catalogue())->call(new SimulateActivity);
+
+    $withoutPhoto = collect($catalogue)->pluck('title')->reject(function (string $title): bool {
+        foreach (DemoPhotos::BY_TITLE as [$pattern]) {
+            if (preg_match($pattern, mb_strtolower($title))) {
+                return true;
+            }
+        }
+
+        return false;
+    });
+
+    expect($withoutPhoto->all())->toBe([])
+        ->and(count($catalogue))->toBeGreaterThanOrEqual(40);
+});
+
+it('verdeelt met --spread dubbele demokavels over producten met een vergelijkbare waarde', function () {
+    $this->seed(CategorySeeder::class);
+    $this->artisan('aucvy:simulate', ['--spread' => true])->assertSuccessful();
+    $bot = User::query()->where('email', 'sim1@aucvy.test')->firstOrFail();
+
+    $lots = collect(range(1, 6))->map(fn (): Lot => Lot::factory()->live()->create([
+        'seller_id' => $bot->id,
+        'title' => 'Trilplaat Wacker Neuson DPU 4545',
+        'value_min_cents' => 180_000,
+        'value_max_cents' => 290_000,
+    ]));
+
+    $this->artisan('aucvy:simulate', ['--spread' => true])
+        ->expectsOutputToContain('demokavels verdeeld')
+        ->assertSuccessful();
+
+    $titles = $lots->map(fn (Lot $lot): string => $lot->fresh()->title);
+
+    expect($titles->filter(fn (string $title): bool => $title === 'Trilplaat Wacker Neuson DPU 4545')->count())->toBe(2)
+        ->and($titles->unique()->count())->toBeGreaterThanOrEqual(4)
+        ->and($lots->last()->fresh()->media()->first()->path)->toStartWith('https://images.pexels.com/');
 });
