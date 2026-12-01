@@ -41,31 +41,10 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        {{-- Zwevende kaarten: een inventaris die Ivy verwerkt, het team en een uitbetaling. Ter illustratie. --}}
-        <div class="sd-floats" aria-hidden="true">
-            <div class="sd-fc p1">
-                <div class="sd-fc-sb"><span class="sd-fc-k">Inventaris uploaden</span><span class="sd-fc-pill is-live">Bezig</span></div>
-                <span class="sd-fc-t" style="margin-top:6px">32 kavels uit een liquidatie</span>
-                <div class="sd-fc-bar" style="--w:75%"><i></i></div>
-                <div class="sd-fc-sb" style="margin-top:8px"><span class="sd-fc-k">Ivy verwerkt</span><b>24 van 32</b></div>
-                <div class="sd-fc-chips"><span>Ivy herkent</span><span>Atlas waardeert</span><span>Nova schrijft</span></div>
-            </div>
-            <div class="sd-fc p2 is-dark">
-                <div class="sd-fc-faces">
-                    @foreach (['ivy', 'atlas', 'nova', 'finn', 'flow'] as $agent)
-                        <img src="{{ asset('images/agents/'.$agent.'.jpg') }}" alt="">
-                    @endforeach
-                </div>
-                <span class="sd-fc-t" style="margin-top:10px">Zes specialisten</span>
-                <span class="sd-fc-k">Jij keurt goed, zij doen de rest.</span>
-            </div>
-            <div class="sd-fc p3">
-                <div class="sd-fc-row">
-                    <span class="sd-fc-ic is-ok sd-pop"><x-v4.icon name="banknote" :size="18" stroke="2.2" /></span>
-                    <div><span class="sd-fc-k">Uitbetaling vrijgegeven</span><span class="sd-fc-v">€ 18.450</span></div>
-                </div>
-            </div>
-        </div>
+        <x-marketing.hero-ivy
+            question="We hebben 32 kavels uit een liquidatie. Hoe pakken we dat aan?"
+            answer="Upload de foto's per object. Ik maak er kavels van, Atlas geeft per kavel een range en jij keurt goed. Afslag past als je een vaste einddatum hebt."
+            :chips="['Wat kost het?', 'Hoe snel live?', 'Wie keurt goed?']" />
     </x-slot:actions>
 
     {{-- Voor wie. --}}
@@ -81,7 +60,6 @@
                 </article>
             @endforeach
         </div>
-        <x-marketing.actions primary="Zakelijk account aanmaken" :primary-url="$registerUrl" secondary="Bekijk de verkooproute" :secondary-url="route('selling.guide')" />
     </section>
 
     {{-- In drie stappen. --}}
@@ -103,7 +81,7 @@
     </section>
 
     {{-- Het team. --}}
-    <section class="d-sec" id="team" aria-labelledby="biz-team">
+    <section class="d-sec" id="team" style="padding-top:88px" aria-labelledby="biz-team">
         <span class="d-pill">Het team</span>
         <h2 id="biz-team">Zes specialisten, één coördinator.</h2>
         <p class="d-sec-lead">Ivy verdeelt het werk en meldt alleen wat je moet weten. Elke stap is terug te zien in je dashboard.</p>
@@ -115,7 +93,6 @@
                 </li>
             @endforeach
         </ul>
-        <x-marketing.actions primary="Kavel plaatsen" :primary-url="route('sell')" secondary="Zo werkt het team" :secondary-url="route('how-it-works')" />
     </section>
 
     {{-- Eerlijk vergeleken. --}}
@@ -123,7 +100,6 @@
         <span class="d-pill">Eerlijk vergeleken</span>
         <h2 id="biz-compare" style="max-width:none">Opkoper, zelf adverteren of veilen?</h2>
         <x-marketing.compare />
-        <x-marketing.actions primary="Bekijk de prijzen" :primary-url="route('pricing')" secondary="Kavel plaatsen" :secondary-url="route('sell')" />
     </section>
 
     {{-- Tarieven. --}}
@@ -134,7 +110,6 @@
             <p>Plaatsen is gratis. De succesfee staat vooraf per kavel in de kostenopbouw. Een afwijkende afspraak voor grote volumes leggen we vast op je bedrijfsprofiel.</p>
             <div class="d-cta-actions">
                 <a class="btn btn-primary" href="{{ route('pricing') }}">Bekijk de prijzen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                <a class="btn btn-outline-white" href="{{ $registerUrl }}">Zakelijk account aanmaken</a>
             </div>
         </div>
         <div class="d-hero-table" style="max-width:none" aria-label="Wat je betaalt">
@@ -154,12 +129,10 @@
                 <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
             @endforeach
         </div>
-        <x-marketing.actions primary="Lees hoe zekerheid werkt" :primary-url="route('assurance')" secondary="Veelgestelde vragen" :secondary-url="route('faq')" />
     </section>
 
     <x-marketing.cta text="Maak een zakelijk account aan, rond de verificatie af en plaats je eerste kavel."
-        primary="Zakelijk account aanmaken" :primary-url="$registerUrl"
-        secondary="Neem contact op" :secondary-url="route('contact')">
+        primary="Zakelijk account aanmaken" :primary-url="$registerUrl">
         Klaar om <span class="g">te beginnen?</span>
     </x-marketing.cta>
 </x-layouts.public>

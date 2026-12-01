@@ -41,8 +41,16 @@
 @php
     $showHero = $theme === 'c' && $hero && ! $overHero;
 
-    // Het hoofdmenu: dezelfde lijst als op de home.
-    $navItems = \App\Support\SiteNavigation::items();
+    // Het hoofdmenu, met de routes waarop elk item de actieve staat krijgt.
+    $navItems = [
+        [route('lots.index'), 'Veilingen', ['lots.*']],
+        // Een categoriepagina hoort bij Categorieën, niet bij Veilingen.
+        [route('categories.index'), 'Categorieën', ['categories.*', 'lots.category']],
+        [route('how-it-works'), 'Hoe het werkt', ['how-it-works', 'selling.guide', 'faq']],
+        [route('business'), 'Zakelijk', ['business']],
+        [route('pricing'), 'Prijzen', ['pricing']],
+        [route('assurance'), 'Zekerheid', ['assurance']],
+    ];
 @endphp
 
 <!DOCTYPE html>
@@ -72,17 +80,18 @@
 </head>
 {{-- `no-js` wordt door het script verwijderd; zonder JavaScript blijven de
      .rv-blokken daardoor gewoon zichtbaar (zoals in het ontwerp). --}}
-<body class="no-js{{ $theme ? ' '.$theme : '' }}{{ $theme === 'c' ? ' sd'.($showHero || $overHero ? '' : ' sd-plain') : '' }}">
+<body class="no-js{{ $theme ? ' '.$theme : '' }}">
 
     <a href="#hoofdinhoud" class="skip-link">Naar de hoofdinhoud</a>
 
     {{-- Header uit aucvy-home.html. --}}
     <header class="header {{ ($overHero || $showHero) ? '' : 'solid' }}" x-data="{ menu: false }">
         <div class="wrap">
-            <a class="brand" data-brand-hammer href="{{ route('home') }}" aria-label="Aucvy - home">@if ($theme === 'c')<x-brand-mark /><span>Aucvy</span>@else<i></i> Aucvy @endif</a>
+            <a class="brand" href="{{ route('home') }}" aria-label="Aucvy - home">@if ($theme === 'c')<svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>@else<i></i>@endif Aucvy</a>
             <nav class="nav" aria-label="Hoofdnavigatie">
-                @foreach ($navItems as $item)
-                    <a href="{{ $item['url'] }}"{!! $item['isActive'] ? ' class="is-on" aria-current="page"' : '' !!}>{{ $item['label'] }}</a>
+                @foreach ($navItems as [$url, $label, $patterns])
+                    @php $isOn = request()->routeIs(...$patterns) && ! ($label === 'Veilingen' && request()->routeIs('lots.category')); @endphp
+                    <a href="{{ $url }}"{!! $isOn ? ' class="is-on" aria-current="page"' : '' !!}>{{ $label }}</a>
                 @endforeach
             </nav>
             <div class="header-actions">
@@ -105,8 +114,9 @@
 
         {{-- TOEVOEGING: het mobiele menu achter de burger. --}}
         <nav class="mobile-menu" x-show="menu" x-cloak aria-label="Menu" @click.outside="menu = false">
-            @foreach ($navItems as $item)
-                <a href="{{ $item['url'] }}"{!! $item['isActive'] ? ' class="is-on" aria-current="page"' : '' !!}>{{ $item['label'] }}</a>
+            @foreach ($navItems as [$url, $label, $patterns])
+                @php $isOn = request()->routeIs(...$patterns) && ! ($label === 'Veilingen' && request()->routeIs('lots.category')); @endphp
+                <a href="{{ $url }}"{!! $isOn ? ' class="is-on" aria-current="page"' : '' !!}>{{ $label }}</a>
             @endforeach
             @auth
                 <a href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Dashboard</a>
@@ -175,7 +185,7 @@
          de dichtstbijzijnde bestaande route. --}}
     @if ($theme === 'c')
         {{-- Variant C heeft een uitgebreide footer in de hybride stijlgids. --}}
-        <x-marketing.footer-d />
+        <x-marketing.footer-c />
     @else
     <footer>
         <div class="wrap">
@@ -195,10 +205,6 @@
         </div>
     </footer>
     @endif
-
-    {{-- De header wordt een witte pil zodra er gescrold wordt, zoals op de home. --}}
-    <script>(function(){var h=document.querySelector('.header');if(!h)return;var f=function(){h.classList.toggle('is-scrolled',window.scrollY>40)};f();window.addEventListener('scroll',f,{passive:true})})();</script>
-    <x-brand-script />
 
     <x-privacy.cookie-banner />
 

@@ -20,7 +20,7 @@ final class FeaturedLots
     /**
      * @return Collection<int, Lot>
      */
-    public function get(int $count = 4): Collection
+    public function get(): Collection
     {
         /*
          | Alleen de id's gaan de cache in, geen modellen.
@@ -33,7 +33,7 @@ final class FeaturedLots
          | Wat de cache hier bespaart is het echte werk: de join en de sortering
          | over alle lopende kavels.
          */
-        $ids = Cache::remember('home.featured.ids.'.$count, 60, fn (): array => $this->ids($count));
+        $ids = Cache::remember('home.featured.ids', 60, fn (): array => $this->ids());
 
         if ($ids === []) {
             return collect();
@@ -51,7 +51,7 @@ final class FeaturedLots
     /**
      * @return array<int, int>
      */
-    private function ids(int $count): array
+    private function ids(): array
     {
         $base = fn (): Builder => Lot::query()
             ->whereIn('lots.status', [LotStatus::Live, LotStatus::Closing])
@@ -70,12 +70,12 @@ final class FeaturedLots
             ->filter()
             ->values();
 
-        // Standaard vier kaarten (het grid van de oude home); de schuifbalk van ontwerp D toont er meer.
+        // Vier kaarten, zoals het ontwerp: het grid is repeat(4, 1fr).
         $rest = $base()
             ->whereNotIn('lots.id', $showcase->all())
-            ->limit(max(0, $count - $showcase->count()))
+            ->limit(max(0, 4 - $showcase->count()))
             ->pluck('lots.id');
 
-        return $showcase->concat($rest)->take($count)->map(fn ($id): int => (int) $id)->all();
+        return $showcase->concat($rest)->take(4)->map(fn ($id): int => (int) $id)->all();
     }
 }

@@ -9,9 +9,7 @@ use App\Enums\Concerns\HasLabel;
 /**
  * De ontwerpen van de home in de A/B-test: het oude ontwerp uit
  * aucvy-home.html (A), het nieuwe ontwerp uit preview v4 (B) en de hybride
- * (C): A's opbouw in de stijlgids die A en B combineert, en ontwerp D uit
- * aucvy-homepage.zip ("Word zelf veilingmeester"), sinds 30 november 2026
- * de standaard.
+ * (C): A's opbouw in de stijlgids die A en B combineert.
  *
  * De waarde is de letter zoals hij in de cookie en de querystring staat
  * (?variant=c), zodat een variant deelbaar is via de URL.
@@ -23,7 +21,6 @@ enum HomeVariant: string
     case Current = 'a';
     case Redesign = 'b';
     case Hybrid = 'c';
-    case Showcase = 'd';
 
     public function view(): string
     {
@@ -31,7 +28,6 @@ enum HomeVariant: string
             self::Current => 'home',
             self::Redesign => 'home-v4',
             self::Hybrid => 'home-c',
-            self::Showcase => 'home-d',
         };
     }
 }

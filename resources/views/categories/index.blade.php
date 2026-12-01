@@ -27,40 +27,10 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        @php
-            // De zwevende kaarten tonen de categorie met de meeste kavels, met zijn foto.
-            $topRoot = $roots->sortByDesc(fn ($root): int => (int) ($totals[$root->id] ?? 0))->first();
-            $topPhoto = $topRoot ? ($covers[$topRoot->id] ?? (file_exists(public_path('images/design/cat-'.$topRoot->slug.'.jpg')) ? asset('images/design/cat-'.$topRoot->slug.'.jpg') : null)) : null;
-            $topTotal = $topRoot ? (int) ($totals[$topRoot->id] ?? 0) : 0;
-            $alertRoot = $roots->first(fn ($root): bool => ! $root->is($topRoot));
-        @endphp
-        @if ($topRoot)
-            <div class="sd-floats" aria-hidden="true">
-                <div class="sd-fc p1">
-                    @if ($topPhoto)
-                        <img class="sd-fc-img" src="{{ $topPhoto }}" alt="">
-                    @endif
-                    <div class="sd-fc-sb"><span class="sd-fc-t">{{ $topRoot->name }}</span><span class="sd-fc-pill is-live">{{ $topTotal }} {{ $topTotal === 1 ? 'kavel' : 'kavels' }}</span></div>
-                </div>
-                <div class="sd-fc p2 is-dark">
-                    <span class="sd-fc-k">Zoek in je eigen woorden</span>
-                    <span class="sd-fc-t" style="margin-top:6px">"Een complete keuken"</span>
-                    <div class="sd-fc-chips">
-                        @foreach ($topRoot->children->take(3) as $child)
-                            <span style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff">{{ $child->name }}</span>
-                        @endforeach
-                    </div>
-                </div>
-                @if ($alertRoot)
-                    <div class="sd-fc p3">
-                        <div class="sd-fc-row">
-                            <span class="sd-fc-ic sd-pop"><x-v4.icon name="bell" :size="18" stroke="2.2" /></span>
-                            <div><span class="sd-fc-t">Nieuw in {{ $alertRoot->name }}</span><span class="sd-fc-k">Je alert heeft iets gevonden.</span></div>
-                        </div>
-                    </div>
-                @endif
-            </div>
-        @endif
+        <x-marketing.hero-ivy
+            question="Waar vind ik een complete keuken?"
+            answer="Zeg wat je zoekt en ik wijs de categorie aan, met wat er nu live staat en de waarde-indicatie van Atlas erbij."
+            :chips="$roots->take(3)->pluck('name')->all()" />
     </x-slot:actions>
 
     <section class="d-sec" aria-labelledby="cats-title">
@@ -95,7 +65,6 @@
                 <span>Stel een alert in. Komt er iets nieuws, dan hoor je het. <x-v4.icon name="arrow-right" :size="13" stroke="2.4" /></span>
             </a>
         </div>
-        <x-marketing.actions primary="Alle veilingen" :primary-url="route('lots.index')" secondary="Alert instellen" :secondary-url="route('dashboard.alerts')" />
     </section>
 
     <section class="d-sec d-band-grey d-bleed" aria-labelledby="live-title">
@@ -108,7 +77,6 @@
                 <p style="grid-column:1/-1;margin:0;color:#4d5566">Er loopt op dit moment niets. Zodra er een veiling start, staat hij hier.</p>
             @endforelse
         </div>
-        <x-marketing.actions primary="Bekijk alles wat live staat" :primary-url="route('lots.index')" secondary="Direct kopen" :secondary-url="route('lots.buy-now')" />
     </section>
 
     <x-marketing.cta text="Waarde-indicaties, de kosten vooraf en zien wat er hot is. Rondkijken en volgen kan zonder verificatie."

@@ -41,7 +41,6 @@
     <x-privacy.cookie-banner />
 
     <x-ivy.launcher :lot="null" page="verkopen" />
-    <x-brand-script />
     @stack('scripts')
 </body>
 </html>

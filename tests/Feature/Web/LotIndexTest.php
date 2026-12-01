@@ -349,8 +349,7 @@ describe('de home', function () {
 
         $this->get('/')->assertOk()->assertSee('Uitgelichte kavel');
 
-        // Ontwerp D vraagt er zestien op en houdt elk product één keer over.
-        expect(cache()->has('home.featured.ids.16'))->toBeTrue();
+        expect(cache()->has('home.featured.ids'))->toBeTrue();
 
         $this->get('/')->assertOk()->assertSee('Uitgelichte kavel');
     });

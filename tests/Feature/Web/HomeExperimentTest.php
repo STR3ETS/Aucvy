@@ -31,10 +31,10 @@ function homeLot(string $title): Lot
 }
 
 describe('zonder lopende test', function () {
-    it('toont iedereen het gekozen ontwerp: variant d', function () {
+    it('toont iedereen het gekozen ontwerp: variant c', function () {
         $this->get('/')
             ->assertOk()
-            ->assertViewIs('home-d')
+            ->assertViewIs('home-c')
             ->assertCookieMissing(HomeExperiment::COOKIE);
     });
 
@@ -42,7 +42,7 @@ describe('zonder lopende test', function () {
         $this->withCookie(HomeExperiment::COOKIE, 'a')
             ->get('/')
             ->assertOk()
-            ->assertViewIs('home-d');
+            ->assertViewIs('home-c');
     });
 
     it('laat het oude ontwerp bekijken via de url, zonder cookie', function () {
@@ -55,7 +55,7 @@ describe('zonder lopende test', function () {
     it('negeert een variant die niet bestaat', function () {
         $this->get('/?variant=z')
             ->assertOk()
-            ->assertViewIs('home-d');
+            ->assertViewIs('home-c');
     });
 
     it('laat de hybride variant bekijken via de url', function () {
@@ -86,7 +86,7 @@ describe('de toewijzing', function () {
         $this->withCookie(CookieConsent::COOKIE, json_encode(['v' => CookieConsent::VERSION, 'statistics' => false, 'marketing' => false]))
             ->get('/')
             ->assertOk()
-            ->assertViewIs('home-d')
+            ->assertViewIs('home-c')
             ->assertCookieMissing(HomeExperiment::COOKIE);
     });
 
@@ -187,7 +187,7 @@ describe('de hybride variant', function () {
 
         $this->get('/?variant=c')
             ->assertOk()
-            ->assertSee('class="no-js c sd"', escape: false)
+            ->assertSee('class="no-js c"', escape: false)
             ->assertSee('Ivy regelt de rest.')
             ->assertSee('Waar ben je naar op zoek?')
             // De categoriekaart telt de zichtbare kavels en linkt naar het aanbod.
