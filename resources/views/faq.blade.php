@@ -40,10 +40,30 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <x-marketing.hero-ivy
-            question="Wanneer krijgt de verkoper zijn geld?"
-            :answer="'Na levering loopt eerst een meldtermijn van '.$melden.' uur. Geen melding? Dan komt de uitbetaling vrij. Loopt er een geschil, dan staat de uitbetaling stil.'"
-            :chips="['Is bieden veilig?', 'Wat kost verkopen?', 'Hoe verifieer ik?']" />
+        {{-- Zwevende kaarten: drie vragen die vaak terugkomen, met het antwoord uit dezelfde instellingen als de code. --}}
+        <div class="d-floats" aria-hidden="true">
+            <div class="d-fc p1">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic"><x-v4.icon name="help" :size="18" stroke="2.2" /></span>
+                    <span class="d-fc-t">Wanneer krijgt de verkoper zijn geld?</span>
+                </div>
+                <ul class="d-fc-list">
+                    <li><span>Meldtermijn na levering</span><b>{{ $melden }} u</b></li>
+                    <li><span>Geen melding</span><b class="d-fc-ok">Uitbetaling vrij</b></li>
+                </ul>
+            </div>
+            <div class="d-fc p2 is-dark">
+                <span class="d-fc-k">Wat kost bieden?</span>
+                <span class="d-fc-v" style="font-size:40px">€ 0</span>
+                <span class="d-fc-k">Geen opgeld voor kopers.</span>
+            </div>
+            <div class="d-fc p3">
+                <div class="d-fc-row">
+                    <img class="d-fc-face d-fc-pop" src="{{ asset('images/agents/ivy.jpg') }}" alt="">
+                    <div><span class="d-fc-k">Staat je vraag er niet bij?</span><span class="d-fc-t">Vraag het Ivy</span></div>
+                </div>
+            </div>
+        </div>
     </x-slot:actions>
 
     <div class="d-faq">

@@ -41,10 +41,31 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <x-marketing.hero-ivy
-            question="We hebben 32 kavels uit een liquidatie. Hoe pakken we dat aan?"
-            answer="Upload de foto's per object. Ik maak er kavels van, Atlas geeft per kavel een range en jij keurt goed. Afslag past als je een vaste einddatum hebt."
-            :chips="['Wat kost het?', 'Hoe snel live?', 'Wie keurt goed?']" />
+        {{-- Zwevende kaarten: een inventaris die Ivy verwerkt, het team en een uitbetaling. Ter illustratie. --}}
+        <div class="d-floats" aria-hidden="true">
+            <div class="d-fc p1">
+                <div class="d-fc-sb"><span class="d-fc-k">Inventaris uploaden</span><span class="d-fc-pill is-live">Bezig</span></div>
+                <span class="d-fc-t" style="margin-top:6px">32 kavels uit een liquidatie</span>
+                <div class="d-fc-bar" style="--w:75%"><i></i></div>
+                <div class="d-fc-sb" style="margin-top:8px"><span class="d-fc-k">Ivy verwerkt</span><b>24 van 32</b></div>
+                <div class="d-fc-chips"><span>Ivy herkent</span><span>Atlas waardeert</span><span>Nova schrijft</span></div>
+            </div>
+            <div class="d-fc p2 is-dark">
+                <div class="d-fc-faces">
+                    @foreach ($team as [$slug])
+                        <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="">
+                    @endforeach
+                </div>
+                <span class="d-fc-t" style="margin-top:10px">Zes specialisten</span>
+                <span class="d-fc-k">Jij keurt goed, zij doen de rest.</span>
+            </div>
+            <div class="d-fc p3">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic is-ok d-fc-pop"><x-v4.icon name="banknote" :size="18" stroke="2.2" /></span>
+                    <div><span class="d-fc-k">Uitbetaling vrijgegeven</span><span class="d-fc-v">€ 18.450</span></div>
+                </div>
+            </div>
+        </div>
     </x-slot:actions>
 
     {{-- Voor wie. --}}

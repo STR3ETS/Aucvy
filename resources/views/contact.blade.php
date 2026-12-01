@@ -3,10 +3,27 @@
     intro="Je krijgt per mail antwoord, meestal binnen één werkdag.">
     <x-slot:headline>Stel je vraag. <span class="g">Een mens leest mee.</span></x-slot:headline>
     <x-slot:actions>
-        <x-marketing.hero-ivy
-            question="Hoe snel krijg ik antwoord?"
-            answer="Meestal binnen één werkdag, van een mens. Gaat het over een levering? Meld dat dan bij de bestelling, dan lopen de termijnen meteen."
-            :chips="['Veelgestelde vragen', 'Geschilroute']" />
+        {{-- Zwevende kaarten: een bericht, het antwoord van een mens en de route voor een levering. Ter illustratie. --}}
+        <div class="d-floats" aria-hidden="true">
+            <div class="d-fc p1">
+                <div class="d-fc-sb"><span class="d-fc-k">Je bericht</span><span class="d-fc-pill">Verstuurd</span></div>
+                <span class="d-fc-t" style="margin-top:6px">Vraag over de ophaaldag</span>
+                <span class="d-fc-k" style="margin-top:6px">Kan ik de kavel ook op zaterdag ophalen?</span>
+            </div>
+            <div class="d-fc p2 is-dark">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic is-deep"><x-v4.icon name="users" :size="18" stroke="2.2" /></span>
+                    <div><span class="d-fc-k">Antwoord</span><span class="d-fc-t">Van een mens</span></div>
+                </div>
+                <span class="d-fc-k" style="margin-top:10px">Meestal binnen één werkdag, per mail.</span>
+            </div>
+            <div class="d-fc p3">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic d-fc-pop"><x-v4.icon name="truck" :size="18" stroke="2.2" /></span>
+                    <div><span class="d-fc-t">Iets mis met een levering?</span><span class="d-fc-k">Meld het bij de bestelling, dan lopen de termijnen.</span></div>
+                </div>
+            </div>
+        </div>
     </x-slot:actions>
 
     @if (session('status'))

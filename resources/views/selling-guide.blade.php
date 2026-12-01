@@ -35,10 +35,28 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <x-marketing.hero-ivy
-            question="Hoe begin ik met verkopen?"
-            answer="Met een paar foto's. Ik herken het object, Nova schrijft de advertentie en Atlas geeft de waarde-indicatie. Jij kiest de vorm en keurt goed."
-            :chips="['Wat kost het?', 'Wie mag verkopen?']" />
+        {{-- Zwevende kaarten: de route in het klein, van foto via waarde-indicatie naar uitbetaling. Ter illustratie. --}}
+        <div class="d-floats" aria-hidden="true">
+            <div class="d-fc p1">
+                <img class="d-fc-img" src="https://images.pexels.com/photos/29491402/pexels-photo-29491402.jpeg?auto=compress&cs=tinysrgb&w=600&h=300&fit=crop" alt="">
+                <div class="d-fc-sb"><span class="d-fc-t">Advertentie klaar</span><span class="d-fc-pill">Wacht op jou</span></div>
+                <div class="d-fc-chips"><span>Ivy herkent</span><span>Nova schrijft</span></div>
+            </div>
+            <div class="d-fc p2 is-dark">
+                <div class="d-fc-row">
+                    <img class="d-fc-face" src="{{ asset('images/agents/atlas.jpg') }}" alt="">
+                    <div><span class="d-fc-k">Atlas waardeert</span><span class="d-fc-t">€ 9.500 tot € 12.000</span></div>
+                </div>
+                <div class="d-fc-bar" style="--w:64%"><i></i></div>
+                <span class="d-fc-k" style="margin-top:8px">Op basis van 14 vergelijkbare verkopen</span>
+            </div>
+            <div class="d-fc p3">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic is-ok d-fc-pop"><x-v4.icon name="banknote" :size="18" stroke="2.2" /></span>
+                    <div><span class="d-fc-k">Uitbetaling na de houdtermijn</span><span class="d-fc-v">€ 9.750</span></div>
+                </div>
+            </div>
+        </div>
     </x-slot:actions>
 
     <section class="d-routeband d-bleed" aria-labelledby="route">

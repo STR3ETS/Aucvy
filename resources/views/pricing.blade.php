@@ -50,12 +50,28 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <div class="d-hero-table" aria-label="Wat kost het?">
-            <span class="title">Wat kost het?</span>
-            <div><span>Plaatsen</span><b>€ 0</b></div>
-            <div><span>Opgeld voor kopers</span><b>€ 0</b></div>
-            <div><span>Niet verkocht</span><b>€ 0</b></div>
-            <div><span>Verkocht</span><b>Succesfee</b></div>
+        {{-- Zwevende kaarten: een rekenvoorbeeld met het begintarief, opgeld nul en niet verkocht, geen kosten. --}}
+        <div class="d-floats" aria-hidden="true">
+            <div class="d-fc p1">
+                <div class="d-fc-sb"><span class="d-fc-k">Rekenvoorbeeld</span><span class="d-fc-pill">Verkocht</span></div>
+                <span class="d-fc-t" style="margin-top:6px">Verkoopprijs {{ $whole(500000) }}</span>
+                <ul class="d-fc-list">
+                    <li><span>Plaatsen</span><b>€ 0</b></li>
+                    <li><span>Succesfee ({{ $percent($first['percent']) }})</span><b>{{ $whole((int) round(5000 * $first['percent'])) }}</b></li>
+                    <li><span>Jij houdt over</span><b class="d-fc-blue">{{ $whole((int) round(500000 - 5000 * $first['percent'])) }}</b></li>
+                </ul>
+            </div>
+            <div class="d-fc p2 is-dark">
+                <span class="d-fc-k">Opgeld voor kopers</span>
+                <span class="d-fc-v" style="font-size:40px">€ 0</span>
+                <span class="d-fc-k">Wat je biedt, is wat je betaalt.</span>
+            </div>
+            <div class="d-fc p3">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic is-ok d-fc-pop"><x-v4.icon name="check" :size="18" stroke="2.6" /></span>
+                    <div><span class="d-fc-t">Niet verkocht?</span><span class="d-fc-k">Dan betaal je niets en plaats je opnieuw.</span></div>
+                </div>
+            </div>
         </div>
     </x-slot:actions>
 

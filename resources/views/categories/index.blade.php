@@ -27,10 +27,42 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <x-marketing.hero-ivy
-            question="Waar vind ik een complete keuken?"
-            answer="Zeg wat je zoekt en ik wijs de categorie aan, met wat er nu live staat en de waarde-indicatie van Atlas erbij."
-            :chips="$roots->take(3)->pluck('name')->all()" />
+        @php
+            // De zwevende kaarten tonen de categorie met de meeste kavels, met zijn foto.
+            $topRoot = $roots->sortByDesc(fn ($root): int => (int) ($totals[$root->id] ?? 0))->first();
+            $topPhoto = $topRoot ? ($covers[$topRoot->id] ?? (file_exists(public_path('images/design/cat-'.$topRoot->slug.'.jpg')) ? asset('images/design/cat-'.$topRoot->slug.'.jpg') : null)) : null;
+            $topTotal = $topRoot ? (int) ($totals[$topRoot->id] ?? 0) : 0;
+            $alertRoot = $roots->first(fn ($root): bool => ! $root->is($topRoot));
+        @endphp
+        @if ($topRoot)
+            <div class="d-floats" aria-hidden="true">
+                <div class="d-fc p1">
+                    @if ($topPhoto)
+                        <img class="d-fc-img" src="{{ $topPhoto }}" alt="">
+                    @endif
+                    <div class="d-fc-sb"><span class="d-fc-t">{{ $topRoot->name }}</span><span class="d-fc-pill is-live">{{ $topTotal }} {{ $topTotal === 1 ? 'kavel' : 'kavels' }}</span></div>
+                </div>
+                <div class="d-fc p2 is-dark">
+                    <span class="d-fc-k">Zoek in je eigen woorden</span>
+                    <span class="d-fc-t" style="margin-top:6px">"Ik zoek {{ mb_strtolower($topRoot->children->first()?->name ?? $topRoot->name) }}"</span>
+                    @if ($topRoot->children->isNotEmpty())
+                        <div class="d-fc-chips">
+                            @foreach ($topRoot->children->take(3) as $child)
+                                <span>{{ $child->name }}</span>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+                @if ($alertRoot)
+                    <div class="d-fc p3">
+                        <div class="d-fc-row">
+                            <span class="d-fc-ic d-fc-pop"><x-v4.icon name="bell" :size="18" stroke="2.2" /></span>
+                            <div><span class="d-fc-t">Nieuw in {{ $alertRoot->name }}</span><span class="d-fc-k">Je alert heeft iets gevonden.</span></div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @endif
     </x-slot:actions>
 
     <section class="d-sec" aria-labelledby="cats-title">

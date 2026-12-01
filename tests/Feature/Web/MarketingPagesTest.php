@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Enums\LotStatus;
+use App\Models\Auction;
 use App\Models\Category;
 use App\Models\Lot;
+use App\Models\LotMedia;
 
 /*
 | De drie pagina's achter de hoofdnavigatie: categorieën, hoe het werkt en
@@ -94,6 +96,25 @@ it('toont de zakelijke pagina met het team en de tarieven', function () {
 it('claimt nergens escrow of garantie', function (string $url) {
     $this->get($url)->assertOk()->assertDontSee('escrow')->assertDontSee('gegarandeerd');
 })->with(['/categorieen', '/hoe-het-werkt', '/zakelijk']);
+
+it('zet rechts in de kop zwevende kaarten in plaats van het Ivy-voorbeeld', function (string $url) {
+    Category::factory()->create(['name' => 'Horeca & keuken']);
+
+    $this->get($url)
+        ->assertOk()
+        ->assertSee('class="d-floats" aria-hidden="true"', escape: false)
+        ->assertDontSee('class="d-hero-ivy', escape: false);
+})->with(['/veilingen', '/direct-kopen', '/categorieen', '/hoe-het-werkt', '/zakelijk', '/prijzen', '/zekerheid', '/verkooproute', '/faq', '/contact']);
+
+it('toont op de veilingen een echte kavel uit de lijst in de zwevende kaarten', function () {
+    $lot = Lot::factory()->live()->create(['title' => 'Koelcel 3 bij 2 meter']);
+    Auction::factory()->create(['lot_id' => $lot->id, 'ends_at' => now()->addDay()]);
+    LotMedia::factory()->create(['lot_id' => $lot->id]);
+
+    $this->get('/veilingen')
+        ->assertOk()
+        ->assertSee('<span class="d-fc-t is-clamp">Koelcel 3 bij 2 meter</span>', escape: false);
+});
 
 it('linkt de hoofdnavigatie naar de drie pagina\'s', function () {
     $this->get('/veilingen')

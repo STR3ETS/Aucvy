@@ -64,13 +64,10 @@
             </div>
         </x-slot:lead>
         <x-slot:actions>
-            <x-marketing.hero-ivy
-                :question="'Wat staat er nu in '.$categoryPage->name.'?'"
-                answer="Ik laat zien wat er live staat, met de waarde-indicatie van Atlas erbij. Is de zekerheid daarvan laag? Dan raden we een bezichtiging aan."
-                :chips="['Toon alles', 'Plan een kijkdag', 'Wat kost transport?']" />
+            <x-marketing.lot-floats :lots="$results->getCollection()" :category="$categoryPage" />
         </x-slot:actions>
     @elseif (! isset($pageTitle))
-        {{-- De kop van november: één gradientwoord, twee knoppen, drie beloftes en Ivy als voorbeeldgesprek. --}}
+        {{-- De kop van november: één gradientwoord, twee knoppen, drie beloftes en zwevende kaarten met een echte kavel. --}}
         <x-slot:headline>Veilingen van <span class="g">geverifieerde verkopers.</span></x-slot:headline>
         <x-slot:lead>
             <p style="margin:0">Elke kavel met de waarde-indicatie van Atlas erbij. Zoek, filter of vraag het gewoon in je eigen woorden.</p>
@@ -84,16 +81,9 @@
                 <span><i aria-hidden="true">✓</i><b>Rondkijken</b>&nbsp;zonder verificatie</span>
             </div>
         </x-slot:lead>
-        @if (\App\Ivy\Chat\IvyFlags::on('ivy.enabled'))
-            <x-slot:actions>
-                <button type="button" class="d-hero-ivy" @click="$dispatch('ivy-open', { text: 'Ik zoek een koelcel onder de € 1.000.' })" aria-label="Vraag het Ivy">
-                    <span class="top"><span>● Aucvy</span><span>Ivy, jouw AI-hulp</span></span>
-                    <span class="q">Ik zoek een koelcel onder de € 1.000.</span>
-                    <span class="a"><img src="{{ asset('images/agents/ivy.jpg') }}" alt=""><span>Zeg wat je zoekt en ik laat zien wat er live staat, met de waarde-indicatie van Atlas erbij.</span></span>
-                    <span class="chips"><span>Toon alles</span><span>Alert instellen</span><span>Hoe werkt afslag?</span></span>
-                </button>
-            </x-slot:actions>
-        @endif
+        <x-slot:actions>
+            <x-marketing.lot-floats :lots="$results->getCollection()" />
+        </x-slot:actions>
     @else
         {{-- Direct kopen: dezelfde lijst, de verkoopvorm staat vast. --}}
         <x-slot:headline>Direct kopen. <span class="g">Geen biedstrijd.</span></x-slot:headline>
@@ -110,13 +100,7 @@
             </div>
         </x-slot:lead>
         <x-slot:actions>
-            <div class="d-hero-table" aria-label="Zo werkt koop direct">
-                <span class="title">Zo werkt koop direct</span>
-                <div><span>Prijs</span><b>Vast</b></div>
-                <div><span>Wachttijd</span><b>Geen</b></div>
-                <div><span>Opgeld</span><b>€ 0</b></div>
-                <div><span>Betalen</span><b>Binnen {{ (int) config('aucvy.orders.payment_deadline_hours') }} u</b></div>
-            </div>
+            <x-marketing.lot-floats :lots="$results->getCollection()" buy-now />
         </x-slot:actions>
     @endif
 

@@ -38,6 +38,29 @@
     meta-title="Hoe werkt Aucvy? Zakelijk kopen en verkopen · Aucvy"
     description="Zo werkt Aucvy: foto's uploaden, Ivy schrijft de advertentie en schat de waarde, kopers bieden, en daarna betalen, ophalen of laten bezorgen."
     intro="Hij staat stil in een hal in Nijmegen. Een ander bedrijf kan hem net goed gebruiken. Zo komen ze op Aucvy bij elkaar.">
+    <x-slot:actions>
+        {{-- Zwevende kaarten: de heftruck van foto tot verkoop, met de cijfers uit het verhaal. Ter illustratie. --}}
+        <div class="d-floats" aria-hidden="true">
+            <div class="d-fc p1">
+                <img class="d-fc-img" src="https://images.pexels.com/photos/29491402/pexels-photo-29491402.jpeg?auto=compress&cs=tinysrgb&w=600&h=300&fit=crop" alt="">
+                <div class="d-fc-sb"><span class="d-fc-t">3 foto's geüpload</span><span class="d-fc-pill">Concept</span></div>
+            </div>
+            <div class="d-fc p2 is-dark">
+                <div class="d-fc-row">
+                    <img class="d-fc-face" src="{{ asset('images/agents/ivy.jpg') }}" alt="">
+                    <div><span class="d-fc-k">Ivy herkent</span><span class="d-fc-t">Elektrische heftruck, 2,5 ton</span></div>
+                </div>
+                <div class="d-fc-bar" style="--w:82%"><i></i></div>
+                <span class="d-fc-k" style="margin-top:8px">82% zeker, bouwjaar nog nakijken</span>
+            </div>
+            <div class="d-fc p3">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic is-ok d-fc-pop"><x-v4.icon name="gavel" :size="18" stroke="2.2" /></span>
+                    <div><span class="d-fc-k">Afgemijnd voor</span><span class="d-fc-v">€ 9.750</span></div>
+                </div>
+            </div>
+        </div>
+    </x-slot:actions>
 
     <div class="d-story">
         <nav class="d-chips" aria-label="Ga naar">

@@ -29,12 +29,34 @@
         </div>
     </x-slot:lead>
     <x-slot:actions>
-        <div class="d-hero-table" aria-label="De termijnen">
-            <span class="title">De termijnen</span>
-            <div><span>Betalen na de hamerslag</span><b>{{ $betalen }} u</b></div>
-            <div><span>Melden na levering</span><b>{{ $melden }} u</b></div>
-            <div><span>Reactie verkoper</span><b>{{ $reageren }} u</b></div>
-            <div><span>Borg vanaf</span><b>{{ $borg }}</b></div>
+        {{-- Zwevende kaarten: een gecontroleerde verkoper, de termijnen uit de instellingen en een melding die een mens beoordeelt. --}}
+        <div class="d-floats" aria-hidden="true">
+            <div class="d-fc p1">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic is-deep"><x-v4.icon name="shield-check" :size="18" stroke="2.2" /></span>
+                    <div><span class="d-fc-t">Verkoper gecontroleerd</span><span class="d-fc-k">Voordat een kavel live gaat</span></div>
+                </div>
+                <ul class="d-fc-list">
+                    <li><span>KVK-inschrijving</span><b class="d-fc-ok">Klopt</b></li>
+                    <li><span>Identiteit</span><b class="d-fc-ok">Klopt</b></li>
+                    <li><span>Zakelijke rekening</span><b class="d-fc-ok">Klopt</b></li>
+                </ul>
+            </div>
+            <div class="d-fc p2 is-dark">
+                <span class="d-fc-k">De termijnen</span>
+                <ul class="d-fc-list">
+                    <li><span>Betalen</span><b>{{ $betalen }} u</b></li>
+                    <li><span>Melden</span><b>{{ $melden }} u</b></li>
+                    <li><span>Reactie verkoper</span><b>{{ $reageren }} u</b></li>
+                    <li><span>Borg vanaf</span><b>{{ $borg }}</b></li>
+                </ul>
+            </div>
+            <div class="d-fc p3">
+                <div class="d-fc-row">
+                    <span class="d-fc-ic d-fc-pop"><x-v4.icon name="users" :size="18" stroke="2.2" /></span>
+                    <div><span class="d-fc-t">Een medewerker beoordeelt</span><span class="d-fc-k">De uitbetaling staat stil tot er een uitkomst is.</span></div>
+                </div>
+            </div>
         </div>
     </x-slot:actions>
 
