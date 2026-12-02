@@ -146,7 +146,9 @@ it('plaatst met --kitchens keukens om op te bieden en af te mijnen, met foto en 
     expect($kitchens)->toHaveCount(7)
         ->and($kitchens->pluck('category.slug')->unique()->all())->toBe(['horeca-keuken-complete-keukens'])
         ->and($kitchens->every(fn (Lot $lot): bool => $lot->media->count() === 2 && $lot->auction->ends_at->gte($until)))->toBeTrue()
-        ->and($kitchens->where('sale_type', SaleType::Auction)->count())->toBe(4);
+        ->and($kitchens->where('sale_type', SaleType::Auction)->count())->toBe(4)
+        // Om twaalf uur Nederlandse tijd, niet om twaalf uur UTC.
+        ->and($kitchens->map(fn (Lot $lot): string => $lot->auction->fresh()->ends_at->timezone('Europe/Amsterdam')->format('H:i'))->sort()->first())->toBe('12:00');
 
     // Een afslag zakt de hele ochtend door en raakt de bodem pas vlak voor de eindtijd.
     $dutch = $kitchens->where('sale_type', SaleType::Dutch);

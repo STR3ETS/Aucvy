@@ -392,7 +392,8 @@ final class SimulateActivity extends Command
     {
         $until = CarbonImmutable::parse((string) ($this->option('until') ?: '12:00'), (string) config('aucvy.display_timezone'));
 
-        return $until->isPast() ? $until->addDay() : $until;
+        // Eloquent rekent bij het opslaan niet om: in de tijdzone van de app, anders sluit alles een uur later.
+        return ($until->isPast() ? $until->addDay() : $until)->setTimezone((string) config('app.timezone'));
     }
 
     /**
