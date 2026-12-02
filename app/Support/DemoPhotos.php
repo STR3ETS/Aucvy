@@ -26,6 +26,12 @@ final class DemoPhotos
      */
     public const BY_TITLE = [
         ['/heftruck|vorkheftruck|loadtest/', [29491402, 6026765, 14688876]],
+        // De keukens staan vóór fornuis en vaatwasser: een keuken mét fornuis is nog steeds een keuken.
+        ['/quooker/', [1080721, 2724749]],
+        ['/greeploze keuken|bora-kookplaat/', [3214064, 2635038]],
+        ['/landelijke keuken/', [2062426, 279648]],
+        ['/hoekkeuken/', [3926542, 1599791]],
+        ['/kantinekeuken/', [1599791, 2062426]],
         ['/trilplaat/', [11564532, 5669019]],
         ['/steiger/', [10134469, 2079615, 154141]],
         ['/aanhanger|oplegger/', [10304035, 943930]],

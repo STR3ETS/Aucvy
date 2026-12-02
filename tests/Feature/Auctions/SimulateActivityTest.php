@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Auctions\Support\DutchPriceCalculator;
 use App\Console\Commands\SimulateActivity;
+use App\Enums\SaleType;
 use App\Models\Auction;
 use App\Models\Lot;
+use App\Models\Order;
+use App\Models\Review;
 use App\Models\User;
 use App\Support\DemoPhotos;
+use Carbon\CarbonImmutable;
 use Database\Seeders\CategorySeeder;
 
 /*
@@ -104,4 +109,55 @@ it('verdeelt met --spread dubbele demokavels over producten met een vergelijkbar
     expect($titles->filter(fn (string $title): bool => $title === 'Trilplaat Wacker Neuson DPU 4545')->count())->toBe(2)
         ->and($titles->unique()->count())->toBeGreaterThanOrEqual(4)
         ->and($lots->last()->fresh()->media()->first()->path)->toStartWith('https://images.pexels.com/');
+});
+
+it('haalt met --purge alleen de kavels van de simulatiebieders weg, ook met een bestelling', function () {
+    $this->artisan('aucvy:simulate', ['--spread' => true])->assertSuccessful();
+    $bot = User::query()->where('email', 'sim1@aucvy.test')->firstOrFail();
+
+    $botLot = Lot::factory()->live()->create(['seller_id' => $bot->id]);
+    Auction::factory()->create(['lot_id' => $botLot->id]);
+    $soldLot = Lot::factory()->create(['seller_id' => $bot->id]);
+    $order = Order::factory()->create(['lot_id' => $soldLot->id]);
+    Review::factory()->create(['order_id' => $order->id]);
+    $otherLot = Lot::factory()->live()->create();
+
+    $this->artisan('aucvy:simulate', ['--purge' => true])
+        ->expectsOutputToContain('2 demokavels weggehaald')
+        ->assertSuccessful();
+
+    expect(Lot::query()->whereKey([$botLot->id, $soldLot->id])->exists())->toBeFalse()
+        ->and(Order::query()->whereKey($order->id)->exists())->toBeFalse()
+        ->and($otherLot->fresh())->not->toBeNull();
+});
+
+it('plaatst met --kitchens keukens om op te bieden en af te mijnen, met foto en lopend tot na de eindtijd', function () {
+    $this->seed(CategorySeeder::class);
+    $this->travelTo(CarbonImmutable::parse('2026-12-02 08:30', 'Europe/Amsterdam'));
+
+    $this->artisan('aucvy:simulate', ['--kitchens' => true, '--until' => '12:00'])
+        ->expectsOutputToContain('7 keukens geplaatst')
+        ->assertSuccessful();
+
+    $kitchens = Lot::query()->with(['auction', 'media', 'category'])->get();
+    $until = CarbonImmutable::parse('2026-12-02 12:00', 'Europe/Amsterdam');
+    $calculator = app(DutchPriceCalculator::class);
+
+    expect($kitchens)->toHaveCount(7)
+        ->and($kitchens->pluck('category.slug')->unique()->all())->toBe(['horeca-keuken-complete-keukens'])
+        ->and($kitchens->every(fn (Lot $lot): bool => $lot->media->count() === 2 && $lot->auction->ends_at->gte($until)))->toBeTrue()
+        ->and($kitchens->where('sale_type', SaleType::Auction)->count())->toBe(4);
+
+    // Een afslag zakt de hele ochtend door en raakt de bodem pas vlak voor de eindtijd.
+    $dutch = $kitchens->where('sale_type', SaleType::Dutch);
+    expect($dutch)->toHaveCount(3);
+
+    foreach ($dutch as $lot) {
+        expect($calculator->hasReachedFloor($lot->auction, $until->subMinutes(30)))->toBeFalse()
+            ->and($calculator->hasReachedFloor($lot->auction, $until->addMinutes($lot->auction->ends_at->diffInMinutes($until, true))))->toBeTrue()
+            ->and($calculator->priceAt($lot->auction, CarbonImmutable::parse('2026-12-02 09:00', 'Europe/Amsterdam')))->toBeLessThan($lot->auction->dutch_start_cents);
+    }
+
+    // Eén afslag blijft onder de borggrens: afmijnen kan dan zonder borg.
+    expect($dutch->contains(fn (Lot $lot): bool => $lot->auction->dutch_start_cents < (int) config('aucvy.deposit.threshold_cents')))->toBeTrue();
 });

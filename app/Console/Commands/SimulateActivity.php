@@ -20,12 +20,17 @@ use App\Enums\VatRegime;
 use App\Models\Auction;
 use App\Models\Category;
 use App\Models\Deposit;
+use App\Models\LedgerEntry;
 use App\Models\Lot;
+use App\Models\Order;
+use App\Models\Review;
 use App\Models\User;
 use App\Support\DemoPhotos;
 use App\Support\Money\Money;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -41,7 +46,7 @@ use Illuminate\Support\Str;
  */
 final class SimulateActivity extends Command
 {
-    protected $signature = 'aucvy:simulate {--once : Eén beurt en stoppen} {--min=6 : Minimale pauze in seconden} {--max=18 : Maximale pauze in seconden} {--publish : Plaats in deze beurt gegarandeerd een nieuwe kavel} {--spread : Verdeel dubbele demokavels over de catalogus en stop}';
+    protected $signature = 'aucvy:simulate {--once : Eén beurt en stoppen} {--min=6 : Minimale pauze in seconden} {--max=18 : Maximale pauze in seconden} {--publish : Plaats in deze beurt gegarandeerd een nieuwe kavel} {--spread : Verdeel dubbele demokavels over de catalogus en stop} {--purge : Haal alle kavels van de simulatiebieders weg en stop} {--kitchens : Plaats de demokeukens (veilingen en afslagen) en stop} {--fill=0 : Plaats dit aantal willekeurige kavels en stop} {--until=12:00 : Tot wanneer de demokeukens lopen}';
 
     protected $description = 'Simuleert bieders en kijkers op de lopende veilingen (niet voor productie)';
 
@@ -68,6 +73,24 @@ final class SimulateActivity extends Command
         }
 
         $bots = $this->bots();
+
+        // De voorbereiding van een demo: leeghalen, keukens en een gevulde lijst. Daarna stopt het command.
+        if ($this->option('purge') || $this->option('kitchens') || (int) $this->option('fill') > 0) {
+            if ($this->option('purge')) {
+                $this->info($this->purge().' demokavels weggehaald.');
+            }
+
+            if ($this->option('kitchens')) {
+                $until = $this->demoUntil();
+                $this->info($this->publishKitchens($bots, $until).' keukens geplaatst, lopend tot na '.$until->format('H:i').'.');
+            }
+
+            for ($i = 0; $i < (int) $this->option('fill'); $i++) {
+                $this->publishLot($bots);
+            }
+
+            return self::SUCCESS;
+        }
         $this->info('Simulator gestart met '.count($bots).' bieders. Ctrl+C stopt.');
 
         do {
@@ -173,22 +196,33 @@ final class SimulateActivity extends Command
     private function publishLot(array $bots): void
     {
         $item = $this->catalogue()[array_rand($this->catalogue())];
+        $saleType = [SaleType::Auction, SaleType::Auction, SaleType::Dutch, SaleType::BuyNow][random_int(0, 3)];
 
+        $this->createLot($item, $bots[array_rand($bots)], $saleType);
+    }
+
+    /**
+     * Zet één kavel live via dezelfde velden als een echte verkoper. Zonder
+     * sluittijd sluit hij over één tot zes dagen; een afslag met een
+     * sluittijd zakt zo dat hij pas rond die tijd de bodem raakt.
+     *
+     * @param  array{title: string, description: string, category: string, value_min_cents: int, value_max_cents: int}  $item
+     */
+    private function createLot(array $item, User $seller, SaleType $saleType, ?CarbonImmutable $endsAt = null, bool $exactValue = false): ?Lot
+    {
         $category = Category::query()->where('slug', $item['category'])->first();
 
         if ($category === null) {
-            return;
+            return null;
         }
 
         // Jitter van -15% tot +15% zodat dezelfde titel nooit dezelfde
         // cijfers heeft.
-        $jitter = fn (int $cents): int => (int) round($cents * random_int(85, 115) / 100 / 500) * 500;
+        $jitter = fn (int $cents): int => $exactValue ? $cents : (int) round($cents * random_int(85, 115) / 100 / 500) * 500;
         $valueMin = $jitter($item['value_min_cents']);
         $valueMax = max($valueMin + 50_00, $jitter($item['value_max_cents']));
-        $saleType = [SaleType::Auction, SaleType::Auction, SaleType::Dutch, SaleType::BuyNow][random_int(0, 3)];
-        $seller = $bots[array_rand($bots)];
 
-        [$lot, $label] = Model::unguarded(function () use ($item, $category, $seller, $saleType, $valueMin, $valueMax): array {
+        [$lot, $label] = Model::unguarded(function () use ($item, $category, $seller, $saleType, $valueMin, $valueMax, $endsAt): array {
             $suffix = random_int(1000, 9999);
 
             do {
@@ -217,7 +251,17 @@ final class SimulateActivity extends Command
                 'published_at' => now(),
             ]);
 
-            $endsAt = now()->addHours(random_int(20, 140));
+            $fixedEnd = $endsAt !== null;
+            $endsAt ??= CarbonImmutable::now()->addHours(random_int(20, 140));
+
+            // Een afslag met een vaste sluittijd zakt elke twintig seconden en raakt de bodem pas een kwartier daarvoor.
+            $dutchStart = (int) round($valueMax * 1.25 / 500) * 500;
+            $dutchFloor = (int) round($valueMin * 0.5 / 500) * 500;
+            $dutchInterval = $fixedEnd ? 20 : [20, 25, 30][random_int(0, 2)];
+            $dutchSteps = max(1, intdiv(max(60, $endsAt->getTimestamp() - now()->getTimestamp() - 900), $dutchInterval));
+            $dutchStep = $fixedEnd
+                ? max(100, (int) ceil(($dutchStart - $dutchFloor) / $dutchSteps / 100) * 100)
+                : max(2_500, (int) round($valueMax / 80 / 500) * 500);
 
             $auction = [
                 'lot_id' => $lot->id,
@@ -245,12 +289,12 @@ final class SimulateActivity extends Command
                 // Start boven de indicatie en zakt erdoorheen.
                 SaleType::Dutch => Auction::create([
                     ...$auction,
-                    'start_price_cents' => (int) round($valueMax * 1.25 / 500) * 500,
-                    'current_price_cents' => (int) round($valueMax * 1.25 / 500) * 500,
-                    'dutch_start_cents' => (int) round($valueMax * 1.25 / 500) * 500,
-                    'dutch_floor_cents' => (int) round($valueMin * 0.5 / 500) * 500,
-                    'dutch_step_cents' => max(2_500, (int) round($valueMax / 80 / 500) * 500),
-                    'dutch_interval_s' => [20, 25, 30][random_int(0, 2)],
+                    'start_price_cents' => $dutchStart,
+                    'current_price_cents' => $dutchStart,
+                    'dutch_start_cents' => $dutchStart,
+                    'dutch_floor_cents' => $dutchFloor,
+                    'dutch_step_cents' => $dutchStep,
+                    'dutch_interval_s' => $dutchInterval,
                 ]),
                 SaleType::BuyNow => Auction::create([
                     ...$auction,
@@ -274,6 +318,81 @@ final class SimulateActivity extends Command
             Str::limit($lot->title, 45),
             $seller->publicName(),
         ));
+
+        return $lot;
+    }
+
+    /**
+     * Haalt alle kavels van de simulatiebieders weg, met hun veilingen,
+     * biedingen, foto's en bestellingen. Kavels van andere accounts blijven
+     * staan. Een bestelling houdt een kavel vast (restrict), dus eerst de
+     * beoordelingen en de boekingen, dan de bestellingen, dan de kavels.
+     */
+    private function purge(): int
+    {
+        $lotIds = Lot::query()->whereIn('seller_id', collect($this->bots())->pluck('id'))->pluck('id');
+
+        DB::transaction(function () use ($lotIds): void {
+            foreach ($lotIds->chunk(200) as $chunk) {
+                $orderIds = Order::query()->whereIn('lot_id', $chunk)->pluck('id');
+
+                Review::query()->whereIn('order_id', $orderIds)->delete();
+                LedgerEntry::query()->whereIn('order_id', $orderIds)->delete();
+                Order::query()->whereIn('id', $orderIds)->delete();
+                Lot::query()->whereIn('id', $chunk)->delete();
+            }
+        });
+
+        return $lotIds->count();
+    }
+
+    /**
+     * De keukens voor de demo van Raphael: veilingen om op te bieden en
+     * afslagen om af te mijnen, die allemaal tot na de eindtijd lopen. De
+     * afslagen raken pas een kwartier voor de eindtijd hun bodem; twee
+     * blijven onder de borggrens, zodat bieden en afmijnen zonder borg kan.
+     *
+     * @param  array<int, User>  $bots
+     */
+    private function publishKitchens(array $bots, CarbonImmutable $until): int
+    {
+        $category = 'horeca-keuken-complete-keukens';
+        $kitchens = [
+            [SaleType::Auction, 0, ['title' => 'Witte keuken met kookeiland en Quooker', 'description' => 'Showroomkeuken van 3,8 meter met kookeiland, inductiekookplaat, Quooker, combi-oven en vaatwasser. Gedemonteerd en genummerd, klaar voor transport.', 'value_min_cents' => 650_000, 'value_max_cents' => 950_000]],
+            [SaleType::Dutch, 15, ['title' => 'Grijze greeploze keuken met Bora-kookplaat', 'description' => 'Matgrijze greeploze keuken van 4,2 meter met Bora-kookplaat met afzuiging, twee Siemens-ovens en een koel-vriescombinatie. Uit een showroom die verbouwt.', 'value_min_cents' => 800_000, 'value_max_cents' => 1_150_000]],
+            [SaleType::Auction, 10, ['title' => 'Landelijke keuken met gasfornuis, 3,6 meter', 'description' => 'Witte landelijke keuken met eiken werkblad, vijfpits gasfornuis met oven en een spoelbak van keramiek. Lichte gebruikssporen op het werkblad.', 'value_min_cents' => 120_000, 'value_max_cents' => 200_000]],
+            [SaleType::Dutch, 20, ['title' => 'Blauwe hoekkeuken met Smeg-fornuis', 'description' => 'Hoekkeuken in staalblauw met Smeg-fornuis, afzuigkap, inbouwkoelkast en vaatwasser. Uit een modelwoning, nauwelijks gebruikt.', 'value_min_cents' => 150_000, 'value_max_cents' => 190_000]],
+            [SaleType::Auction, 20, ['title' => 'Complete designkeuken met Siemens-apparatuur', 'description' => 'Showroomkeuken van 4,2 meter met kookeiland, inductie, twee ovens en een vaatwasser.', 'value_min_cents' => 600_000, 'value_max_cents' => 900_000]],
+            [SaleType::Auction, 30, ['title' => 'Kantinekeuken met koelkast en vaatwasser', 'description' => 'Compacte kantinekeuken van 2,4 meter uit een kantoorpand, met koelkast, vaatwasser, kookplaat en close-upper. Direct mee te nemen.', 'value_min_cents' => 60_000, 'value_max_cents' => 95_000]],
+            [SaleType::Dutch, 30, ['title' => 'Complete horecakeuken RVS met afzuigkap', 'description' => 'RVS-werkbanken, een zesspits fornuis, een frituur en een afzuigkap van drie meter uit een restaurant dat sluit. Alles werkend uit bedrijf genomen.', 'value_min_cents' => 450_000, 'value_max_cents' => 700_000]],
+        ];
+
+        $placed = 0;
+
+        foreach ($kitchens as $index => [$saleType, $minutesAfter, $item]) {
+            $lot = $this->createLot(
+                [...$item, 'category' => $category],
+                $bots[$index % count($bots)],
+                $saleType,
+                $until->addMinutes($minutesAfter),
+                exactValue: true,
+            );
+
+            $placed += $lot !== null ? 1 : 0;
+        }
+
+        return $placed;
+    }
+
+    /**
+     * De eindtijd van de demo in de weergavetijdzone, bijvoorbeeld "12:00";
+     * ligt die tijd vandaag al achter ons, dan morgen.
+     */
+    private function demoUntil(): CarbonImmutable
+    {
+        $until = CarbonImmutable::parse((string) ($this->option('until') ?: '12:00'), (string) config('aucvy.display_timezone'));
+
+        return $until->isPast() ? $until->addDay() : $until;
     }
 
     /**
