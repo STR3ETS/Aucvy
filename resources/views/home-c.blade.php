@@ -20,13 +20,14 @@
         ['Jij kiest en keurt goed', 'Veiling, afslag of koop direct. Zonder jouw akkoord gaat niets live.', 'Jij beslist, Finn adviseert', ['finn'], null],
         ['Verkocht en uitbetaald', 'Betaling en uitbetaling lopen via het platform. Transport regel je met de koper.', 'Flow', ['flow'], 'verkoop-6'],
     ];
+    // De vijf specialisten naast Ivy: naam, vakgebied, wat ze doen en een voorbeeld van hun werk.
+    // De voorbeelden horen bij de heftruck uit "Hoe het werkt" en staan er als voorbeeld bij.
     $team = [
-        ['ivy', 'Ivy', 'Coördineert, herkent en adviseert.'],
-        ['atlas', 'Atlas', 'Waarde-indicaties en marktdata.'],
-        ['nova', 'Nova', 'Advertentietekst en promotie.'],
-        ['finn', 'Finn', 'Prijsadvies en verkoopvorm.'],
-        ['flow', 'Flow', 'Transport en planning.'],
-        ['lex', 'Lex', 'Documenten en voorwaarden.'],
+        ['atlas', 'Atlas', 'Waarde', 'Waarde-indicaties en marktdata.', '€ 9.500 tot € 12.000, op basis van 14 vergelijkbare verkopen.'],
+        ['nova', 'Nova', 'Advertentie', 'Advertentietekst en promotie.', 'Titel, omschrijving en specificaties staan klaar voor jouw akkoord.'],
+        ['finn', 'Finn', 'Prijs', 'Prijsadvies en verkoopvorm.', 'Afslag past als je een vaste einddatum hebt.'],
+        ['flow', 'Flow', 'Transport', 'Transport en planning.', 'De transportindicatie staat bij de kavel; ophalen stem je af met de koper.'],
+        ['lex', 'Lex', 'Documenten', 'Documenten en voorwaarden.', 'Onderhoudshistorie en keuringsrapport toegevoegd aan de kavel.'],
     ];
     $checks = [
         ['Geverifieerde verkopers', 'KVK-controle en identiteitscheck voordat een kavel live kan.'],
@@ -320,22 +321,55 @@
             </div>
         </section>
 
-        {{-- Je team. --}}
-        <section class="d-sec" id="zakelijk" aria-labelledby="zakelijk-title">
-            <span class="d-pill">Je team</span>
-            <h2 id="zakelijk-title">Een verkoopteam dat nooit slaapt.</h2>
-            <p class="d-sec-lead">Voor bedrijven met een doorlopende stroom aan inventaris, overtollig materieel of een liquidatie. Ivy coördineert en jij houdt de regie.</p>
-            <ul class="d-teamcards">
-                @foreach ($team as [$slug, $name, $role])
-                    <li>
-                        <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="{{ $name }}, AI-specialist" loading="lazy" width="48" height="48">
-                        <div><strong>{{ $name }}</strong><span>{{ $role }}</span></div>
-                    </li>
+        {{-- Je team: Ivy als coördinator, de vijf specialisten met een voorbeeld van hun werk, en de oproep. --}}
+        <section class="d-sec d-band-grey d-bleed d-home-team" id="zakelijk" aria-labelledby="zakelijk-title">
+            <div class="d-home-team-head">
+                <div>
+                    <span class="d-pill">Je team</span>
+                    <h2 id="zakelijk-title">Een verkoopteam dat nooit slaapt.</h2>
+                </div>
+                <p class="d-sec-lead">Voor bedrijven met een doorlopende stroom aan inventaris, overtollig materieel of een liquidatie. Ivy coördineert en jij houdt de regie.</p>
+            </div>
+
+            <div class="d-team-grid">
+                {{-- Ivy verdeelt het werk; de drie regels zijn een voorbeeld van wat ze terugmeldt. --}}
+                <article class="d-team-ivy">
+                    <img src="{{ asset('images/agents/ivy.jpg') }}" alt="Ivy, AI-assistent van Aucvy" loading="lazy" width="512" height="512">
+                    <div class="d-team-ivy-text">
+                        <span class="d-team-tag">Coördinator</span>
+                        <h3>Ivy</h3>
+                        <p>Herkent wat je verkoopt, verdeelt het werk over het team en meldt alleen wat je moet weten.</p>
+                        <ul class="d-team-done" aria-label="Voorbeeld van een melding van Ivy">
+                            <li><i aria-hidden="true"><x-v4.icon name="check" :size="11" stroke="3.2" /></i>Advertentie geschreven door Nova</li>
+                            <li><i aria-hidden="true"><x-v4.icon name="check" :size="11" stroke="3.2" /></i>Waarde onderbouwd door Atlas</li>
+                            <li class="is-open"><i aria-hidden="true"><x-v4.icon name="clock" :size="11" stroke="2.6" /></i>Wacht op jouw akkoord</li>
+                        </ul>
+                        @if (\App\Ivy\Chat\IvyFlags::on('ivy.enabled'))
+                            <button type="button" class="btn btn-white" @click="$dispatch('ivy-open')">Vraag het Ivy <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></button>
+                        @endif
+                    </div>
+                </article>
+
+                @foreach ($team as [$slug, $name, $tag, $role, $example])
+                    <article class="d-team-card">
+                        <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="{{ $name }}, AI-specialist" loading="lazy" width="512" height="512">
+                        <div class="d-team-card-text">
+                            <span class="d-team-tag">{{ $tag }}</span>
+                            <h3>{{ $name }}</h3>
+                            <p>{{ $role }}</p>
+                            <p class="d-team-example"><span>Bijvoorbeeld</span>{{ $example }}</p>
+                        </div>
+                    </article>
                 @endforeach
-            </ul>
-            <div class="d-home-actions">
-                <a class="btn btn-dark" href="{{ route('business') }}">Zakelijk verkopen</a>
-                <a class="btn btn-ghost" href="{{ route('how-it-works') }}">Hoe het werkt</a>
+
+                <div class="d-team-cta">
+                    <h3>Jij houdt de regie</h3>
+                    <p>Het team doet het uitzoekwerk. Zonder jouw akkoord gaat er niets live.</p>
+                    <div class="d-team-cta-actions">
+                        <a class="btn btn-primary" href="{{ route('business') }}">Zakelijk verkopen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                        <a class="btn btn-outline-white" href="{{ route('how-it-works') }}">Hoe het werkt</a>
+                    </div>
+                </div>
             </div>
         </section>
 

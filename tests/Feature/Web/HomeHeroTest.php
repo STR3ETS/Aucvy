@@ -162,3 +162,21 @@ it('toont de route in vijf aanklikbare stappen, elk met zijn clip of de verkoopv
     expect(substr_count($response->getContent(), 'aria-controls="reis-scene-'))->toBe(5)
         ->and(substr_count($response->getContent(), '<video data-step='))->toBe(4);
 });
+
+it('toont het team: Ivy als coördinator, vijf specialisten met een voorbeeld en de oproep', function () {
+    $response = $this->get('/')->assertOk();
+
+    $response
+        ->assertSee('Een verkoopteam dat nooit slaapt.')
+        ->assertSee('Coördinator')
+        ->assertSee('Wacht op jouw akkoord')
+        ->assertSee('Jij houdt de regie')
+        ->assertSee(route('business'), escape: false);
+
+    foreach (['Atlas', 'Nova', 'Finn', 'Flow', 'Lex'] as $name) {
+        $response->assertSee($name.', AI-specialist');
+    }
+
+    // Elk voorbeeld staat er als voorbeeld bij, niet als belofte.
+    expect(substr_count($response->getContent(), '<span>Bijvoorbeeld</span>'))->toBe(5);
+});
