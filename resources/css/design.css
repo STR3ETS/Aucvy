@@ -904,15 +904,16 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-fc-faces img{width:32px;height:32px;margin-left:-8px;border:2px solid #fff;border-radius:50%;object-fit:cover}
 .d-fc-faces img:first-child{margin-left:0}
 @media (prefers-reduced-motion:no-preference){
-  .d-fc{animation:dFcIn .8s cubic-bezier(.22,.9,.3,1) .1s both,dFcFloat 7s ease-in-out .9s infinite alternate}
-  .d-fc.p2{animation:dFcIn .8s cubic-bezier(.22,.9,.3,1) .35s both,dFcFloat 6s ease-in-out 1.2s infinite alternate-reverse}
-  .d-fc.p3{animation:dFcIn .8s cubic-bezier(.22,.9,.3,1) .6s both,dFcFloat 8s ease-in-out 1.5s infinite alternate}
+  /* Het zweven loopt al vanaf het begin, halverwege zijn slag (de ruststand), zodat er na de entree geen sprong komt. */
+  .d-fc{animation:dFcIn .9s cubic-bezier(.22,.9,.3,1) .15s both,dFcFloat 7s ease-in-out -3.5s infinite alternate}
+  .d-fc.p2{animation:dFcIn .9s cubic-bezier(.22,.9,.3,1) .35s both,dFcFloat 6s ease-in-out -3s infinite alternate-reverse}
+  .d-fc.p3{animation:dFcIn .9s cubic-bezier(.22,.9,.3,1) .55s both,dFcFloat 8s ease-in-out -4s infinite alternate}
   .d-fc .d-fc-pop{animation:dFcPop 6s cubic-bezier(.22,.9,.3,1) 2s infinite}
   .d-fc-bar i{animation:dFcGrow 1.6s cubic-bezier(.22,.9,.3,1) .9s both}
   .d-fc-pill.is-live::before{animation:dFcPulse 1.6s ease-out infinite}
 }
-@keyframes dFcIn{from{translate:0 26px;scale:.96}to{translate:0 0;scale:1}}
-@keyframes dFcFloat{from{transform:translateY(-7px) rotate(-.6deg)}to{transform:translateY(9px) rotate(.7deg)}}
+@keyframes dFcIn{from{opacity:0;translate:0 22px;scale:.97}to{opacity:1;translate:0 0;scale:1}}
+@keyframes dFcFloat{from{transform:translateY(-8px) rotate(-.6deg)}to{transform:translateY(8px) rotate(.6deg)}}
 @keyframes dFcGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes dFcPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 9px rgba(34,197,94,0)}}
 @keyframes dFcPop{0%,70%,100%{transform:none}76%{transform:scale(1.08)}84%{transform:scale(.97)}}
@@ -1117,16 +1118,18 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .c .page-hero-row:not(:has(.page-actions)) h1{max-width:24ch}
 
 /* De home (ontwerp van november). */
-.c .d-home-hero{padding:56px 0 92px}
+.c .d-home-hero{padding:92px 0 132px}
 .c .d-home-hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px;align-items:center}
 .d-home-hero-text{min-width:0}
 .d-home-kicker{margin:0 0 14px;font-size:15px;font-weight:700;color:#9db9ff}
-.c .d-home-hero h1{font-size:clamp(40px,5.4vw,76px);line-height:1;max-width:none}
+.c .d-home-hero h1{font-size:clamp(36px,4.5vw,60px);line-height:1.04;max-width:none;text-wrap:balance}
 .c .d-home-hero .lead{margin-top:20px;max-width:58ch}
-.c .d-home-hero .ask{margin-top:30px;max-width:636px;height:60px;border-radius:16px;box-shadow:0 30px 60px -30px rgba(0,0,20,.7)}
+.c .d-home-hero .ask{margin-top:30px;max-width:636px;height:60px;border-radius:999px;box-shadow:0 30px 60px -30px rgba(0,0,20,.7)}
 .c .d-home-hero .ask label img{width:32px !important;height:32px !important;box-shadow:none}
-.c .d-home-hero .ask input{font-size:15px}
-.c .d-home-hero .ask .btn{border-radius:12px;background:#2f6bff;box-shadow:none}
+.c .d-home-hero .ask input{align-self:stretch;font-size:17px;line-height:1.4;caret-color:#2f6bff}
+.c .d-home-hero .ask input::placeholder{font-size:15px}
+.c .d-home-hero .ask .btn{padding:0 26px;border-radius:999px;background:#2f6bff;box-shadow:none}
+.c .d-home-hero .ask label{padding-left:14px}
 .c .d-home-hero .ask .btn:hover{background:#1e56e0;filter:none}
 .d-home-hero .d-hero-trust{margin-top:22px;gap:8px 14px}
 .d-home-hero .d-hero-trust b{font-weight:700}
@@ -1146,6 +1149,12 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-home-proof dd{display:flex;align-items:center;gap:6px;margin:0;font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
 .d-home-proof dd svg{color:#f5b942}
 .d-home-proof dt{margin-top:4px;font-size:13px;font-weight:600;color:#c9d6ff}
+@media (max-width:760px){
+  /* Op een telefoon breken de cijfers af: zonder scheidslijnen, met gelijke tussenruimte. */
+  .d-home-proof{gap:14px 28px;margin-top:24px}
+  .d-home-proof>div{padding:0;border-left:0}
+  .d-home-proof dd{font-size:24px}
+}
 .d-home-top{background:#eef1f9}
 .d-home-sheet{position:relative;z-index:2;max-width:calc(var(--wrap) + 16px);margin:-36px auto 0;padding:40px 40px 56px;border-radius:24px 24px 0 0;background:#fff}
 .d-home-sheet h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
@@ -1404,8 +1413,9 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-home-buyers .pic img{aspect-ratio:16/10}
 }
 @media (max-width:760px){
-  .c .d-home-hero{padding:36px 0 76px}
-  .c .d-home-hero .ask{height:auto;margin-top:22px}
+  .c .d-home-hero{padding:52px 0 96px}
+  /* Op een telefoon staan veld en knop onder elkaar: het vlak krijgt ronde hoeken, de knop blijft rond. */
+  .c .d-home-hero .ask{height:auto;margin-top:22px;border-radius:26px}
   .d-home-sheet{margin-top:-24px;padding:24px 16px 40px;border-radius:20px 20px 0 0}
   .d-home-cats{gap:10px}
   .d-home-cats .row{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px}

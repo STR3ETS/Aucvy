@@ -188,7 +188,9 @@ describe('de hybride variant', function () {
         $this->get('/?variant=c')
             ->assertOk()
             ->assertSee('class="no-js c"', escape: false)
-            ->assertSee('Ivy regelt de rest.')
+            // De h1 zegt wat het platform is; de regel erboven noemt Ivy.
+            ->assertSee('<h1 id="hero-title">Zakelijke veilingen voor <span class="g">bedrijfsgoederen.</span></h1>', escape: false)
+            ->assertSee('Ondersteund door Ivy. De AI-assistent van Aucvy')
             ->assertSee('Waar ben je naar op zoek?')
             // De categoriekaart telt de zichtbare kavels en linkt naar het aanbod.
             ->assertSee(route('lots.category', $lot->category), escape: false)

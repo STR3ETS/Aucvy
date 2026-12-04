@@ -89,9 +89,10 @@
         <canvas class="dots" x-data="dotField" aria-hidden="true"></canvas>
         <div class="wrap">
             <div class="d-home-hero-text">
-                <p class="d-home-kicker">Het AI-commerceplatform voor zakelijke goederen</p>
-                <h1 id="hero-title">Upload.<br>Ivy regelt de rest.</h1>
-                <p class="lead">Bedrijven maken een foto van wat ze willen verkopen. Ivy herkent het, Nova schrijft de advertentie en Atlas onderbouwt de waarde. Kopers zien wat ze betalen vóórdat ze bieden.</p>
+                {{-- De h1 zegt wat het platform is, in de woorden waarop mensen zoeken; erboven staat wie je daarbij helpt. --}}
+                <p class="d-home-kicker">Ondersteund door Ivy. De AI-assistent van Aucvy</p>
+                <h1 id="hero-title">Zakelijke veilingen voor <span class="g">bedrijfsgoederen.</span></h1>
+                <p class="lead">Het online veilingplatform waar bedrijven machines, inventaris en voertuigen kopen en verkopen. Verkopen begint met één foto, kopen zonder opgeld.</p>
                 {{-- De vraag opent het paneel van Ivy; zonder JavaScript wordt het een zoekopdracht. --}}
                 <form class="ask" action="{{ route('lots.index') }}" method="get" role="search" onsubmit="if (window.Alpine) { window.dispatchEvent(new CustomEvent('ivy-open', { detail: { text: this.q.value } })); return false; }">
                     <label>

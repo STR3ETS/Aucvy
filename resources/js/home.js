@@ -113,6 +113,8 @@ export default function initHome() {
       q.placeholder = ci === 0 && !del ? rest : s.slice(0, ci);
       timer = setTimeout(type, del ? 28 : 55);
     }
+    // Wie in het veld klikt, ziet de rusttekst en geen half getypt voorbeeld; daarna begint het typen opnieuw.
+    q.addEventListener('focus', () => { q.placeholder = rest; ci = 0; del = false; });
     setTimeout(type, 2600);
   }
 

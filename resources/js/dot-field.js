@@ -9,11 +9,13 @@
  | Gebruik: <canvas class="dots" x-data="dotField" aria-hidden="true"></canvas>
  | als eerste kind van de kaart. CSS legt hem achter de inhoud.
  |
- | Opties: kleur en sterkte. Wit op de blauwe kaarten (standaard), donker en
- | zwak als paginalaag op de lichte achtergrond:
+ | Opties: kleur, sterkte en vorm. Wit op de blauwe kaarten (standaard), donker
+ | en zwak als paginalaag op de lichte achtergrond:
  | x-data="dotField({ color: '#0e1526', strength: 0.25 })"
+ |
+ | De vorm is een plusje (standaard); met shape: 'dot' worden het weer stippen.
  */
-export default function dotField({ color = '#ffffff', strength = 1 } = {}) {
+export default function dotField({ color = '#ffffff', strength = 1, shape = 'plus' } = {}) {
     return {
         frame: null,
         teardown: null,
@@ -28,17 +30,19 @@ export default function dotField({ color = '#ffffff', strength = 1 } = {}) {
             let height = 0;
             let columns = 0;
             let rows = 0;
-            const gap = 22;
+            // Plusjes zijn breder dan stippen en krijgen daarom iets meer lucht.
+            const gap = shape === 'plus' ? 26 : 22;
             let time = 0;
+            let ratio = 1;
             let visible = true;
             const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
 
             const resize = () => {
-                const ratio = Math.min(window.devicePixelRatio || 1, 2);
+                ratio = Math.min(window.devicePixelRatio || 1, 2);
                 width = canvas.clientWidth;
                 height = canvas.clientHeight;
-                canvas.width = width * ratio;
-                canvas.height = height * ratio;
+                canvas.width = Math.round(width * ratio);
+                canvas.height = Math.round(height * ratio);
                 context.setTransform(ratio, 0, 0, ratio, 0, 0);
                 columns = Math.ceil(width / gap) + 1;
                 rows = Math.ceil(height / gap) + 1;
@@ -67,11 +71,27 @@ export default function dotField({ color = '#ffffff', strength = 1 } = {}) {
                         }
 
                         value = Math.max(0.08, Math.min(1.25, value));
-                        context.globalAlpha = Math.min(1, 0.14 + value * 0.5) * strength;
                         context.fillStyle = color;
-                        context.beginPath();
-                        context.arc(x, y, 0.7 + value * 1.6, 0, 6.2832);
-                        context.fill();
+
+                        if (shape === 'plus') {
+                            // Twee balkjes, uitgelijnd op hele schermpixels: op halve pixels vervaagt de browser ze.
+                            const snap = (number) => Math.round(number * ratio) / ratio;
+                            const thick = Math.max(1, Math.round(ratio)) / ratio;
+                            const arm = snap(1.8 + value * 2.6);
+                            const cx = snap(x);
+                            const cy = snap(y);
+                            context.globalAlpha = Math.min(1, 0.1 + value * 0.42) * strength;
+                            // Eén vorm, zodat het midden niet dubbel telt en lichter oogt.
+                            context.beginPath();
+                            context.rect(cx - arm, cy, arm * 2 + thick, thick);
+                            context.rect(cx, cy - arm, thick, arm * 2 + thick);
+                            context.fill();
+                        } else {
+                            context.globalAlpha = Math.min(1, 0.14 + value * 0.5) * strength;
+                            context.beginPath();
+                            context.arc(x, y, 0.7 + value * 1.6, 0, 6.2832);
+                            context.fill();
+                        }
                     }
                 }
 
