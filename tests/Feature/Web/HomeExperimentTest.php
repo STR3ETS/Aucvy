@@ -196,8 +196,9 @@ describe('de hybride variant', function () {
             ->assertSee(route('lots.category', $lot->category), escape: false)
             ->assertSee('1 kavel')
             ->assertSee('Complete designkeuken met Siemens-apparatuur')
-            ->assertSee('Wat kan jouw voorraad')
-            ->assertSee('Drie manieren om te verkopen.')
+            // De twee probeerblokken staan niet meer op de home.
+            ->assertDontSee('Wat kan jouw voorraad')
+            ->assertDontSee('Drie manieren om te verkopen.')
             ->assertSee('Een verkoopteam dat nooit slaapt.')
             ->assertSee('Opkoper, zelf adverteren of veilen?')
             // Geen A/B-schakelaar op C; wisselen kan via /ab-test.

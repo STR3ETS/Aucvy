@@ -31,7 +31,7 @@
             @if ($photo)
                 <img src="{{ $photo }}" alt="" loading="lazy" decoding="async">
             @endif
-            <span class="form">{{ $formLabel }}</span>
+            <span class="kind">{{ $formLabel }}</span>
             @if ($secondsLeft < 86400)
                 <span class="last">Laatste kans</span>
             @endif
@@ -64,7 +64,7 @@
                     </span>
                 @endif
             </span>
-            <span class="foot">
+            <span class="end">
                 @if ($lot->hasValueEstimate())
                     <span class="atlas"><img src="{{ asset('images/agents/atlas.jpg') }}" alt="" width="28" height="28"><span>Atlas waardeert <b>{{ $euro((int) $lot->value_min_cents) }} tot {{ $euro((int) $lot->value_max_cents) }}</b></span></span>
                 @endif

@@ -12,20 +12,6 @@
     $slotVenster = (int) config('aucvy.auction.anti_snipe_window_seconds');
     $verlenging = (int) config('aucvy.auction.anti_snipe_extend_seconds');
 
-    // Voorbeeldobjecten voor "Wat kan jouw voorraad opleveren?": vaste
-    // voorbeeldbedragen in hele euro's, geen waarde-indicatie van een echte kavel.
-    $examples = [
-        ['id' => 'oven', 'name' => 'Rational combi-oven', 'low' => 2500, 'high' => 3500, 'image' => 'vb-combi-oven.jpg'],
-        ['id' => 'espresso', 'name' => 'La Marzocco espressomachine', 'low' => 1000, 'high' => 1600, 'image' => 'vb-espressomachine.jpg'],
-        ['id' => 'stoelen', 'name' => 'Partij 40 bureaustoelen', 'low' => 600, 'high' => 900, 'image' => 'vb-bureaustoelen.jpg'],
-        ['id' => 'koelcel', 'name' => 'Horeca-koelcel 12 m³', 'low' => 4500, 'high' => 6500, 'image' => 'vb-koelcel.jpg'],
-        ['id' => 'keuken', 'name' => 'Complete designkeuken', 'low' => 15000, 'high' => 19500, 'image' => 'vb-designkeuken.jpg'],
-        ['id' => 'graver', 'name' => 'Minigraafmachine 3,5 ton', 'low' => 28000, 'high' => 34000, 'image' => 'cat-bouw-materieel.jpg'],
-    ];
-    $picked = ['oven', 'espresso', 'stoelen'];
-    $euro = fn (int $amount): string => '€ '.number_format($amount, 0, ',', '.');
-    $pickedItems = collect($examples)->whereIn('id', $picked);
-
     $steps = [
         ['Upload', 'Een paar foto\'s vanaf je telefoon zijn genoeg. Documenten kunnen later.'],
         ['Ivy herkent, Nova schrijft', 'Merk, model en conditie met een zekerheidsscore, plus een advertentie die klaarstaat.'],
@@ -71,7 +57,7 @@
 {{--
     De home (variant C, de standaard) volgens het ontwerp van november: de
     kop met de vraag aan Ivy, een wit vel met de categorieën en de handel van
-    dit moment, twee probeerblokken, de route in vijf stappen, het team, de
+    dit moment, de route in vijf stappen, het team, de
     vergelijking, de afspraken in getallen, zekerheid, de koperskant en de
     vragen. Aantallen, termijnen en drempels komen uit de code; de bedragen
     in de probeerblokken zijn voorbeelden en staan er zo bij.
@@ -264,63 +250,6 @@
     </div>
 
     <div class="wrap page-body d-home-body">
-
-        {{-- Probeer het: voorbeeldobjecten optellen. --}}
-        <section class="d-home-try d-bleed" aria-labelledby="try-title" x-data="valueTry(@js(collect($examples)->map(fn (array $item): array => ['id' => $item['id'], 'low' => $item['low'], 'high' => $item['high']])->all()), @js($picked))">
-            <span class="d-pill is-dark">Probeer het</span>
-            <h2 id="try-title">Wat kan jouw voorraad <span class="g">opleveren?</span></h2>
-            <p class="d-home-try-lead">Tik aan wat er bij jou staat, van één machine tot een hele partij, en zie de waarde-indicatie.</p>
-            <div class="d-home-try-grid">
-                <div class="d-home-try-items">
-                    @foreach ($examples as $item)
-                        <button type="button" @class(['is-on' => in_array($item['id'], $picked, true)])
-                            :class="{ 'is-on': has('{{ $item['id'] }}') }" :aria-pressed="has('{{ $item['id'] }}')"
-                            aria-pressed="{{ in_array($item['id'], $picked, true) ? 'true' : 'false' }}"
-                            @click="toggle('{{ $item['id'] }}')">
-                            <img src="{{ asset('images/design/'.$item['image']) }}" alt="" loading="lazy" width="420" height="300">
-                            <i aria-hidden="true"><x-v4.icon name="check" :size="13" stroke="3.2" class="yes" /><x-v4.icon name="plus" :size="13" stroke="3.2" class="no" /></i>
-                            <span class="text"><strong>{{ $item['name'] }}</strong><span>{{ $euro($item['low']) }} – {{ $euro($item['high']) }}</span></span>
-                        </button>
-                    @endforeach
-                </div>
-                <aside class="d-home-try-sum" aria-live="polite">
-                    <span x-text="count">{{ count($picked) }} objecten geselecteerd</span>
-                    <strong x-text="total">{{ $euro((int) $pickedItems->sum('low')) }} – {{ $euro((int) $pickedItems->sum('high')) }}</strong>
-                    <p>Voorbeeldbedragen, geen belofte. Bij jouw kavel rekent Atlas met jouw foto's en vergelijkbare verkopen, en de markt bepaalt de eindprijs.</p>
-                    <a class="d-btn d-btn-sq" href="{{ route('sell') }}">Laat Ivy het echt bekijken</a>
-                </aside>
-            </div>
-        </section>
-
-        {{-- Jij kiest: de drie verkoopvormen op één voorbeeldkavel. --}}
-        <section class="d-home-forms" id="vormen" aria-labelledby="vormen-title" x-data="saleFormDemo">
-            <div>
-                <span class="d-pill">Jij kiest</span>
-                <h2 id="vormen-title">Drie manieren om te verkopen.</h2>
-                <p class="d-sec-lead" x-text="current.text">Afslag past als je een datum hebt. De prijs daalt in stappen tot iemand afmijnt, en jij bepaalt de bodem. Probeer het maar.</p>
-                <div class="d-home-tabs" role="group" aria-label="Verkoopvorm">
-                    @foreach (['afslag' => 'Afslag', 'veiling' => 'Veiling', 'direct' => 'Koop direct'] as $form => $label)
-                        <button type="button" @class(['is-on' => $form === 'afslag']) :class="{ 'is-on': form === '{{ $form }}' }"
-                            :aria-pressed="form === '{{ $form }}'" @click="pick('{{ $form }}')">{{ $label }}</button>
-                    @endforeach
-                </div>
-                <p class="d-hint" style="margin-top:18px">Plaatsen is gratis. De succesfee staat vooraf per kavel in de kostenopbouw, zie <a href="{{ route('pricing') }}">de prijzen</a>.</p>
-            </div>
-            <div class="d-home-demo" aria-live="polite">
-                <div class="pic">
-                    <img src="{{ asset('images/design/vb-combi-oven-breed.jpg') }}" alt="" loading="lazy" width="720" height="360">
-                    <span class="badge" x-text="current.badge">Afslag</span>
-                    <span class="stamp" x-show="done" x-cloak x-text="current.stamp"></span>
-                </div>
-                <div class="body">
-                    <span class="what">Voorbeeldkavel: combi-oven</span>
-                    <div class="price"><span x-text="label">Prijs nu</span><strong x-text="price">€ 3.800</strong></div>
-                    <div class="bar" aria-hidden="true"><i style="width:100%" :style="{ width: bar }"></i></div>
-                    <span class="note" x-text="note">Daalt € 100 per stap · bodem € 2.200</span>
-                    <button type="button" class="d-btn d-btn-sq" @click="act()" x-text="button">Mijn af</button>
-                </div>
-            </div>
-        </section>
 
         {{-- Zo gaat het: de route in vijf stappen. --}}
         <section class="d-stepsband d-bleed" id="reis" aria-labelledby="reis-title">

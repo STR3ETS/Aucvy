@@ -1185,8 +1185,8 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-live-spot .pic{position:relative;display:block;aspect-ratio:16/9;background:#e9edf7;overflow:hidden}
 .d-live-spot .pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .d-live-spot:hover .pic img{transform:scale(1.03)}
-.d-live-spot .form,.d-live-spot .last{position:absolute;top:14px;display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:800}
-.d-live-spot .form{left:14px;background:#fff;color:#1f419b}
+.d-live-spot .kind,.d-live-spot .last{position:absolute;top:14px;display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:800}
+.d-live-spot .kind{left:14px;background:#fff;color:#1f419b}
 .d-live-spot .last{right:14px;background:#fdf0db;color:#8f5209}
 .d-live-spot .body{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
 .d-live-spot .cat,.d-live-row .cat{font-size:12.5px;font-weight:600;color:#4d5566}
@@ -1198,7 +1198,7 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-live-spot .v{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
 .d-live-spot .v.is-time{color:#1e56e0}
 .d-live-spot .v.hot,.d-live-row .time .hot{color:#c2410c}
-.d-live-spot .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:20px}
+.d-live-spot .end{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:20px}
 .d-live-spot .atlas{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;color:#47505f}
 .d-live-spot .atlas img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .d-live-spot .atlas b{color:#0e1526;font-weight:700}
@@ -1255,33 +1255,9 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .c .page-body.d-home-body{padding-top:0;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
 .d-home-body>.d-sec+.d-sec{padding-top:0}
 
-.d-home-try{padding-block:88px;background:#0d1740;color:#fff}
-.d-home-try h2,.d-home-forms h2,.d-home-facts h2{margin:18px 0 0;font-size:clamp(30px,4vw,52px);line-height:1.06;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
-.d-home-try h2 .g,.d-home-facts h2 .g{background:linear-gradient(100deg,#8fb0ff 0%,#b79bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.d-home-try-lead{margin:16px 0 0;max-width:52ch;font-size:18px;line-height:1.55;color:#d5dae7}
-.d-home-try-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,424px);gap:58px;align-items:start;margin-top:30px}
-.d-home-try-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.d-home-try-items button{position:relative;display:flex;flex-direction:column;padding:0;border:2px solid transparent;border-radius:16px;background:#fff;color:#0e1526;font:inherit;text-align:left;overflow:hidden;cursor:pointer;transition:border-color .2s}
-.d-home-try-items button.is-on{border-color:#7fb0ff}
-.d-home-try-items img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;opacity:.55;transition:opacity .2s}
-.d-home-try-items button.is-on img{opacity:1}
-.d-home-try-items i{position:absolute;top:10px;right:10px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(12,19,38,.72);color:#fff}
-.d-home-try-items button.is-on i{background:#1c8a5b}
-.d-home-try-items .yes,.d-home-try-items button.is-on .no{display:none}
-.d-home-try-items button.is-on .yes{display:block}
-.d-home-try-items .text{display:block;padding:12px 12px 14px}
-.d-home-try-items strong{display:block;font-size:14px;font-weight:700;line-height:1.25}
-.d-home-try-items .text span{display:block;margin-top:4px;font-size:12.5px;color:#4d5566;font-variant-numeric:tabular-nums}
-.d-home-try-sum{padding:26px;border-radius:22px;background:#fff;color:#0e1526;box-shadow:0 30px 70px rgba(0,0,20,.45)}
-.d-home-try-sum>span{display:block;font-size:14px;font-weight:700;color:#4d5566}
-.d-home-try-sum>strong{display:block;margin-top:6px;font-size:clamp(30px,3.4vw,44px);line-height:1.05;letter-spacing:-.03em;font-weight:800;font-variant-numeric:tabular-nums}
-.d-home-try-sum p{margin:10px 0 0;font-size:13px;line-height:1.5;color:#4d5566}
-.d-home-try-sum .d-btn{width:100%;min-height:52px;margin-top:16px;font-size:15px;font-weight:800}
+.d-home-facts h2{margin:18px 0 0;font-size:clamp(30px,4vw,52px);line-height:1.06;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
+.d-home-facts h2 .g{background:linear-gradient(100deg,#8fb0ff 0%,#b79bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-.d-home-forms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:56px;align-items:center;padding-block:88px}
-.d-home-forms h2{max-width:14ch}
-.d-home-forms .d-sec-lead{min-height:4.7em}
-.d-home-forms .d-hint a{color:#1e56e0;font-weight:700}
 .d-home-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .d-home-tabs button{min-height:48px;padding:0 20px;border:1px solid rgba(14,21,38,.16);border-radius:99px;background:#fff;color:#0e1526;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .d-home-tabs button.is-on{border-color:#0c1326;background:#0c1326;color:#fff}
@@ -1488,8 +1464,7 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-catgrid article.is-big{grid-row:span 1}
   .c .d-home-hero .wrap,.c .d-home-hero .wrap:has(.d-home-floats){grid-template-columns:minmax(0,1fr)}
   .d-home-hero-photo,.d-home-floats{display:none}
-  .d-home-try-grid,.d-home-forms,.d-home-buyers{grid-template-columns:minmax(0,1fr);gap:32px}
-  .d-home-forms .d-sec-lead{min-height:0}
+  .d-home-buyers{grid-template-columns:minmax(0,1fr);gap:32px}
   .d-home-buyers .pic img{aspect-ratio:16/10}
 }
 @media (max-width:760px){
@@ -1497,8 +1472,6 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   /* Op een telefoon staan veld en knop onder elkaar: het vlak krijgt ronde hoeken, de knop blijft rond. */
   .c .d-home-hero .ask{height:auto;margin-top:22px;border-radius:26px}
   .d-home-sheet{margin-top:-24px;padding:24px 16px 40px;border-radius:20px 20px 0 0}
-  .d-home-try,.d-home-forms{padding-block:56px}
-  .d-home-try-items{grid-template-columns:repeat(2,minmax(0,1fr))}
   .d-home-facts{padding-block:56px}
   .d-home-wip{flex-direction:column;align-items:flex-start}
 }
