@@ -8,6 +8,7 @@ use App\Lots\CategoryCounts;
 use App\Lots\FeaturedLots;
 use App\Models\Category;
 use App\Support\Experiments\HomeExperiment;
+use App\Support\PlatformProof;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -27,7 +28,7 @@ final class HomeController extends Controller
      * 'home-v4' (preview v4). Beide krijgen dezelfde data; alleen de
      * presentatie verschilt, want dat is wat de test vergelijkt.
      */
-    public function __invoke(Request $request, HomeExperiment $experiment, CategoryCounts $categoryCounts, FeaturedLots $featured): View
+    public function __invoke(Request $request, HomeExperiment $experiment, CategoryCounts $categoryCounts, FeaturedLots $featured, PlatformProof $proof): View
     {
         $variant = $experiment->resolve($request);
         $categories = Category::roots()->with('children')->get();
@@ -42,6 +43,9 @@ final class HomeController extends Controller
             'categories' => $categories,
             // Het aantal zichtbare kavels per hoofdcategorie, voor de kaarten.
             'categoryTotals' => $categoryCounts->perRoot($categories),
+            // Het bewijs in de kop: echte tellingen en het laatste bod, geen verzonnen referenties.
+            'proof' => $proof->stats(),
+            'latestBid' => $proof->latestBid(),
         ]);
     }
 }

@@ -1128,9 +1128,24 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .c .d-home-hero .ask input{font-size:15px}
 .c .d-home-hero .ask .btn{border-radius:12px;background:#2f6bff;box-shadow:none}
 .c .d-home-hero .ask .btn:hover{background:#1e56e0;filter:none}
-.d-home-hero .d-hero-trust{margin-top:22px;gap:8px 20px}
+.d-home-hero .d-hero-trust{margin-top:22px;gap:8px 14px}
 .d-home-hero .d-hero-trust b{font-weight:700}
 .d-home-hero-photo{display:block;width:100%;aspect-ratio:4/5;border-radius:24px;object-fit:cover;box-shadow:0 40px 80px -40px rgba(0,0,20,.8)}
+/* Home: het bewijs onder de zoekbalk (echte tellingen) en rechts de handel van dit moment als zwevende kaarten. */
+.c .d-home-hero .wrap:has(.d-home-floats){grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:36px}
+.d-home-floats{justify-self:end;height:480px}
+.d-home-floats .d-fc-photo{position:relative}
+.d-home-floats .d-fc-photo .d-fc-pill{position:absolute;left:10px;top:10px;box-shadow:0 6px 14px -6px rgba(4,10,40,.5)}
+.d-fc .d-fc-k.is-clamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.d-home-floats .d-fc.p1{width:min(300px,63%)}
+.d-home-floats .d-fc.p2{top:262px;width:min(240px,50%)}
+.d-home-floats .d-fc.p3{left:0;bottom:0;width:min(300px,63%)}
+.d-home-proof{display:flex;flex-wrap:wrap;gap:14px 0;margin:28px 0 0}
+.d-home-proof>div{display:flex;flex-direction:column-reverse;padding:0 24px;border-left:1px solid rgba(255,255,255,.16)}
+.d-home-proof>div:first-child{padding-left:0;border-left:0}
+.d-home-proof dd{display:flex;align-items:center;gap:6px;margin:0;font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.d-home-proof dd svg{color:#f5b942}
+.d-home-proof dt{margin-top:4px;font-size:13px;font-weight:600;color:#c9d6ff}
 .d-home-top{background:#eef1f9}
 .d-home-sheet{position:relative;z-index:2;max-width:calc(var(--wrap) + 16px);margin:-36px auto 0;padding:40px 40px 56px;border-radius:24px 24px 0 0;background:#fff}
 .d-home-sheet h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
@@ -1381,8 +1396,8 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-article>aside{position:static}
   .d-catgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:200px}
   .d-catgrid article.is-big{grid-row:span 1}
-  .c .d-home-hero .wrap{grid-template-columns:minmax(0,1fr)}
-  .d-home-hero-photo{display:none}
+  .c .d-home-hero .wrap,.c .d-home-hero .wrap:has(.d-home-floats){grid-template-columns:minmax(0,1fr)}
+  .d-home-hero-photo,.d-home-floats{display:none}
   .d-home-try-grid,.d-home-forms,.d-home-buyers{grid-template-columns:minmax(0,1fr);gap:32px}
   .d-home-forms .d-sec-lead{min-height:0}
   .d-home-cats{grid-template-columns:repeat(2,minmax(0,1fr))}

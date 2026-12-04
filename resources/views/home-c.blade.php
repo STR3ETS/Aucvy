@@ -101,13 +101,72 @@
                     </label>
                     <button class="btn btn-primary" type="submit">Vraag Ivy</button>
                 </form>
+                {{-- Het bewijs: wat er nu echt op het platform gebeurt. Een cijfer dat nog te klein is, blijft weg (PlatformProof). --}}
+                @if (count($proof ?? []) >= 2)
+                    <dl class="d-home-proof">
+                        @foreach ($proof as $stat)
+                            <div><dt>{{ $stat['label'] }}</dt><dd>{{ $stat['value'] }}@if (str_contains($stat['label'], 'beoordelingen'))<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg>@endif</dd></div>
+                        @endforeach
+                    </dl>
+                @endif
                 <div class="d-hero-trust">
-                    @foreach (['Gratis plaatsen', 'Geen opgeld voor kopers', 'Alleen betalen bij resultaat', 'Geverifieerde verkopers'] as $point)
+                    @foreach (['Gratis plaatsen', 'Geen opgeld voor kopers', 'Betalen bij resultaat', 'Geverifieerde verkopers'] as $point)
                         <span><i aria-hidden="true"><x-v4.icon name="check" :size="10" stroke="3.4" /></i><b>{{ $point }}</b></span>
                     @endforeach
                 </div>
             </div>
-            <img class="d-home-hero-photo" src="{{ asset('images/v4/footer-gavel.jpg') }}" alt="" width="408" height="685">
+            @php
+                // Rechts de handel van dit moment: een echte kavel uit de uitgelichte rij, liefst een veiling die nog loopt.
+                $heroEuro = fn (int $cents): string => '€ '.number_format(intdiv($cents, 100), 0, ',', '.');
+                $heroLots = $featured->filter(fn ($lot): bool => $lot->media->isNotEmpty() && $lot->auction !== null && ! $lot->auction->isClosed() && $lot->auction->ends_at?->isFuture());
+                // Bij voorkeur de veiling waar het meest op geboden is: die laat het platform het best zien.
+                $heroLot = $heroLots->where('sale_type', \App\Enums\SaleType::Auction)->sortByDesc(fn ($lot): int => (int) $lot->auction->bid_count)->first() ?? $heroLots->first();
+                $heroBid = $latestBid ?? null;
+            @endphp
+            @if ($heroLot)
+                <div class="d-floats d-home-floats" aria-hidden="true">
+                    <div class="d-fc p1">
+                        <div class="d-fc-photo">
+                            <img class="d-fc-img" src="{{ $heroLot->media->first()->path }}" alt="">
+                            <span class="d-fc-pill is-live">Sluit {{ $heroLot->auction->ends_at->diffForHumans() }}</span>
+                        </div>
+                        <span class="d-fc-t is-clamp">{{ $heroLot->title }}</span>
+                        <div class="d-fc-sb" style="margin-top:8px;align-items:flex-end">
+                            <div><span class="d-fc-k">{{ $heroLot->sale_type === \App\Enums\SaleType::Auction ? 'Huidig bod' : 'Prijs nu' }}</span><span class="d-fc-v" style="font-size:24px">{{ $heroEuro($heroLot->currentPriceCents()) }}</span></div>
+                            @if ($heroLot->sale_type === \App\Enums\SaleType::Auction && $heroLot->auction->bid_count > 0)
+                                <span class="d-fc-k">{{ $heroLot->auction->bid_count }} {{ $heroLot->auction->bid_count === 1 ? 'bod' : 'biedingen' }}</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="d-fc p2 is-dark">
+                        @if ($heroLot->mayShowValueComparison())
+                            <div class="d-fc-row">
+                                <img class="d-fc-face" src="{{ asset('images/agents/atlas.jpg') }}" alt="">
+                                <div><span class="d-fc-k">Atlas waardeert</span><span class="d-fc-t">{{ $heroEuro((int) $heroLot->value_min_cents) }} tot {{ $heroEuro((int) $heroLot->value_max_cents) }}</span></div>
+                            </div>
+                            <div class="d-fc-bar" style="--w:{{ max(8, min(100, (int) round(100 * ($heroLot->currentPriceCents() - $heroLot->value_min_cents) / max(1, $heroLot->value_max_cents - $heroLot->value_min_cents)))) }}%"><i></i></div>
+                            <span class="d-fc-k" style="margin-top:8px">Opgeld voor kopers: € 0</span>
+                        @else
+                            <span class="d-fc-k">Opgeld voor kopers</span>
+                            <span class="d-fc-v" style="font-size:40px">€ 0</span>
+                            <span class="d-fc-k">Alle kosten staan erbij voordat je biedt.</span>
+                        @endif
+                    </div>
+                    <div class="d-fc p3">
+                        <div class="d-fc-row">
+                            @if ($heroBid)
+                                <span class="d-fc-ic is-ok d-fc-pop"><x-v4.icon name="gavel" :size="18" stroke="2.2" /></span>
+                                <div style="min-width:0"><span class="d-fc-k">Nieuw bod, {{ $heroBid->placed_at?->diffForHumans() ?? 'zojuist' }}</span><span class="d-fc-t">{{ $heroEuro((int) $heroBid->amount_cents) }}</span><span class="d-fc-k is-clamp">{{ $heroBid->auction->lot->title }}</span></div>
+                            @else
+                                <span class="d-fc-ic is-deep d-fc-pop"><x-v4.icon name="shield-check" :size="18" stroke="2.2" /></span>
+                                <div><span class="d-fc-t">Geverifieerde verkopers</span><span class="d-fc-k">KVK en identiteit gecontroleerd.</span></div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @else
+                <img class="d-home-hero-photo" src="{{ asset('images/v4/footer-gavel.jpg') }}" alt="" width="408" height="685">
+            @endif
         </div>
     </section>
 
