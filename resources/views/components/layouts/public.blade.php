@@ -126,13 +126,54 @@
                 <a class="btn btn-white" href="{{ route('sell') }}">Kavel plaatsen</a>
                 {{-- TOEVOEGING: de knop bestond in het ontwerp, het menu erachter
                      nog niet. Hamburgermenu ook op contentpagina's (hfst. 12). --}}
-                <button class="burger" aria-label="Menu openen"
+                <button class="burger" aria-label="Menu openen" aria-haspopup="dialog"
                         :aria-expanded="menu" @click="menu = ! menu">
-                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 5h14M2 9h14M2 13h14"/></svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                 </button>
             </div>
         </div>
 
+        @if ($theme === 'c')
+            {{-- Het menu op een telefoon (thema C): een vol scherm met grote links, de accountlinks en onderaan
+                 Kavel plaatsen. Het hangt aan de body, zodat een bewegende header het niet kan verschuiven. --}}
+            <template x-teleport="body">
+                <div class="menu-full" x-show="menu" x-cloak x-transition.opacity.duration.200ms x-trap.noscroll.inert="menu"
+                     @keydown.escape.window="menu = false" role="dialog" aria-modal="true" aria-label="Menu">
+                    <div class="menu-full-top">
+                        <a class="brand" href="{{ route('home') }}" aria-label="Aucvy - home"><svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg> Aucvy</a>
+                        <button type="button" class="menu-full-close" aria-label="Menu sluiten" @click="menu = false"><x-v4.icon name="x" :size="24" stroke="2.2" /></button>
+                    </div>
+                    <nav class="menu-full-nav" aria-label="Hoofdnavigatie">
+                        @foreach ($navItems as [$url, $label, $patterns])
+                            @php $isOn = request()->routeIs(...$patterns) && ! ($label === 'Veilingen' && request()->routeIs('lots.category')); @endphp
+                            <a href="{{ $url }}" style="--i:{{ $loop->index }}"{!! $isOn ? ' class="is-on" aria-current="page"' : '' !!}>{{ $label }} <x-v4.icon name="arrow-right" :size="20" stroke="2.2" /></a>
+                        @endforeach
+                    </nav>
+                    <div class="menu-full-sub">
+                        @auth
+                            <a href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Dashboard</a>
+                            <a href="{{ route('dashboard.lots') }}">Mijn kavels</a>
+                            <a href="{{ route('dashboard.bids') }}">Mijn biedingen</a>
+                            <a href="{{ route('orders.index') }}">Bestellingen</a>
+                        @endauth
+                        @guest
+                            <a href="{{ route('login') }}">Inloggen</a>
+                            <a href="{{ route('register') }}">Registreren</a>
+                        @endguest
+                        <a href="{{ route('contact') }}">Klantenservice</a>
+                        @auth
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit">Uitloggen</button>
+                            </form>
+                        @endauth
+                    </div>
+                    <div class="menu-full-foot">
+                        <a class="btn btn-primary" href="{{ route('sell') }}">Kavel plaatsen <x-v4.icon name="arrow-right" :size="16" stroke="2.4" /></a>
+                    </div>
+                </div>
+            </template>
+        @else
         {{-- TOEVOEGING: het mobiele menu achter de burger. --}}
         <nav class="mobile-menu" x-show="menu" x-cloak aria-label="Menu" @click.outside="menu = false">
             @foreach ($navItems as [$url, $label, $patterns])
@@ -154,6 +195,7 @@
                 <a href="{{ route('register') }}">Registreren</a>
             @endguest
         </nav>
+        @endif
     </header>
 
     <main id="hoofdinhoud" tabindex="-1">

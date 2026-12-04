@@ -241,3 +241,13 @@ it('toont de vragen per groep achter een schakelaar, met Ivy voor wat er niet bi
         ->and(substr_count($response->getContent(), 'name="home-faq-0"'))->toBe(3)
         ->and(substr_count($response->getContent(), ' open >'))->toBe(2);
 });
+
+it('opent het menu op een telefoon als vol scherm, met de hoofdlinks, het account en Kavel plaatsen', function () {
+    $this->get('/veilingen')
+        ->assertOk()
+        ->assertSee('class="menu-full"', escape: false)
+        ->assertSee('aria-label="Menu sluiten"', escape: false)
+        ->assertSee('class="menu-full-nav"', escape: false)
+        // Het oude uitklapmenu is er in dit thema niet meer.
+        ->assertDontSee('class="mobile-menu"', escape: false);
+});

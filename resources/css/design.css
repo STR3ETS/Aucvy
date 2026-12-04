@@ -787,6 +787,32 @@ aside>.d-msg-skeleton{min-height:0;padding:0}
 .c .topbar a:last-child{margin-right:-12px}
 .c .topbar a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .c .topbar a:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:6px}
+/* De menuknop op een telefoon: alleen de drie streepjes, zonder vakje eromheen. */
+.c .burger{width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink)}
+.c .header.solid .burger{border:0}
+.c .burger:hover{background:#0e15260a}
+/* Het menu op een telefoon: een vol scherm in de kleuren van de kop, met grote links die een voor een binnenkomen. */
+.menu-full{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:#0c1326 radial-gradient(640px 420px at 85% 0%,rgba(47,107,255,.45),transparent 64%);color:#fff}
+.menu-full-top{display:flex;align-items:center;justify-content:space-between;flex:none;height:76px;padding:0 20px}
+.menu-full .brand{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.menu-full .brand .mark{width:28px;height:28px}
+.menu-full-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.menu-full-close:hover{background:rgba(255,255,255,.18)}
+.menu-full-nav{display:flex;flex-direction:column;padding:12px 20px 0}
+.menu-full-nav a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;border-bottom:1px solid rgba(255,255,255,.1);font-size:28px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.menu-full-nav a svg{flex:none;color:#8fb0ff;opacity:.7}
+.menu-full-nav a.is-on{color:#8fb0ff}
+.menu-full-nav a.is-on svg{opacity:1}
+.menu-full-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;padding:22px 20px 24px}
+.menu-full-sub a,.menu-full-sub button{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#c9d2ea;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.menu-full-foot{position:sticky;bottom:0;flex:none;margin-top:auto;padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(12,19,38,0),#0c1326 34%)}
+.menu-full-foot .btn{width:100%;height:54px;justify-content:center;border-radius:999px;font-size:16px}
+.menu-full :focus-visible{outline:2px solid #8fb0ff;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .menu-full-nav a{animation:menuFullIn .45s cubic-bezier(.22,.9,.3,1) both;animation-delay:calc(60ms + var(--i,0) * 45ms)}
+}
+@keyframes menuFullIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (min-width:761px){.menu-full{display:none !important}}
 /* De header zelf: wit over de volle breedte, de inhoud in de kolom, en Kavel plaatsen als ronde blauwe knop. */
 .c .header.solid{position:relative;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
 .c .header .btn-white{padding:0 20px;border-radius:999px}
