@@ -522,10 +522,20 @@
         <section class="d-sec d-home-buyers" id="kopen" aria-labelledby="buyers-title">
             <div class="d-buy-example">
                 <img src="{{ asset('images/design/vb-designkeuken.jpg') }}" alt="" loading="lazy" width="720" height="408">
-                <div>
-                    <span>Voorbeeld · huidig bod · 9 bieders</span>
+                {{-- Een voorbeeldbod, en dat staat er ook bij: het bod ligt onder de range van Atlas. --}}
+                <div class="d-buy-bid">
+                    <div class="d-buy-bid-top">
+                        <span class="d-buy-bid-tag">Voorbeeld</span>
+                        <span class="d-buy-bid-count"><x-v4.icon name="users" :size="14" stroke="2.2" /> 9 bieders</span>
+                    </div>
+                    <span class="d-buy-bid-k">Huidig bod</span>
                     <strong>€ 12.850</strong>
-                    <em>14% onder waarde-indicatie</em>
+                    <div class="d-buy-bid-atlas">
+                        <img src="{{ asset('images/agents/atlas.jpg') }}" alt="" width="28" height="28" loading="lazy">
+                        <span>Atlas waardeert <b>€ 15.000 tot € 19.500</b></span>
+                    </div>
+                    <span class="d-buy-bid-bar" aria-hidden="true"><i class="band"></i><i class="dot"></i></span>
+                    <em><x-v4.icon name="arrow-down-right" :size="13" stroke="2.6" /> 14% onder waarde-indicatie</em>
                 </div>
             </div>
 
@@ -544,25 +554,51 @@
             </div>
         </section>
 
-        {{-- Vragen. --}}
-        <section class="d-sec d-band-grey d-bleed" id="vragen" aria-labelledby="faq-title">
-            <span class="d-pill">Vragen</span>
-            <h2 id="faq-title" style="max-width:none">Vragen die we vaak krijgen</h2>
-            <div class="d-home-faq">
-                @foreach ($questions as $group => $items)
+        {{-- Vragen: links de kop en Ivy voor wat er niet bij staat, rechts de vragen per groep achter een schakelaar. --}}
+        @php $faqIvy = \App\Ivy\Chat\IvyFlags::on('ivy.enabled'); @endphp
+        <section class="d-sec d-band-grey d-bleed d-home-ask" id="vragen" aria-labelledby="faq-title" x-data="{ group: @js(array_key_first($questions)) }">
+            <div class="d-ask-side">
+                <span class="d-pill">Vragen</span>
+                <h2 id="faq-title">Vragen die we vaak krijgen</h2>
+                <p class="d-sec-lead">Kort antwoord op wat kopers en verkopers het vaakst vragen. De termijnen en bedragen komen uit het platform zelf.</p>
+                <div class="d-ask-ivy">
+                    <img src="{{ asset('images/agents/ivy.jpg') }}" alt="" width="52" height="52" loading="lazy">
                     <div>
-                        <h3 class="d-faq-label">{{ $group }}</h3>
+                        <strong>Staat je vraag er niet bij?</strong>
+                        <span>{{ $faqIvy ? 'Stel hem aan Ivy, of bekijk alle vragen.' : 'Bekijk alle vragen, of neem contact op.' }}</span>
+                    </div>
+                    <div class="d-ask-actions">
+                        @if ($faqIvy)
+                            <button type="button" class="btn btn-primary" @click="$dispatch('ivy-open')">Vraag het Ivy <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></button>
+                            <a class="btn btn-ghost" href="{{ route('faq') }}">Alle vragen</a>
+                        @else
+                            <a class="btn btn-primary" href="{{ route('faq') }}">Alle vragen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                            <a class="btn btn-ghost" href="{{ route('contact') }}">Contact</a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-ask-main">
+                <div class="d-live-tabs" role="tablist" aria-label="Kies een onderwerp">
+                    @foreach ($questions as $group => $items)
+                        <button type="button" role="tab" id="faq-tab-{{ $loop->index }}" aria-controls="faq-panel-{{ $loop->index }}"
+                                :class="{ 'is-on': group === '{{ $group }}' }" :aria-selected="group === '{{ $group }}'" :tabindex="group === '{{ $group }}' ? 0 : -1"
+                                @class(['is-on' => $loop->first]) @click="group = '{{ $group }}'">{{ $group }}</button>
+                    @endforeach
+                </div>
+                @foreach ($questions as $group => $items)
+                    <div class="d-ask-list" role="tabpanel" id="faq-panel-{{ $loop->index }}" aria-labelledby="faq-tab-{{ $loop->index }}"
+                         x-show="group === '{{ $group }}'" @if (! $loop->first) x-cloak @endif>
                         @foreach ($items as [$question, $answer])
-                            <details class="d-faq-item">
+                            {{-- Eén vraag tegelijk open: details met dezelfde naam sluiten elkaar. --}}
+                            <details class="d-faq-item" name="home-faq-{{ $loop->parent->index }}" @if ($loop->first) open @endif>
                                 <summary>{{ $question }}<i aria-hidden="true"><x-v4.icon name="plus" :size="13" stroke="3" /></i></summary>
                                 <p>{{ $answer }}</p>
                             </details>
                         @endforeach
                     </div>
                 @endforeach
-            </div>
-            <div class="d-home-actions">
-                <a class="btn btn-primary" href="{{ route('faq') }}">Alle vragen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
             </div>
         </section>
 

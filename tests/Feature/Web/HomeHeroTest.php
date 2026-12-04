@@ -142,7 +142,7 @@ it('zegt het eerlijk als er niets loopt', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Er loopt op dit moment niets')
-        ->assertDontSee('class="d-live-tabs"', escape: false)
+        ->assertDontSee('id="live-tab-', escape: false)
         ->assertSee('Alle veilingen bekijken');
 });
 
@@ -224,4 +224,20 @@ it('toont zekerheid als zes tegels met bewijs, zonder de lijst van wat er nog on
         ->assertDontSee('escrow');
 
     expect(substr_count($response->getContent(), 'class="d-sure-tile'))->toBe(6);
+});
+
+it('toont de vragen per groep achter een schakelaar, met Ivy voor wat er niet bij staat', function () {
+    $response = $this->get('/')->assertOk();
+
+    $response
+        ->assertSee('Vragen die we vaak krijgen')
+        ->assertSee('Staat je vraag er niet bij?')
+        ->assertSee('Wat kost kopen op Aucvy?')
+        ->assertSee('Wat kost verkopen?')
+        ->assertSee(route('faq'), escape: false);
+
+    // Twee groepen van drie vragen; per groep staat de eerste open.
+    expect(substr_count($response->getContent(), 'class="d-faq-item"'))->toBe(6)
+        ->and(substr_count($response->getContent(), 'name="home-faq-0"'))->toBe(3)
+        ->and(substr_count($response->getContent(), ' open >'))->toBe(2);
 });
