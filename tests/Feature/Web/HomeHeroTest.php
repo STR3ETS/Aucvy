@@ -145,3 +145,20 @@ it('zegt het eerlijk als er niets loopt', function () {
         ->assertDontSee('class="d-live-tabs"', escape: false)
         ->assertSee('Alle veilingen bekijken');
 });
+
+it('toont de route in vijf aanklikbare stappen, elk met zijn clip of de verkoopvormen', function () {
+    $response = $this->get('/')->assertOk();
+
+    $response
+        ->assertSee('x-data="homeRoute(5)"', escape: false)
+        ->assertSee('Jij een foto.')
+        ->assertSee('Ivy herkent, Nova schrijft')
+        ->assertSee('Stap 5 van 5')
+        // Vier stappen hebben een clip uit het heftruckverhaal; bij de keuze staan de drie verkoopvormen.
+        ->assertSee('videos/verhaal/verkoop-1.mp4', escape: false)
+        ->assertSee('videos/verhaal/verkoop-6.mp4', escape: false)
+        ->assertSee('De prijs daalt tot iemand afmijnt.');
+
+    expect(substr_count($response->getContent(), 'aria-controls="reis-scene-'))->toBe(5)
+        ->and(substr_count($response->getContent(), '<video data-step='))->toBe(4);
+});

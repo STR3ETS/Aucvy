@@ -12,12 +12,13 @@
     $slotVenster = (int) config('aucvy.auction.anti_snipe_window_seconds');
     $verlenging = (int) config('aucvy.auction.anti_snipe_extend_seconds');
 
+    // De route in vijf stappen: titel, uitleg, wie het doet, de gezichten erbij en de clip uit het heftruckverhaal.
     $steps = [
-        ['Upload', 'Een paar foto\'s vanaf je telefoon zijn genoeg. Documenten kunnen later.'],
-        ['Ivy herkent, Nova schrijft', 'Merk, model en conditie met een zekerheidsscore, plus een advertentie die klaarstaat.'],
-        ['Atlas onderbouwt de waarde', 'Een range op basis van vergelijkbare verkopen, met de bron erbij.'],
-        ['Jij kiest en keurt goed', 'Veiling, afslag of koop direct. Zonder jouw akkoord gaat niets live.'],
-        ['Verkocht en uitbetaald', 'Betaling en uitbetaling lopen via het platform. Transport regel je met de koper.'],
+        ['Upload', 'Een paar foto\'s vanaf je telefoon zijn genoeg. Documenten kunnen later.', 'Jij maakt de foto\'s', [], 'verkoop-1'],
+        ['Ivy herkent, Nova schrijft', 'Merk, model en conditie met een zekerheidsscore, plus een advertentie die klaarstaat.', 'Ivy en Nova', ['ivy', 'nova'], 'verkoop-2'],
+        ['Atlas onderbouwt de waarde', 'Een range op basis van vergelijkbare verkopen, met de bron erbij.', 'Atlas', ['atlas'], 'verkoop-4'],
+        ['Jij kiest en keurt goed', 'Veiling, afslag of koop direct. Zonder jouw akkoord gaat niets live.', 'Jij beslist, Finn adviseert', ['finn'], null],
+        ['Verkocht en uitbetaald', 'Betaling en uitbetaling lopen via het platform. Transport regel je met de koper.', 'Flow', ['flow'], 'verkoop-6'],
     ];
     $team = [
         ['ivy', 'Ivy', 'Coördineert, herkent en adviseert.'],
@@ -251,24 +252,72 @@
 
     <div class="wrap page-body d-home-body">
 
-        {{-- Zo gaat het: de route in vijf stappen. --}}
-        <section class="d-stepsband d-bleed" id="reis" aria-labelledby="reis-title">
-            <div class="d-stepsband-text">
-                <span class="d-pill is-dark">Zo gaat het</span>
-                <h2 id="reis-title">Jij een foto. <span class="g">Ivy de rest.</span></h2>
-                <video class="d-home-clip" autoplay loop muted playsinline preload="auto" poster="{{ asset('videos/verhaal/verkoop-2.jpg') }}" aria-label="Ivy herkent een heftruck op een foto">
-                    <source src="{{ asset('videos/verhaal/verkoop-2.mp4') }}" type="video/mp4">
-                </video>
-                <div class="d-cta-actions">
-                    <a class="btn btn-primary" href="{{ route('sell') }}">Kavel plaatsen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                    <a class="btn btn-outline-white" href="{{ route('selling.guide') }}">Bekijk de verkooproute</a>
+        {{-- Zo gaat het: de route in vijf stappen. De stappen lopen vanzelf door (homeRoute); rechts de clip die bij de stap hoort. --}}
+        <section class="d-home-route d-bleed" id="reis" aria-labelledby="reis-title"
+                 x-data="homeRoute({{ count($steps) }})" :class="{ 'is-running': auto && seen }">
+            <div class="d-home-route-head">
+                <div>
+                    <span class="d-pill is-dark">Zo gaat het</span>
+                    <h2 id="reis-title">Jij een foto. <span class="g">Ivy de rest.</span></h2>
+                </div>
+                <p>Van foto tot uitbetaling in vijf stappen. Kijk mee of klik een stap aan. Zonder jouw akkoord gaat er niets live.</p>
+            </div>
+
+            <div class="d-home-route-grid">
+                <div class="d-home-route-side">
+                    <ol class="d-home-route-steps">
+                        @foreach ($steps as $index => [$title, $text, $who])
+                            <li @class(['is-on' => $index === 0]) :class="{ 'is-on': step === {{ $index }}, 'is-done': step > {{ $index }} }">
+                                <button type="button" @click="go({{ $index }})" :aria-expanded="step === {{ $index }}" aria-controls="reis-scene-{{ $index }}">
+                                    <b aria-hidden="true">{{ sprintf('%02d', $index + 1) }}</b>
+                                    <span class="t"><strong>{{ $title }}</strong><span>{{ $who }}</span></span>
+                                </button>
+                                <div class="more"><div><p>{{ $text }}</p></div></div>
+                                <span class="bar" aria-hidden="true"><i @animationend="next()"></i></span>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <div class="d-cta-actions">
+                        <a class="btn btn-primary" href="{{ route('sell') }}">Kavel plaatsen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                        <a class="btn btn-outline-white" href="{{ route('selling.guide') }}">Bekijk de verkooproute</a>
+                    </div>
+                </div>
+
+                <div class="d-home-route-stage">
+                    @foreach ($steps as $index => [$title, $text, $who, $faces, $clip])
+                        <div class="scene" id="reis-scene-{{ $index }}" x-show="step === {{ $index }}" @if ($index !== 0) x-cloak @endif>
+                            @if ($clip)
+                                <video data-step="{{ $index }}" loop muted playsinline preload="{{ $index === 0 ? 'metadata' : 'none' }}" poster="{{ asset('videos/verhaal/'.$clip.'.jpg') }}" aria-label="{{ $title }}">
+                                    <source src="{{ asset('videos/verhaal/'.$clip.'.mp4') }}" type="video/mp4">
+                                </video>
+                            @else
+                                {{-- Geen clip bij de keuze: de drie verkoopvormen, met de keuze uit het voorbeeld. --}}
+                                <div class="d-hw-forms">
+                                    <div><span class="ic" aria-hidden="true"><x-v4.icon name="gavel" :size="18" stroke="2.2" /></span><strong>Veiling</strong><span class="t">De markt bepaalt de prijs.</span></div>
+                                    <div class="is-on"><span class="ic" aria-hidden="true"><x-v4.icon name="arrow-down-right" :size="18" stroke="2.2" /></span><strong>Afslag</strong><span class="t">De prijs daalt tot iemand afmijnt.</span><em>Gekozen</em></div>
+                                    <div><span class="ic" aria-hidden="true"><x-v4.icon name="shopping-bag" :size="18" stroke="2.2" /></span><strong>Koop direct</strong><span class="t">Een vaste prijs, meteen verkocht.</span></div>
+                                </div>
+                            @endif
+                            <div class="cap">
+                                <span class="who">
+                                    <span class="faces" aria-hidden="true">
+                                        @forelse ($faces as $face)
+                                            <img src="{{ asset('images/agents/'.$face.'.jpg') }}" alt="" width="28" height="28">
+                                        @empty
+                                            <i><x-v4.icon name="camera" :size="14" stroke="2.2" /></i>
+                                        @endforelse
+                                    </span>
+                                    <span><b>Stap {{ $index + 1 }} van {{ count($steps) }}</b> · {{ $who }}</span>
+                                </span>
+                                <span class="nav">
+                                    <button type="button" @click="go({{ $index - 1 }})" aria-label="Vorige stap"><x-v4.icon name="arrow-left" :size="16" stroke="2.4" /></button>
+                                    <button type="button" @click="go({{ $index + 1 }})" aria-label="Volgende stap"><x-v4.icon name="arrow-right" :size="16" stroke="2.4" /></button>
+                                </span>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-            <ol class="d-numlist">
-                @foreach ($steps as $index => [$title, $text])
-                    <li><b>{{ sprintf('%02d', $index + 1) }}</b><div><strong>{{ $title }}</strong><span>{{ $text }}</span></div></li>
-                @endforeach
-            </ol>
         </section>
 
         {{-- Je team. --}}
