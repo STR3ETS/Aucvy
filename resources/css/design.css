@@ -1104,13 +1104,28 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 }
 
 /* De afsluitende band over de volle breedte, met de hamer rechts. */
-.d-cta{position:relative;overflow:hidden;background:#0c1326;color:#fff;padding-block:104px}
-.d-cta-photo{position:absolute;right:0;top:0;bottom:0;width:min(58%,820px);background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 46%);mask-image:linear-gradient(90deg,transparent 0%,#000 46%);opacity:.9}
-.d-cta-text{position:relative;max-width:560px}
-.d-cta h2{margin:0;font-size:clamp(34px,5vw,64px);line-height:1.04;letter-spacing:-.04em;font-weight:800}
-.d-cta h2 .g{background:linear-gradient(100deg,#8fb0ff 0%,#b79bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.d-cta p{margin:18px 0 0;max-width:44ch;font-size:18px;line-height:1.55;color:#d5dae7}
+.d-cta{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:56px;align-items:center;overflow:hidden;padding-block:96px;background:#1f55e6 linear-gradient(118deg,#1337b8 0%,#1f55e6 46%,#5a3fe0 100%);color:#fff}
+.d-cta>canvas.dots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.22}
+.d-cta-text,.d-cta-team{position:relative}
+.d-cta h2{margin:0;font-size:clamp(34px,5vw,64px);line-height:1.04;letter-spacing:-.04em;font-weight:800;text-wrap:balance}
+.d-cta h2 .g{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#cfe0ff}
+.d-cta p{margin:18px 0 0;max-width:46ch;font-size:18px;line-height:1.55;color:#e6ecff}
 .d-cta-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.d-cta .btn{border-radius:999px}
+.d-cta .btn-white{color:#152c6b}
+.d-cta .btn-outline-white{border-color:rgba(255,255,255,.55)}
+/* Rechts het team dat klaarstaat, als glazen kaart. */
+.d-cta-team{padding:26px;border:1px solid rgba(255,255,255,.24);border-radius:24px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.d-cta-faces{display:flex}
+.d-cta-faces img{width:44px;height:44px;margin-left:-10px;border:2px solid #fff;border-radius:50%;object-fit:cover;object-position:center 20%}
+.d-cta-faces img:first-child{margin-left:0}
+.d-cta-team strong{display:block;margin-top:16px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.d-cta-team ul{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.d-cta-team li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#f1f4ff}
+.d-cta-team li i{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#fff;color:#1f55e6}
+@media (max-width:980px){
+  .d-cta{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:64px}
+}
 .c .page-body:has(>.d-cta:last-child){padding-bottom:0}
 .c .page-body>.d-sec:has(+.d-cta){padding-bottom:88px}
 
@@ -1119,38 +1134,47 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-calc{grid-template-columns:minmax(0,1fr)}
   .c .page-hero-row:has(.d-hero-table){flex-wrap:wrap;gap:28px}
   .c .page-hero-row:has(.d-hero-table) .page-actions{flex-basis:100%}
-  .d-cta{padding-block:64px}
-  .d-cta-photo{width:100%;opacity:.35}
   .d-sec{padding-bottom:56px}
   .d-sec+.d-sec,.d-band-grey{padding-top:56px !important}
 }
 
 /* De voettekst. */
-.c .footer-c{padding:48px 0 22px;background:#0c1326;color:#b9c2d8}
+.c .footer-c{position:relative;overflow:hidden;padding:76px 0 0;background:#0c1326;color:#b9c2d8}
 .c .footer-c-cols{grid-template-columns:1.7fr repeat(4,1fr);gap:28px}
-.c .footer-c .brand{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;font-size:22px;font-weight:800;color:#fff}
-.c .footer-c-brand-col p{margin:0;max-width:38ch;font-size:13.5px;line-height:1.55;color:#b9c2d8}
-.c .footer-c h4{font-size:14px;letter-spacing:0;text-transform:none;font-weight:800;margin:0 0 14px}
+.c .footer-c .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;font-size:26px;font-weight:800;color:#fff}
+.c .footer-c .brand .mark{width:32px;height:32px}
+.c .footer-c-brand-col p{margin:0;max-width:38ch;font-size:14px;line-height:1.6;color:#b9c2d8}
+.c .footer-c-help{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:20px;padding:0 18px;border:1px solid rgba(255,255,255,.3);border-radius:999px;color:#fff;font-size:14px;font-weight:700;transition:background .2s,border-color .2s}
+.c .footer-c-help:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.08)}
+.c .footer-c h4{margin:0 0 16px;font-size:14px;letter-spacing:0;text-transform:none;font-weight:800;color:#fff}
 .c .footer-c ul{gap:12px}
-.c .footer-c ul a{font-size:13.5px;color:#d5dae7}
+.c .footer-c ul a{font-size:14px;color:#c9d2ea;transition:color .2s,transform .2s}
 .c .footer-c ul a::before{content:none}
-.c .footer-c-bottom{margin-top:28px;padding-top:18px;padding-right:0;justify-content:space-between;font-size:13px}
-.c .footer-c-bottom nav{flex-wrap:wrap;gap:8px 16px;align-items:center}
+.c .footer-c ul a:hover{color:#fff;transform:translateX(3px)}
+.c .footer-c-bottom{position:relative;z-index:1;margin-top:56px;padding-top:22px;padding-right:0;justify-content:space-between;font-size:13px}
+.c .footer-c-bottom nav{flex-wrap:wrap;gap:8px 18px;align-items:center}
 .c .footer-c-bottom nav a,.c .footer-c-bottom .by{color:#d5dae7}
 .c .footer-c .by a{font-weight:500}
+/* Het merk als afsluiting: groot, vaag, en half onder de onderrand. */
+.c .footer-c-word{margin:8px 0 -.2em;font-size:clamp(96px,23vw,340px);line-height:.8;letter-spacing:-.06em;font-weight:800;text-align:center;white-space:nowrap;background:linear-gradient(180deg,rgba(143,176,255,.2),rgba(143,176,255,0) 82%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;user-select:none}
+@media (max-width:1080px){
+  .c .footer-c-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c .footer-c-brand-col{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .c .footer-c{padding-top:56px}
+  .c .footer-c-bottom{flex-direction:column;align-items:flex-start;gap:10px;margin-top:40px}
+}
 
 @media (max-width:1080px){
   .c .page-hero-row:has(.d-hero-ivy){flex-wrap:wrap;gap:28px}
   .c .page-hero-row:has(.d-hero-ivy) .page-actions{flex-basis:100%}
   .d-site-two{grid-template-columns:minmax(0,1fr);gap:32px}
-  .c .footer-c-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .c .footer-c-brand-col{grid-column:1/-1}
 }
 @media (max-width:760px){
   .c .page-hero{padding:40px 0 44px}
   .c .page-body{padding-top:36px;padding-bottom:64px}
   .d-site-form{padding:20px}
-  .c .footer-c-bottom{flex-direction:column;align-items:flex-start;gap:10px}
 }
 .c .page-hero>canvas.dots{opacity:.28}
 .c .page-hero .lead a.btn{text-decoration:none}

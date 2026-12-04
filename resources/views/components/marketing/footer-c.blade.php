@@ -1,7 +1,8 @@
 {{--
-    De voettekst van de site (ontwerp van november): het merk met één zin,
-    vier linkkolommen en onderaan de juridische regel. Links zonder eigen
-    pagina wijzen naar de dichtstbijzijnde bestaande route of sectie.
+    De voettekst van de site: het merk met één zin en de klantenservice, vier
+    linkkolommen, de juridische regel en als afsluiting het merk groot en
+    vaag. Links zonder eigen pagina wijzen naar de dichtstbijzijnde bestaande
+    route of sectie.
 --}}
 @php
     $columns = [
@@ -42,6 +43,7 @@
             <div class="footer-c-brand-col">
                 <a class="brand" href="{{ route('home') }}" aria-label="Aucvy - home"><svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>Aucvy</a>
                 <p>Het AI-commerceplatform voor zakelijke goederen. Upload een foto en Ivy en haar team regelen de rest: van advertentie en waarde-indicatie tot biedingen en uitbetaling.</p>
+                <a class="footer-c-help" href="{{ route('contact') }}"><x-v4.icon name="message-circle" :size="16" stroke="2.2" /> Klantenservice</a>
             </div>
 
             @foreach ($columns as $heading => $links)
@@ -66,4 +68,6 @@
             </nav>
         </div>
     </div>
+    {{-- Het merk als afsluiting: groot, vaag en half onder de rand. --}}
+    <div class="footer-c-word" aria-hidden="true">Aucvy</div>
 </footer>
