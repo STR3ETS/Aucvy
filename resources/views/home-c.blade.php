@@ -20,9 +20,10 @@
         ['Jij kiest en keurt goed', 'Veiling, afslag of koop direct. Zonder jouw akkoord gaat niets live.', 'Jij beslist, Finn adviseert', ['finn'], null],
         ['Verkocht en uitbetaald', 'Betaling en uitbetaling lopen via het platform. Transport regel je met de koper.', 'Flow', ['flow'], 'verkoop-6'],
     ];
-    // De vijf specialisten naast Ivy: naam, vakgebied, wat ze doen en een voorbeeld van hun werk.
+    // De zes specialisten rond het brein, Ivy eerst: naam, vakgebied, wat ze doen en een voorbeeld van hun werk.
     // De voorbeelden horen bij de heftruck uit "Hoe het werkt" en staan er als voorbeeld bij.
     $team = [
+        ['ivy', 'Ivy', 'Coördinator', 'Herkent wat je verkoopt, verdeelt het werk en meldt alleen wat je moet weten.', 'Advertentie geschreven, waarde onderbouwd. Het wacht op jouw akkoord.'],
         ['atlas', 'Atlas', 'Waarde', 'Waarde-indicaties en marktdata.', '€ 9.500 tot € 12.000, op basis van 14 vergelijkbare verkopen.'],
         ['nova', 'Nova', 'Advertentie', 'Advertentietekst en promotie.', 'Titel, omschrijving en specificaties staan klaar voor jouw akkoord.'],
         ['finn', 'Finn', 'Prijs', 'Prijsadvies en verkoopvorm.', 'Afslag past als je een vaste einddatum hebt.'],
@@ -321,54 +322,62 @@
             </div>
         </section>
 
-        {{-- Je team: Ivy als coördinator, de vijf specialisten met een voorbeeld van hun werk, en de oproep. --}}
-        <section class="d-sec d-band-grey d-bleed d-home-team" id="zakelijk" aria-labelledby="zakelijk-title">
-            <div class="d-home-team-head">
-                <div>
-                    <span class="d-pill">Je team</span>
-                    <h2 id="zakelijk-title">Een verkoopteam dat nooit slaapt.</h2>
-                </div>
-                <p class="d-sec-lead">Voor bedrijven met een doorlopende stroom aan inventaris, overtollig materieel of een liquidatie. Ivy coördineert en jij houdt de regie.</p>
+        {{-- Je team: Aucvy is het brein in het midden, de zes specialisten staan eromheen en voeden het (homeBrain). --}}
+        <section class="d-sec d-band-grey d-bleed d-home-team" id="zakelijk" aria-labelledby="zakelijk-title"
+                 x-data="homeBrain({{ count($team) }})">
+            <div class="d-brain-text">
+                <span class="d-pill">Je team</span>
+                <h2 id="zakelijk-title">Een verkoopteam dat nooit slaapt.</h2>
+                <p class="d-sec-lead">Zes specialisten werken samen in één brein: Aucvy. Ivy coördineert, de anderen leveren aan en jij houdt de regie.</p>
             </div>
 
-            <div class="d-team-grid">
-                {{-- Ivy verdeelt het werk; de drie regels zijn een voorbeeld van wat ze terugmeldt. --}}
-                <article class="d-team-ivy">
-                    <img src="{{ asset('images/agents/ivy.jpg') }}" alt="Ivy, AI-assistent van Aucvy" loading="lazy" width="512" height="512">
-                    <div class="d-team-ivy-text">
-                        <span class="d-team-tag">Coördinator</span>
-                        <h3>Ivy</h3>
-                        <p>Herkent wat je verkoopt, verdeelt het werk over het team en meldt alleen wat je moet weten.</p>
-                        <ul class="d-team-done" aria-label="Voorbeeld van een melding van Ivy">
-                            <li><i aria-hidden="true"><x-v4.icon name="check" :size="11" stroke="3.2" /></i>Advertentie geschreven door Nova</li>
-                            <li><i aria-hidden="true"><x-v4.icon name="check" :size="11" stroke="3.2" /></i>Waarde onderbouwd door Atlas</li>
-                            <li class="is-open"><i aria-hidden="true"><x-v4.icon name="clock" :size="11" stroke="2.6" /></i>Wacht op jouw akkoord</li>
-                        </ul>
-                        @if (\App\Ivy\Chat\IvyFlags::on('ivy.enabled'))
-                            <button type="button" class="btn btn-white" @click="$dispatch('ivy-open')">Vraag het Ivy <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></button>
-                        @endif
-                    </div>
-                </article>
-
-                @foreach ($team as [$slug, $name, $tag, $role, $example])
-                    <article class="d-team-card">
-                        <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="{{ $name }}, AI-specialist" loading="lazy" width="512" height="512">
-                        <div class="d-team-card-text">
-                            <span class="d-team-tag">{{ $tag }}</span>
-                            <h3>{{ $name }}</h3>
-                            <p>{{ $role }}</p>
-                            <p class="d-team-example"><span>Bijvoorbeeld</span>{{ $example }}</p>
-                        </div>
-                    </article>
+            <div class="d-brain" @mouseenter="hover = true" @mouseleave="hover = false">
+                <div class="d-brain-stage">
+                <span class="d-brain-ring" aria-hidden="true"></span>
+                @foreach ($team as $index => [$slug, $name, $tag])
+                    @php
+                        // Zes plekken op de cirkel, Ivy bovenaan; de straal is 38% van het vlak.
+                        $angle = -90 + $index * (360 / count($team));
+                        $left = round(50 + 38 * cos(deg2rad($angle)), 2);
+                        $top = round(50 + 38 * sin(deg2rad($angle)), 2);
+                    @endphp
+                    {{-- De lijn naar het midden, met een lichtpuntje dat naar het brein loopt. --}}
+                    <span class="d-brain-spoke" :class="{ 'is-on': active === {{ $index }} }" style="--a:{{ $angle }}deg;--d:{{ round($index * -0.55, 2) }}s" aria-hidden="true"><i></i></span>
+                    <button type="button" class="d-brain-face" :class="{ 'is-on': active === {{ $index }} }" @class(['is-on' => $index === 0])
+                            style="left:{{ $left }}%;top:{{ $top }}%" @click="pick({{ $index }})" :aria-pressed="active === {{ $index }}"
+                            aria-label="{{ $name }}: {{ $tag }}">
+                        <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="" loading="lazy" width="96" height="96">
+                        <span>{{ $name }}</span>
+                    </button>
                 @endforeach
+                <div class="d-brain-core">
+                    <span class="d-brain-pulse" aria-hidden="true"></span>
+                    <span class="d-brain-pulse" aria-hidden="true"></span>
+                    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>
+                    <strong>Aucvy</strong>
+                </div>
+                </div>
+            </div>
 
-                <div class="d-team-cta">
-                    <h3>Jij houdt de regie</h3>
-                    <p>Het team doet het uitzoekwerk. Zonder jouw akkoord gaat er niets live.</p>
-                    <div class="d-team-cta-actions">
-                        <a class="btn btn-primary" href="{{ route('business') }}">Zakelijk verkopen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                        <a class="btn btn-outline-white" href="{{ route('how-it-works') }}">Hoe het werkt</a>
-                    </div>
+            <div class="d-brain-below">
+                {{-- Wie er nu uitgelicht is: wat hij of zij doet, met een voorbeeld van het werk. --}}
+                <div class="d-brain-who" aria-live="polite">
+                    @foreach ($team as $index => [$slug, $name, $tag, $role, $example])
+                        <div class="d-brain-card" x-show="active === {{ $index }}" @if ($index !== 0) x-cloak @endif>
+                            <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="" loading="lazy" width="64" height="64">
+                            <div>
+                                <span class="d-brain-tag">{{ $tag }}</span>
+                                <h3>{{ $name }}</h3>
+                                <p>{{ $role }}</p>
+                                <p class="d-brain-example"><span>Bijvoorbeeld</span>{{ $example }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="d-brain-actions">
+                    <a class="btn btn-primary" href="{{ route('business') }}">Zakelijk verkopen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                    <a class="btn btn-ghost" href="{{ route('how-it-works') }}">Hoe het werkt</a>
                 </div>
             </div>
         </section>
