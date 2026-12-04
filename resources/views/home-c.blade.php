@@ -382,11 +382,20 @@
             </div>
         </section>
 
-        {{-- Eerlijk vergeleken. --}}
+        {{-- Eerlijk vergeleken: de drie routes als één vergelijking, met de kolom van Aucvy uitgelicht. --}}
         <section class="d-sec" aria-labelledby="compare-title">
-            <span class="d-pill">Eerlijk vergeleken</span>
-            <h2 id="compare-title" style="max-width:none">Opkoper, zelf adverteren of veilen?</h2>
+            <div class="d-sec-head">
+                <div>
+                    <span class="d-pill">Eerlijk vergeleken</span>
+                    <h2 id="compare-title">Opkoper, zelf adverteren of veilen?</h2>
+                </div>
+                <p class="d-sec-lead">Elke route heeft zijn moment. Zo zie je per vraag wat je inlevert en wat je ervoor terugkrijgt.</p>
+            </div>
             <x-marketing.compare />
+            <div class="d-cmp-actions">
+                <a class="btn btn-primary" href="{{ route('sell') }}">Kavel plaatsen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                <a class="btn btn-ghost" href="{{ route('pricing') }}">Bekijk de prijzen</a>
+            </div>
         </section>
 
         {{-- Afspraken in getallen. --}}

@@ -991,22 +991,61 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-teamcards img{width:48px;height:48px;flex:0 0 auto;border-radius:12px;object-fit:cover}
 .d-teamcards strong{display:block;font-size:16px;font-weight:800}
 .d-teamcards span{display:block;margin-top:2px;font-size:13px;color:#47505f}
-.d-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px;align-items:start}
-.d-compare article{position:relative;padding:24px;border:1px solid rgba(14,21,38,.08);border-radius:18px;background:#fff}
-.d-compare h3{margin:0;font-size:20px;font-weight:800}
-.d-compare .when{display:block;margin-top:4px;font-size:13px;font-weight:700;color:#1e56e0}
-.d-compare ul{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#47505f}
-.d-compare li{display:flex;gap:10px;align-items:flex-start;line-height:20px}
-.d-compare li i{flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e3f4ea;color:#177249}
-.d-compare li.is-min i{background:#fbefdc;color:#8f5209}
-.d-compare article.is-dark{border-color:#0c1326;background:#0c1326;color:#fff;box-shadow:0 30px 60px -30px rgba(12,19,38,.7)}
-.d-compare article.is-dark .when{color:#9db8ff}
-.d-compare article.is-dark ul{color:#d5dae7}
-.d-compare article.is-dark li i{background:rgba(110,231,168,.14);color:#6ee7a8}
-.d-compare article.is-dark li.is-min i{background:rgba(245,194,107,.14);color:#f5c26b}
-.d-compare .badge{position:absolute;top:18px;right:18px;padding:3px 10px;border-radius:99px;background:#2f6bff;color:#fff;font-size:11px;font-weight:800}
+/* De vergelijking van de drie routes: de rijen zijn de vragen, de kolommen de routes. Elke kolom
+   is een eigen artikel; via subgrid lijnen de rijen uit en staat de vraag één keer links. */
+.d-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 56px;flex-wrap:wrap}
+.d-sec-head h2{margin:18px 0 0;font-size:clamp(30px,4vw,52px);line-height:1.06;letter-spacing:-.035em;font-weight:800;max-width:18ch;text-wrap:balance}
+.d-sec-head .d-sec-lead{margin:0;max-width:44ch}
+.d-cmp{display:grid;grid-template-columns:minmax(0,.62fr) repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(var(--d-cmp-rows),auto);margin-top:48px;border:1px solid rgba(14,21,38,.08);border-radius:24px;background:#fff;box-shadow:0 24px 50px -40px rgba(14,21,38,.45)}
+.d-cmp-labels,.d-cmp-col{display:grid;grid-row:1/-1;grid-template-rows:subgrid}
+.d-cmp-labels{border-radius:24px 0 0 24px;background:#f6f7fb}
+.d-cmp-labels span{display:flex;align-items:center;padding:16px 22px;border-top:1px solid rgba(14,21,38,.07);font-size:14px;font-weight:800;color:#0e1526}
+.d-cmp-labels span:first-child{border-top:0}
+.d-cmp-col{border-left:1px solid rgba(14,21,38,.07)}
+.d-cmp-head{position:relative;padding:26px 22px 20px}
+.d-cmp-col h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.d-cmp-head p{margin:4px 0 0;font-size:13px;font-weight:700;color:#1e56e0}
+.d-cmp-cell{display:flex;align-items:flex-start;gap:10px;padding:16px 22px;border-top:1px solid rgba(14,21,38,.07);font-size:14.5px;line-height:22px;color:#2b3345}
+.d-cmp-cell i{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#e3f4ea;color:#177249}
+.d-cmp-cell.is-min i{background:#fbefdc;color:#8f5209}
+/* De vraag bij elk antwoord: op een breed scherm alleen voor de schermlezer, want hij staat al links. */
+.d-cmp-q{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* De kolom van Aucvy steekt boven en onder uit; de opvulling compenseert dat, zodat de rijen gelijk blijven lopen. */
+.d-cmp-col.is-ours{position:relative;z-index:1;margin:-14px -1px -14px 0;padding-block:14px;border:0;border-radius:22px;background:#0c1326 radial-gradient(420px 300px at 80% 0%,rgba(47,107,255,.5),transparent 66%);color:#fff;box-shadow:0 34px 60px -30px rgba(12,19,38,.75)}
+.d-cmp-col.is-ours .d-cmp-head p{color:#9db8ff}
+.d-cmp-col.is-ours .d-cmp-cell{border-color:rgba(255,255,255,.12);color:#e6eaf5}
+.d-cmp-col.is-ours .d-cmp-cell i{background:rgba(110,231,168,.16);color:#6ee7a8}
+.d-cmp-col.is-ours .d-cmp-cell.is-min i{background:rgba(245,194,107,.16);color:#f5c26b}
+.d-cmp-badge{position:absolute;right:18px;top:26px;display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:#2f6bff;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.d-cmp-note{display:flex;align-items:flex-start;gap:12px;max-width:74ch;margin:36px 0 0;font-size:15px;line-height:1.55;color:#47505f}
+.d-cmp-note i{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#eef3ff;color:#1e56e0}
+.d-cmp-note strong{color:#0e1526}
+.d-cmp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.d-cmp-actions .btn{border-radius:999px}
+/* Smal scherm: drie losse kaarten, Aucvy eerst, met de vraag boven elk antwoord. */
+@media (max-width:900px){
+  .d-cmp{display:flex;flex-direction:column;gap:14px;margin-top:30px;border:0;background:none;box-shadow:none}
+  .d-cmp-labels{display:none}
+  .d-cmp-col{display:block;border:1px solid rgba(14,21,38,.08);border-radius:20px;background:#fff}
+  .d-cmp-col.is-ours{order:-1;margin:0;padding-block:0;border:0;border-radius:20px}
+  .d-cmp-cell{flex-wrap:wrap;gap:4px 10px;padding:14px 20px}
+  .d-cmp-cell>span:last-child{flex:1;min-width:0}
+  .d-cmp-q{position:static;display:block;flex:0 0 100%;width:auto;height:auto;clip:auto;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:normal;color:#5a6274}
+  .d-cmp-col.is-ours .d-cmp-q{color:#9fabc9}
+}
+/* Een browser zonder subgrid krijgt dezelfde kaarten: zonder subgrid lopen de rijen niet gelijk. */
+@supports not (grid-template-rows:subgrid){
+  .d-cmp{display:flex;flex-direction:column;gap:14px;border:0;background:none;box-shadow:none}
+  .d-cmp-labels{display:none}
+  .d-cmp-col{display:block;border:1px solid rgba(14,21,38,.08);border-radius:20px;background:#fff}
+  .d-cmp-col.is-ours{order:-1;margin:0;padding-block:0;border:0;border-radius:20px}
+  .d-cmp-cell{flex-wrap:wrap;gap:4px 10px}
+  .d-cmp-cell>span:last-child{flex:1;min-width:0}
+  .d-cmp-q{position:static;display:block;flex:0 0 100%;width:auto;height:auto;clip:auto;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:normal;color:#5a6274}
+  .d-cmp-col.is-ours .d-cmp-q{color:#9fabc9}
+}
 .d-stepsband .d-hero-table{justify-self:stretch}
-@media (max-width:980px){.d-photocards,.d-teamcards,.d-compare{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:980px){.d-photocards,.d-teamcards{grid-template-columns:minmax(0,1fr)}}
 
 /* Hoe het werkt: losse secties zoals op Zakelijk. Eerst de twee routes als
    kaarten, dan per deel de stappen als rijen met de clip naast de tekst,

@@ -181,3 +181,18 @@ it('toont het team als cirkel om Aucvy: zes gezichten om aan te klikken, elk met
     expect(substr_count($response->getContent(), '<span>Bijvoorbeeld</span>'))->toBe(6)
         ->and(substr_count($response->getContent(), 'class="d-brain-spoke"'))->toBe(6);
 });
+
+it('vergelijkt de drie routes per vraag, met ook bij Aucvy een minpunt', function (string $url) {
+    $response = $this->get($url)->assertOk();
+
+    $response
+        ->assertSee('Opkoper, zelf adverteren of veilen?')
+        ->assertSee('Past bij: één of twee items')
+        ->assertSee('Onze route')
+        ->assertSee('Reken op een looptijd')
+        ->assertSee('Heb je morgen de sleutel nodig?');
+
+    // Drie routes maal vijf vragen, elk met de vraag erbij voor telefoon en schermlezer.
+    expect(substr_count($response->getContent(), 'class="d-cmp-q"'))->toBe(15)
+        ->and(substr_count($response->getContent(), 'Nadeel:'))->toBe(7);
+})->with(['/', '/zakelijk']);
