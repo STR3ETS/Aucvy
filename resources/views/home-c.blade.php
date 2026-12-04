@@ -39,9 +39,9 @@
         ['Reviews en de Trust Index', 'Koper en verkoper beoordelen elkaar. Samen met levering en documenten bouwt dat de Trust Index op.'],
     ];
     $buyerPoints = [
-        ['Waarde-indicatie bij elke kavel', 'Een range van Atlas, met de bron erbij. Geen belofte, wel houvast.'],
-        ['Zien wat hot is', 'Je ziet hoeveel mensen een kavel bekeken, opgeslagen en gedeeld hebben, en welke nu het meest leeft.'],
-        ['Geen opgeld, geen verrassingen', 'Bod, btw en transport staan bij elkaar vóórdat je biedt.'],
+        ['trending-up', 'Waarde-indicatie bij elke kavel', 'Een range van Atlas, met de bron erbij. Geen belofte, wel houvast.'],
+        ['flame', 'Zien wat hot is', 'Je ziet hoeveel mensen een kavel bekeken, opgeslagen en gedeeld hebben, en welke nu het meest leeft.'],
+        ['tag', 'Geen opgeld, geen verrassingen', 'Bod, btw en transport staan bij elkaar vóórdat je biedt.'],
     ];
     $questions = [
         'Kopen' => [
@@ -518,26 +518,28 @@
             </div>
         </section>
 
-        {{-- Voor kopers. --}}
+        {{-- Voor kopers: links de foto met een voorbeeldbod, rechts de drie punten waar een koper op let. --}}
         <section class="d-sec d-home-buyers" id="kopen" aria-labelledby="buyers-title">
-            <div class="pic">
+            <div class="d-buy-example">
                 <img src="{{ asset('images/design/vb-designkeuken.jpg') }}" alt="" loading="lazy" width="720" height="408">
-                <div class="card">
+                <div>
                     <span>Voorbeeld · huidig bod · 9 bieders</span>
                     <strong>€ 12.850</strong>
                     <em>14% onder waarde-indicatie</em>
                 </div>
             </div>
-            <div>
+
+            <div class="d-buy-text">
                 <span class="d-pill">Voor kopers</span>
                 <h2 id="buyers-title">Slim bieden. Weten waar je aan toe bent.</h2>
-                <ul class="d-home-points">
-                    @foreach ($buyerPoints as [$title, $text])
-                        <li><strong>{{ $title }}</strong><span>{{ $text }}</span></li>
+                <ul class="d-buy-points">
+                    @foreach ($buyerPoints as [$icon, $title, $text])
+                        <li><i aria-hidden="true"><x-v4.icon :name="$icon" :size="18" stroke="2.2" /></i><div><strong>{{ $title }}</strong><span>{{ $text }}</span></div></li>
                     @endforeach
                 </ul>
-                <div class="d-home-actions">
+                <div class="d-buy-actions">
                     <a class="btn btn-primary" href="{{ route('lots.index') }}">Ontdek de veilingen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                    <a class="btn btn-ghost" href="{{ route('how-it-works') }}#kopen">Hoe bieden werkt</a>
                 </div>
             </div>
         </section>
