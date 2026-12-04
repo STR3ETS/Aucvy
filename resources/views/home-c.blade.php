@@ -171,41 +171,94 @@
         </div>
     </section>
 
-    {{-- Het witte vel over de kop: de categorieën en de handel van dit moment. --}}
+    {{-- Het witte vel over de kop: de categorieën als smalle balk en het blok "Nu live". --}}
     <div class="d-home-top">
         <div class="d-home-sheet">
-            <section aria-labelledby="cats-title">
-                <h2 id="cats-title">Waar ben je naar op zoek?</h2>
-                <div class="d-home-cats">
+            {{-- De categorieën: één rij ronde tegels, zodat de kavels eronder meteen in beeld staan. --}}
+            <section class="d-home-catbar" aria-labelledby="cats-title">
+                <div class="d-home-head">
+                    <h2 id="cats-title">Waar ben je naar op zoek?</h2>
+                    <a class="more" href="{{ route('categories.index') }}">Alle categorieën <x-v4.icon name="arrow-right" :size="14" stroke="2.4" /></a>
+                </div>
+                <div class="d-home-catrow">
                     @foreach ($categories as $category)
                         @php
                             $photo = 'images/design/cat-'.$category->slug.'.jpg';
                             $total = (int) ($categoryTotals[$category->id] ?? 0);
                         @endphp
                         <a href="{{ route('lots.category', $category) }}">
-                            @if (file_exists(public_path($photo)))
-                                <img src="{{ asset($photo) }}" alt="" loading="lazy" width="560" height="350">
-                            @else
-                                <span class="empty" aria-hidden="true"><x-v4.icon :name="$category->slug === 'boten-recreatie' ? 'sailboat' : 'box'" :size="36" stroke="1.8" /></span>
-                            @endif
-                            <span class="row"><strong>{{ $category->name }}</strong><span>{{ $total }} {{ $total === 1 ? 'kavel' : 'kavels' }}</span></span>
+                            <span class="pic">
+                                @if (file_exists(public_path($photo)))
+                                    <img src="{{ asset($photo) }}" alt="" loading="lazy" width="168" height="168">
+                                @else
+                                    <x-v4.icon :name="$category->slug === 'boten-recreatie' ? 'sailboat' : 'box'" :size="30" stroke="1.8" />
+                                @endif
+                            </span>
+                            <strong>{{ $category->name }}</strong>
+                            <span class="count">{{ $total }} {{ $total === 1 ? 'kavel' : 'kavels' }}</span>
                         </a>
                     @endforeach
                 </div>
             </section>
 
-            <section class="d-home-live" id="live" aria-labelledby="live-title">
-                <span class="d-home-label">Nu live</span>
-                <h2 id="live-title">De handel van dit moment</h2>
-                <p>Kavels van geverifieerde verkopers, met de waarde-indicatie van Atlas erbij.</p>
-                <div class="lots" aria-live="polite">
-                    @forelse ($featured as $lot)
-                        <x-lot.card :lot="$lot" />
-                    @empty
-                        <p class="d-home-none">Er loopt op dit moment niets. Zodra er een veiling start, staat hij hier.</p>
-                    @endforelse
+            {{-- Nu live: per tab een uitgelichte kavel met een lopende klok en vier kavels ernaast (LiveShowcase). --}}
+            @php
+                $liveTabs ??= [];
+                $latestBids ??= collect();
+                $firstTab = array_key_first($liveTabs);
+                $bidEuro = fn (int $cents): string => '€ '.number_format(intdiv($cents, 100), 0, ',', '.');
+            @endphp
+            <section class="d-home-live" id="live" aria-labelledby="live-title" x-data="{ tab: @js($firstTab) }">
+                <div class="d-home-head">
+                    <div>
+                        <span class="d-home-label"><i aria-hidden="true"></i>Nu live</span>
+                        <h2 id="live-title">De handel van dit moment</h2>
+                    </div>
+                    @if (count($liveTabs) > 1)
+                        <div class="d-live-tabs" role="tablist" aria-label="Kies een selectie">
+                            @foreach ($liveTabs as $key => $lots)
+                                <button type="button" role="tab" id="live-tab-{{ $key }}" aria-controls="live-panel-{{ $key }}"
+                                        :class="{ 'is-on': tab === '{{ $key }}' }" :aria-selected="tab === '{{ $key }}'" :tabindex="tab === '{{ $key }}' ? 0 : -1"
+                                        @class(['is-on' => $key === $firstTab]) @click="tab = '{{ $key }}'">{{ \App\Lots\LiveShowcase::TABS[$key] }}</button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
-                <a class="d-btn d-btn-secondary d-btn-sq" href="{{ route('lots.index') }}">Alle veilingen bekijken</a>
+
+                @forelse ($liveTabs as $key => $lots)
+                    <div class="d-live-grid" role="tabpanel" id="live-panel-{{ $key }}" aria-labelledby="live-tab-{{ $key }}"
+                         x-show="tab === '{{ $key }}'" @if ($key !== $firstTab) x-cloak @endif>
+                        <x-marketing.live-lot :lot="$lots->first()" spot />
+                        @if ($lots->count() > 1)
+                            <div class="d-live-rows">
+                                @foreach ($lots->skip(1) as $lot)
+                                    <x-marketing.live-lot :lot="$lot" />
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <p class="d-home-none">Er loopt op dit moment niets. Zodra er een veiling start, staat hij hier.</p>
+                @endforelse
+
+                <div class="d-live-foot">
+                    {{-- De laatste biedingen lopen door; de tweede rij is dezelfde lijst, alleen om de lus naadloos te maken. --}}
+                    @if ($latestBids->count() >= 4)
+                        <div class="d-live-ticker">
+                            <span class="lbl"><i aria-hidden="true"></i>Laatste biedingen</span>
+                            <div class="track">
+                                @foreach ([false, true] as $copy)
+                                    <ul @if ($copy) aria-hidden="true" @endif>
+                                        @foreach ($latestBids as $bid)
+                                            <li><b>{{ $bidEuro((int) $bid->amount_cents) }}</b> op {{ \Illuminate\Support\Str::limit($bid->auction->lot->title, 38) }} <span>{{ $bid->placed_at?->diffForHumans(['short' => true]) }}</span></li>
+                                        @endforeach
+                                    </ul>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    <a class="btn btn-ghost" href="{{ route('lots.index') }}">Alle veilingen bekijken <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                </div>
             </section>
         </div>
     </div>

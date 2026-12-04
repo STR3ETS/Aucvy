@@ -10,6 +10,7 @@ use App\Models\Bid;
 use App\Models\Company;
 use App\Models\Lot;
 use App\Models\Review;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Het bewijs in de kop van de home: wat er op dit moment echt op het platform
@@ -82,11 +83,22 @@ final class PlatformProof
      */
     public function latestBid(): ?Bid
     {
+        return $this->latestBids(1)->first();
+    }
+
+    /**
+     * De laatste geldige biedingen op lopende veilingen, nieuwste eerst, voor de regel onder "Nu live".
+     *
+     * @return Collection<int, Bid>
+     */
+    public function latestBids(int $limit = 8): Collection
+    {
         return Bid::query()
             ->where('status', '!=', BidStatus::Rejected)
             ->whereHas('auction.lot', fn ($query) => $query->whereIn('status', [LotStatus::Live, LotStatus::Closing]))
-            ->with(['auction.lot', 'user'])
+            ->with(['auction.lot'])
             ->latest('id')
-            ->first();
+            ->limit($limit)
+            ->get();
     }
 }

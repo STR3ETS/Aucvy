@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Lots\LiveShowcase;
 use App\Models\Auction;
 use App\Models\Bid;
 use App\Models\Lot;
@@ -16,7 +17,10 @@ use Illuminate\Support\Facades\Cache;
 | iets te zeggen, staat er niet.
 */
 
-beforeEach(fn () => Cache::forget('home.featured.ids'));
+beforeEach(function () {
+    Cache::forget('home.featured.ids');
+    Cache::forget('home.showcase.ids');
+});
 
 it('laat een cijfer weg zolang het te klein is om iets te zeggen', function () {
     Lot::factory()->live()->count(3)->create();
@@ -68,4 +72,76 @@ it('valt terug op de foto als er niets loopt', function () {
         ->assertOk()
         ->assertSee('d-home-hero-photo', escape: false)
         ->assertDontSee('d-home-floats', escape: false);
+});
+
+/*
+| Het blok "Nu live": per tab een uitgelichte kavel met vier ernaast, en de
+| regel met de laatste biedingen. Alleen kavels die nog echt lopen.
+*/
+
+function homeLiveLot(string $title, array $auction = [], array $lot = []): Lot
+{
+    $lot = Lot::factory()->live()->create(['title' => $title, ...$lot]);
+    Auction::factory()->create(['lot_id' => $lot->id, 'ends_at' => now()->addDays(3), ...$auction]);
+
+    return $lot;
+}
+
+it('vult de tabs met wat bijna sluit, waar het meest op geboden is en wat net binnen is', function () {
+    homeLiveLot('Sluit als eerste', ['ends_at' => now()->addHour()]);
+    homeLiveLot('Meeste biedingen', ['ends_at' => now()->addDays(2), 'bid_count' => 9]);
+    homeLiveLot('Net binnen', ['ends_at' => now()->addDays(5)], ['published_at' => now()]);
+    // Een veiling die over zijn eindtijd hangt, hoort er niet bij.
+    homeLiveLot('Al verlopen', ['ends_at' => now()->subMinute(), 'bid_count' => 30]);
+
+    $tabs = app(LiveShowcase::class)->tabs();
+
+    expect(array_keys($tabs))->toBe(['soon', 'bids', 'new'])
+        ->and($tabs['soon']->first()->title)->toBe('Sluit als eerste')
+        ->and($tabs['bids']->pluck('title')->all())->toBe(['Meeste biedingen'])
+        ->and($tabs['new']->first()->title)->toBe('Net binnen')
+        ->and(collect($tabs)->flatten()->pluck('title'))->not->toContain('Al verlopen');
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Sluit bijna')
+        ->assertSee('Meeste biedingen')
+        ->assertSee('<strong class="title">Sluit als eerste</strong>', escape: false)
+        ->assertSee('class="d-live-spot"', escape: false)
+        ->assertSee('class="d-live-row"', escape: false);
+});
+
+it('toont hooguit vijf kavels per tab en laat een lege tab weg', function () {
+    foreach (range(1, 7) as $number) {
+        homeLiveLot('Kavel '.$number, ['ends_at' => now()->addHours($number)]);
+    }
+
+    $tabs = app(LiveShowcase::class)->tabs();
+
+    // Niemand heeft geboden, dus de tab "Meeste biedingen" bestaat niet.
+    expect(array_keys($tabs))->toBe(['soon', 'new'])
+        ->and($tabs['soon'])->toHaveCount(5)
+        ->and($tabs['soon']->first()->title)->toBe('Kavel 1');
+});
+
+it('toont de laatste biedingen pas als er genoeg zijn', function () {
+    $lot = homeLiveLot('Minigraafmachine Kubota KX019-4');
+
+    // Elk bod heeft binnen een veiling een eigen volgnummer.
+    Bid::factory()->count(3)->sequence(fn ($sequence): array => ['sequence' => $sequence->index + 1])->create(['auction_id' => $lot->auction->id]);
+    $this->get('/')->assertOk()->assertDontSee('Laatste biedingen');
+
+    Bid::factory()->create(['auction_id' => $lot->auction->id, 'amount_cents' => 735_000, 'sequence' => 4]);
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Laatste biedingen')
+        ->assertSee('<b>€ 7.350</b> op Minigraafmachine Kubota KX019-4', escape: false);
+});
+
+it('zegt het eerlijk als er niets loopt', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Er loopt op dit moment niets')
+        ->assertDontSee('class="d-live-tabs"', escape: false)
+        ->assertSee('Alle veilingen bekijken');
 });

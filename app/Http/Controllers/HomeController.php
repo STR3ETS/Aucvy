@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Lots\CategoryCounts;
 use App\Lots\FeaturedLots;
+use App\Lots\LiveShowcase;
 use App\Models\Category;
 use App\Support\Experiments\HomeExperiment;
 use App\Support\PlatformProof;
@@ -28,10 +29,11 @@ final class HomeController extends Controller
      * 'home-v4' (preview v4). Beide krijgen dezelfde data; alleen de
      * presentatie verschilt, want dat is wat de test vergelijkt.
      */
-    public function __invoke(Request $request, HomeExperiment $experiment, CategoryCounts $categoryCounts, FeaturedLots $featured, PlatformProof $proof): View
+    public function __invoke(Request $request, HomeExperiment $experiment, CategoryCounts $categoryCounts, FeaturedLots $featured, PlatformProof $proof, LiveShowcase $showcase): View
     {
         $variant = $experiment->resolve($request);
         $categories = Category::roots()->with('children')->get();
+        $latestBids = $proof->latestBids();
 
         return view($variant->view(), [
             'variant' => $variant,
@@ -45,7 +47,10 @@ final class HomeController extends Controller
             'categoryTotals' => $categoryCounts->perRoot($categories),
             // Het bewijs in de kop: echte tellingen en het laatste bod, geen verzonnen referenties.
             'proof' => $proof->stats(),
-            'latestBid' => $proof->latestBid(),
+            'latestBid' => $latestBids->first(),
+            // "Nu live": per tab een uitgelichte kavel met vier ernaast, en de regel met de laatste biedingen.
+            'liveTabs' => $showcase->tabs(),
+            'latestBids' => $latestBids,
         ]);
     }
 }
