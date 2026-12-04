@@ -428,19 +428,93 @@
             </div>
         </section>
 
-        {{-- Zekerheid. --}}
-        <section class="d-sec d-band-grey d-bleed" id="zekerheid" aria-labelledby="zeker-title">
-            <span class="d-pill">Zekerheid</span>
-            <h2 id="zeker-title" style="max-width:none">Wat er geregeld is. <span class="soft">En wat nog niet.</span></h2>
-            <div class="d-cards3">
-                @foreach ($checks as [$title, $text])
-                    <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
-                @endforeach
+        {{-- Zekerheid: zes dingen die geregeld zijn, als mozaïek met bij elk een stukje bewijs uit het platform zelf. --}}
+        @php
+            $reviews ??= null;
+            $latestBids ??= collect();
+            $houdtermijn = (int) config('aucvy.orders.payout_hold_hours');
+            $sureEuro = fn (int $cents): string => '€ '.number_format(intdiv($cents, 100), 0, ',', '.');
+        @endphp
+        <section class="d-sec d-band-grey d-bleed d-home-sure" id="zekerheid" aria-labelledby="zeker-title">
+            <div class="d-sec-head">
+                <div>
+                    <span class="d-pill">Zekerheid</span>
+                    <h2 id="zeker-title">Wat er geregeld is.</h2>
+                </div>
+                <p class="d-sec-lead">Zes dingen die bij elke kavel vaststaan, voor wie koopt en voor wie verkoopt.</p>
             </div>
-            {{-- Eerlijk over wat er nog niet is - geen escrow-claim (hfst. 9/18). --}}
-            <div class="d-home-wip">
-                <p><strong>Waar we nog aan werken.</strong> Derdengelden-afwikkeling, technische keuring en verzekerd transport. Dat staat hier pas als het er echt is, niet eerder.</p>
-                <a href="{{ route('assurance') }}">Lees hoe zekerheid werkt</a>
+
+            <div class="d-sure-grid">
+                <article class="d-sure-tile is-dark is-a">
+                    <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="badge-check" :size="22" stroke="2" /></span>
+                    <h3>{{ $checks[0][0] }}</h3>
+                    <p>{{ $checks[0][1] }}</p>
+                    <ul class="d-sure-rows">
+                        @foreach (['KVK-inschrijving', 'Identiteit', 'Zakelijke rekening'] as $check)
+                            <li><span>{{ $check }}</span><b><x-v4.icon name="check" :size="12" stroke="3.2" /> Gecontroleerd</b></li>
+                        @endforeach
+                    </ul>
+                </article>
+
+                <article class="d-sure-tile is-b">
+                    <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="file-text" :size="22" stroke="2" /></span>
+                    <h3>{{ $checks[1][0] }}</h3>
+                    <p>{{ $checks[1][1] }}</p>
+                    <ul class="d-sure-rows">
+                        <li><span>Btw-regeling</span><b>marge of 21%</b></li>
+                        @if ($adminFee > 0)
+                            <li><span>Administratiekosten</span><b>{{ Money::format($adminFee) }}</b></li>
+                        @endif
+                        <li><span>Opgeld</span><b>€ 0</b></li>
+                    </ul>
+                </article>
+
+                <article class="d-sure-tile is-c">
+                    <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="clock" :size="22" stroke="2" /></span>
+                    <h3>{{ $checks[2][0] }}</h3>
+                    <p>{{ $checks[2][1] }}</p>
+                    <p class="d-sure-big"><b>{{ $houdtermijn }} u</b><span>na levering, zonder melding</span></p>
+                </article>
+
+                <article class="d-sure-tile is-d">
+                    <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="layers" :size="22" stroke="2" /></span>
+                    <h3>{{ $checks[4][0] }}</h3>
+                    <p>{{ $checks[4][1] }}</p>
+                    {{-- De laatste echte biedingen, met hun volgnummer. --}}
+                    @if ($latestBids->count() >= 2)
+                        <ul class="d-sure-rows">
+                            @foreach ($latestBids->take(3) as $bid)
+                                <li><span>Bod #{{ $bid->sequence }}</span><b>{{ $sureEuro((int) $bid->amount_cents) }}</b></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </article>
+
+                <article class="d-sure-tile is-e">
+                    <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="handshake" :size="22" stroke="2" /></span>
+                    <h3>{{ $checks[3][0] }}</h3>
+                    <p>{{ $checks[3][1] }}</p>
+                    <ol class="d-sure-steps">
+                        <li><b>1</b>Melden binnen {{ $melden }} uur na levering</li>
+                        <li><b>2</b>De verkoper reageert binnen {{ $reageren }} uur</li>
+                        <li><b>3</b>Een medewerker beoordeelt</li>
+                    </ol>
+                </article>
+
+                <article class="d-sure-tile is-f">
+                    <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="trending-up" :size="22" stroke="2" /></span>
+                    <h3>{{ $checks[5][0] }}</h3>
+                    <p>{{ $checks[5][1] }}</p>
+                    {{-- Het echte gemiddelde, zodra er genoeg gepubliceerde beoordelingen zijn (PlatformProof). --}}
+                    @if ($reviews)
+                        <p class="d-sure-big"><b>{{ $reviews['score'] }}<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg></b><span>gemiddeld, uit {{ number_format($reviews['count'], 0, ',', '.') }} beoordelingen</span></p>
+                    @endif
+                </article>
+            </div>
+
+            <div class="d-sure-actions">
+                <a class="btn btn-primary" href="{{ route('lots.index') }}">Naar de veilingen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                <a class="btn btn-ghost" href="{{ route('sell') }}">Kavel plaatsen</a>
             </div>
         </section>
 

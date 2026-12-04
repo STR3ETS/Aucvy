@@ -207,3 +207,21 @@ it('toont de afspraken als tijdlijn, met de termijnen uit de instellingen', func
         ->assertSeeInOrder(['Bij het bieden', '€ 0', 'Na de hamerslag', '36 u', 'Na levering', '60 u', 'Bij een melding', '96 u'])
         ->assertSee(route('assurance'), escape: false);
 });
+
+it('toont zekerheid als zes tegels met bewijs, zonder de lijst van wat er nog ontbreekt', function () {
+    config()->set('aucvy.orders.payout_hold_hours', 72);
+
+    $response = $this->get('/')->assertOk();
+
+    $response
+        ->assertSee('Wat er geregeld is.')
+        ->assertSee('Geverifieerde verkopers')
+        ->assertSee('Reviews en de Trust Index')
+        ->assertSee('<b>72 u</b>', escape: false)
+        // Wat er nog niet is, staat op de pagina Zekerheid en niet meer op de home.
+        ->assertDontSee('Waar we nog aan werken')
+        ->assertDontSee('En wat nog niet.')
+        ->assertDontSee('escrow');
+
+    expect(substr_count($response->getContent(), 'class="d-sure-tile'))->toBe(6);
+});

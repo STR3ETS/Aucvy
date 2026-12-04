@@ -51,6 +51,8 @@ final class HomeController extends Controller
             // "Nu live": per tab een uitgelichte kavel met vier ernaast, en de regel met de laatste biedingen.
             'liveTabs' => $showcase->tabs(),
             'latestBids' => $latestBids,
+            // Het gemiddelde van de gepubliceerde beoordelingen, voor de tegel bij Zekerheid.
+            'reviews' => $proof->reviews(),
         ]);
     }
 }

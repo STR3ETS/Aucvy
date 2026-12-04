@@ -1463,10 +1463,41 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 }
 @media (max-width:560px){.d-facts-line{grid-template-columns:minmax(0,1fr)}}
 .d-sec h2 .soft{color:#47505f}
-.d-home-wip{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;margin-top:16px;padding:18px 22px;border-radius:16px;background:#fdf3e3;color:#5c3a0c}
-.d-home-wip p{margin:0;font-size:15px;line-height:1.5}
-.d-home-wip strong{color:#5c3a0c}
-.d-home-wip a{flex:0 0 auto;font-size:14px;font-weight:800;color:#5c3a0c;text-decoration:underline;text-underline-offset:3px}
+/* Home, "Zekerheid": zes tegels in een mozaïek, de eerste donker, elk met een stukje bewijs onderaan. */
+.d-sure-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:48px}
+.d-sure-tile{display:flex;flex-direction:column;padding:26px;border:1px solid rgba(14,21,38,.07);border-radius:22px;background:#fff;box-shadow:0 14px 34px -28px rgba(14,21,38,.4)}
+.d-sure-tile.is-a,.d-sure-tile.is-f{grid-column:span 5}
+.d-sure-tile.is-b,.d-sure-tile.is-e{grid-column:span 4}
+.d-sure-tile.is-c,.d-sure-tile.is-d{grid-column:span 3}
+.d-sure-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eef3ff;color:#1e56e0}
+.d-sure-tile h3{margin:18px 0 0;font-size:20px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.d-sure-tile>p{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:#47505f}
+.d-sure-rows,.d-sure-steps,.d-sure-tile>.d-sure-big{margin:auto 0 0;padding:20px 0 0;list-style:none}
+.d-sure-rows li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(14,21,38,.08);font-size:13.5px;color:#47505f}
+.d-sure-rows li:last-child{padding-bottom:0}
+.d-sure-rows b{display:inline-flex;align-items:center;gap:6px;color:#0e1526;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d-sure-steps{display:grid;gap:10px}
+.d-sure-steps li{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:#2b3345}
+.d-sure-steps b{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#eef3ff;color:#1e56e0;font-size:12px;font-weight:800}
+.d-sure-big b{display:flex;align-items:center;gap:8px;font-size:44px;line-height:1;letter-spacing:-.04em;font-weight:800;color:#0e1526;font-variant-numeric:tabular-nums}
+.d-sure-big b svg{color:#f5b942}
+.d-sure-big span{display:block;margin-top:6px;font-size:13px;color:#47505f}
+.d-sure-tile.is-dark{border-color:transparent;background:#0c1326 radial-gradient(460px 320px at 85% 0%,rgba(47,107,255,.5),transparent 66%);color:#fff;box-shadow:0 34px 60px -36px rgba(12,19,38,.8)}
+.d-sure-tile.is-dark>p{color:#d5dae7}
+.d-sure-tile.is-dark .d-sure-ic{background:rgba(255,255,255,.12);color:#fff}
+.d-sure-tile.is-dark .d-sure-rows li{border-color:rgba(255,255,255,.14);color:#d5dae7}
+.d-sure-tile.is-dark .d-sure-rows b{color:#6ee7a8}
+.d-sure-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.d-sure-actions .btn{border-radius:999px}
+@media (max-width:1100px){
+  .d-sure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .d-sure-tile.is-a,.d-sure-tile.is-b,.d-sure-tile.is-c,.d-sure-tile.is-d,.d-sure-tile.is-e,.d-sure-tile.is-f{grid-column:auto}
+  .d-sure-tile.is-a{grid-column:1/-1}
+}
+@media (max-width:620px){
+  .d-sure-grid{grid-template-columns:minmax(0,1fr);margin-top:30px}
+  .d-sure-tile{padding:22px}
+}
 .d-home-buyers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:58px;align-items:center;padding-top:88px}
 .d-home-buyers h2{margin:18px 0 0;font-size:clamp(30px,4vw,52px);line-height:1.06;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
 .d-home-buyers .pic{position:relative;padding-bottom:34px}
@@ -1656,7 +1687,6 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .c .d-home-hero .ask{height:auto;margin-top:22px;border-radius:26px}
   .d-home-sheet{margin-top:-24px;padding:32px 16px;border-radius:20px 20px 0 0}
   .d-home-live{margin-top:32px;padding-top:32px}
-  .d-home-wip{flex-direction:column;align-items:flex-start}
 }
 
 /* Rust in het dashboard: uitleg achter een vraagteken en lange lijsten achter "Meer tonen". */
