@@ -196,3 +196,14 @@ it('vergelijkt de drie routes per vraag, met ook bij Aucvy een minpunt', functio
     expect(substr_count($response->getContent(), 'class="d-cmp-q"'))->toBe(15)
         ->and(substr_count($response->getContent(), 'Nadeel:'))->toBe(7);
 })->with(['/', '/zakelijk']);
+
+it('toont de afspraken als tijdlijn, met de termijnen uit de instellingen', function () {
+    config()->set('aucvy.orders.payment_deadline_hours', 36);
+    config()->set('aucvy.orders.dispute_window_hours', 60);
+    config()->set('aucvy.orders.seller_response_hours', 96);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeInOrder(['Bij het bieden', '€ 0', 'Na de hamerslag', '36 u', 'Na levering', '60 u', 'Bij een melding', '96 u'])
+        ->assertSee(route('assurance'), escape: false);
+});

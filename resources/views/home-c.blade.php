@@ -398,14 +398,33 @@
             </div>
         </section>
 
-        {{-- Afspraken in getallen. --}}
+        {{-- Afspraken in getallen: de termijnen als tijdlijn, van het bod tot een melding. De getallen komen uit de instellingen. --}}
         <section class="d-home-facts d-bleed" aria-labelledby="facts-title">
-            <h2 id="facts-title">Afspraken met <span class="g">een getal erachter.</span></h2>
-            <div class="d-facts-grid">
-                <div><b>€ 0</b><span>opgeld voor de koper, en gratis plaatsen voor jou</span></div>
-                <div><b>{{ $betalen }} u</b><span>om te betalen na de hamerslag</span></div>
-                <div><b>{{ $melden }} u</b><span>meldtermijn voor de koper na levering</span></div>
-                <div><b>{{ $reageren }} u</b><span>voor jouw reactie als er iets gemeld wordt</span></div>
+            <div class="d-sec-head">
+                <div>
+                    <span class="d-pill is-dark">Afspraken</span>
+                    <h2 id="facts-title">Afspraken met <span class="g">een getal erachter.</span></h2>
+                </div>
+                <p class="d-sec-lead">Van het eerste bod tot een melding achteraf: koper en verkoper weten vooraf wat er wanneer gebeurt.</p>
+            </div>
+            <ol class="d-facts-line">
+                @foreach ([
+                    ['tag', 'Bij het bieden', '€ 0', 'opgeld voor de koper, en gratis plaatsen voor jou'],
+                    ['banknote', 'Na de hamerslag', $betalen.' u', 'om te betalen na de hamerslag'],
+                    ['truck', 'Na levering', $melden.' u', 'meldtermijn voor de koper na levering'],
+                    ['message-circle', 'Bij een melding', $reageren.' u', 'voor jouw reactie als er iets gemeld wordt'],
+                ] as [$icon, $moment, $number, $text])
+                    <li>
+                        <span class="d-facts-node" aria-hidden="true"><x-v4.icon :name="$icon" :size="18" stroke="2.2" /></span>
+                        <span class="d-facts-when">{{ $moment }}</span>
+                        <b>{{ $number }}</b>
+                        <p>{{ $text }}</p>
+                    </li>
+                @endforeach
+            </ol>
+            <div class="d-facts-actions">
+                <a class="btn btn-primary" href="{{ route('assurance') }}">Lees hoe zekerheid werkt <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                <a class="btn btn-outline-white" href="{{ route('faq') }}">Veelgestelde vragen</a>
             </div>
         </section>
 

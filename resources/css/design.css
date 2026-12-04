@@ -1297,7 +1297,6 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .c .d-home-body{--home-pad:96px}
 .c .d-home-body>section,.c .d-home-body>.d-cta{margin-block:0;padding-block:var(--home-pad) !important}
 
-.d-home-facts h2{margin:18px 0 0;font-size:clamp(30px,4vw,52px);line-height:1.06;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
 .d-home-facts h2 .g{background:linear-gradient(100deg,#8fb0ff 0%,#b79bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .d-home-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
@@ -1442,7 +1441,27 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 }
 .d-home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .d-home-facts{padding-block:76px;background:#0c1326 radial-gradient(760px 420px at 92% 100%,rgba(47,107,255,.42),transparent 64%);color:#fff}
-.d-home-facts h2{margin:0;max-width:14ch}
+.d-home-facts .d-sec-lead{color:#d5dae7}
+/* De termijnen als tijdlijn: vier kaarten aan één rail, met een lichtje dat van links naar rechts loopt. */
+.d-facts-line{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:70px 0 0;padding:0;list-style:none}
+.d-facts-line::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(143,176,255,0),rgba(143,176,255,.5) 10%,rgba(143,176,255,.5) 90%,rgba(143,176,255,0))}
+.d-facts-line::after{content:"";position:absolute;left:0;top:-1px;width:140px;height:4px;border-radius:99px;background:linear-gradient(90deg,rgba(207,220,255,0),#cfdcff,rgba(207,220,255,0));opacity:0}
+.d-facts-line li{position:relative;padding:46px 24px 26px;border:1px solid rgba(255,255,255,.12);border-top-color:transparent;border-radius:20px;background:rgba(255,255,255,.05)}
+.d-facts-node{position:absolute;left:24px;top:-23px;z-index:1;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(143,176,255,.7);border-radius:50%;background:#132a7c;color:#dbe5ff;box-shadow:0 0 0 6px #0c1326,0 0 26px rgba(47,107,255,.7)}
+.d-facts-when{display:block;font-size:13px;font-weight:700;color:#9db8ff}
+.d-facts-line b{display:block;margin-top:10px;font-size:clamp(40px,4.4vw,62px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.d-facts-line p{margin:12px 0 0;font-size:15px;line-height:1.5;color:#d5dae7}
+.d-facts-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.d-facts-actions .btn{border-radius:999px}
+@media (prefers-reduced-motion:no-preference){.d-facts-line::after{animation:dFactsRail 7s linear infinite}}
+@keyframes dFactsRail{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:calc(100% - 140px);opacity:0}}
+@media (max-width:980px){
+  /* Twee aan twee: de rail zou dan halverwege breken, dus die verdwijnt. */
+  .d-facts-line{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px;margin-top:56px}
+  .d-facts-line::before,.d-facts-line::after{display:none}
+  .d-facts-line li{border-top-color:rgba(255,255,255,.12)}
+}
+@media (max-width:560px){.d-facts-line{grid-template-columns:minmax(0,1fr)}}
 .d-sec h2 .soft{color:#47505f}
 .d-home-wip{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;margin-top:16px;padding:18px 22px;border-radius:16px;background:#fdf3e3;color:#5c3a0c}
 .d-home-wip p{margin:0;font-size:15px;line-height:1.5}
