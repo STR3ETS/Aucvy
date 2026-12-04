@@ -780,7 +780,18 @@ aside>.d-msg-skeleton{min-height:0;padding:0}
    met een voorbeeldgesprek, en de voettekst is vijf rustige kolommen. */
 .c .header .wrap{justify-content:flex-start}
 .c .header .nav{margin-left:4px;margin-right:auto}
-.c .page-hero{padding:132px 0 80px}
+/* De blauwe balk boven de header, met de accountlinks rechts in dezelfde kolom. */
+.c .topbar{background:var(--blue-deep);color:#fff;font-size:13px;font-weight:600}
+.c .topbar .wrap{display:flex;align-items:center;justify-content:flex-end;gap:2px;min-height:40px}
+.c .topbar a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;color:rgba(255,255,255,.92);transition:color .2s}
+.c .topbar a:last-child{margin-right:-12px}
+.c .topbar a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.c .topbar a:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:6px}
+/* De header zelf: wit over de volle breedte, de inhoud in de kolom, en Kavel plaatsen als ronde blauwe knop. */
+.c .header.solid{position:relative;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.c .header .btn-white{padding:0 20px;border-radius:999px}
+/* De header ligt niet meer over de kop heen, dus de kop hoeft er geen ruimte meer voor vrij te houden. */
+.c .page-hero{padding:64px 0 80px}
 .c .page-hero .eyebrow{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:rgba(255,255,255,.04);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#d5dae7;margin-bottom:22px}
 .c .page-hero h1{font-size:clamp(34px,4.6vw,60px);line-height:1.04;max-width:16ch}
 .c .page-hero h1 .g{background:linear-gradient(100deg,#8fb0ff 0%,#b79bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1096,7 +1107,7 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .c .footer-c-brand-col{grid-column:1/-1}
 }
 @media (max-width:760px){
-  .c .page-hero{padding:104px 0 44px}
+  .c .page-hero{padding:40px 0 44px}
   .c .page-body{padding-top:36px;padding-bottom:64px}
   .d-site-form{padding:20px}
   .c .footer-c-bottom{flex-direction:column;align-items:flex-start;gap:10px}
@@ -1106,7 +1117,7 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .c .page-hero-row:not(:has(.page-actions)) h1{max-width:24ch}
 
 /* De home (ontwerp van november). */
-.c .d-home-hero{padding:116px 0 92px}
+.c .d-home-hero{padding:56px 0 92px}
 .c .d-home-hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px;align-items:center}
 .d-home-hero-text{min-width:0}
 .d-home-kicker{margin:0 0 14px;font-size:15px;font-weight:700;color:#9db9ff}
@@ -1378,7 +1389,7 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-home-buyers .pic img{aspect-ratio:16/10}
 }
 @media (max-width:760px){
-  .c .d-home-hero{padding:104px 0 76px}
+  .c .d-home-hero{padding:36px 0 76px}
   .c .d-home-hero .ask{height:auto;margin-top:22px}
   .d-home-sheet{margin-top:-24px;padding:24px 16px 40px;border-radius:20px 20px 0 0}
   .d-home-cats{gap:10px}

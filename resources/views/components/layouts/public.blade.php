@@ -84,8 +84,26 @@
 
     <a href="#hoofdinhoud" class="skip-link">Naar de hoofdinhoud</a>
 
-    {{-- Header uit aucvy-home.html. --}}
-    <header class="header {{ ($overHero || $showHero) ? '' : 'solid' }}" x-data="{ menu: false }">
+    {{-- De blauwe balk boven de header (thema C): inloggen, registreren en de klantenservice. --}}
+    @if ($theme === 'c')
+        <div class="topbar">
+            <nav class="wrap" aria-label="Account en hulp">
+                @guest
+                    <a href="{{ route('login') }}">Inloggen</a>
+                    <a href="{{ route('register') }}">Registreren</a>
+                @endguest
+                @auth
+                    <a href="{{ auth()->user()->is_staff ? url('/admin') : route('dashboard') }}">Mijn account</a>
+                @endauth
+                <a href="{{ route('contact') }}">Klantenservice</a>
+            </nav>
+        </div>
+    @endif
+
+    {{-- De header. In thema C altijd wit over de volle breedte, met de inhoud
+         in de vaste kolom; alleen de home van ontwerp A legt hem nog
+         transparant over de hero. --}}
+    <header class="header {{ ($theme === 'c' || ! ($overHero || $showHero)) ? 'solid' : '' }}" x-data="{ menu: false }">
         <div class="wrap">
             <a class="brand" href="{{ route('home') }}" aria-label="Aucvy - home">@if ($theme === 'c')<svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>@else<i></i>@endif Aucvy</a>
             <nav class="nav" aria-label="Hoofdnavigatie">
@@ -99,9 +117,12 @@
                     {{-- Ingelogd: de profielknop met de snelle acties. --}}
                     <x-marketing.user-menu />
                 @endauth
-                @guest
-                    <a class="link" href="{{ route('login') }}">Inloggen</a>
-                @endguest
+                {{-- In thema C staat Inloggen in de blauwe balk erboven. --}}
+                @if ($theme !== 'c')
+                    @guest
+                        <a class="link" href="{{ route('login') }}">Inloggen</a>
+                    @endguest
+                @endif
                 <a class="btn btn-white" href="{{ route('sell') }}">Kavel plaatsen</a>
                 {{-- TOEVOEGING: de knop bestond in het ontwerp, het menu erachter
                      nog niet. Hamburgermenu ook op contentpagina's (hfst. 12). --}}
