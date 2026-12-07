@@ -1093,17 +1093,6 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-hw-route-go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;font-size:15px;font-weight:800;color:#1e56e0}
 .d-hw-route.is-dark .d-hw-route-go{color:#9db8ff}
 
-.d-hw-steps{display:flex;flex-direction:column;gap:64px;margin-top:48px}
-.d-hw-step{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center;scroll-margin-top:96px}
-.d-hw-step:nth-child(even) .d-hw-media{order:2}
-.d-hw-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:20px;background:#0c1326;object-fit:cover;box-shadow:0 30px 60px -40px rgba(14,21,38,.55)}
-.d-hw-num{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#1e56e0}
-.d-hw-num b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#2f6bff;color:#fff;font-size:13px}
-.d-hw-text h3{margin:14px 0 0;font-size:clamp(22px,2.4vw,30px);line-height:1.18;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
-.d-hw-text p{margin:12px 0 0;max-width:56ch;font-size:16px;line-height:1.65;color:#2b3345}
-.d-hw-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
-.d-hw-pair div{padding:14px 16px;border:1px solid rgba(14,21,38,.07);border-radius:14px;background:#fff;font-size:14px;line-height:1.5}
-.d-hw-pair strong{display:block;margin-bottom:4px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1e56e0}
 .d-hw-forms{display:grid;align-content:center;gap:10px;aspect-ratio:16/9;padding:clamp(16px,3vw,32px);border-radius:20px;background:#0c1326 radial-gradient(520px 300px at 20% 0%,rgba(47,107,255,.4),transparent 62%);color:#fff;box-shadow:0 30px 60px -40px rgba(14,21,38,.55)}
 .d-hw-forms>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:12px 16px;border:1px solid rgba(255,255,255,.12);border-radius:14px}
 .d-hw-forms .ic{grid-row:span 2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.1)}
@@ -1113,20 +1102,10 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-hw-forms .is-on{border-color:#fff;background:#fff;color:#0e1526}
 .d-hw-forms .is-on .ic{background:#eef3ff;color:#2f6bff}
 .d-hw-forms .is-on .t{color:#47505f}
-.d-hw-callout{margin-top:56px;font-size:14px}
-.d-hw-part.d-band-grey{background:#fff}
-.d-hw-part.d-band-grey .d-hw-pair div{background:#f6f7fb}
-.d-hw-note{padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.05);font-size:14px !important;line-height:1.55}
-.d-hw-note strong{color:#ffd48a}
-.d-hw-band .d-numlist strong{font-size:19px}
 @media (max-width:900px){
-  .d-hw-routes,.d-hw-step{grid-template-columns:minmax(0,1fr)}
-  .d-hw-step{gap:22px}
-  .d-hw-step:nth-child(even) .d-hw-media{order:0}
-  .d-hw-steps{gap:48px}
+  .d-hw-routes{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:560px){
-  .d-hw-pair{grid-template-columns:minmax(0,1fr)}
   .d-hw-route{padding:22px}
   .d-hw-forms{aspect-ratio:auto}
 }
@@ -1404,6 +1383,58 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 }
 @media (prefers-reduced-motion:reduce){.d-home-route .bar{display:none !important}}
 @keyframes dRouteBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Bij een stap van het verhaal (Hoe het werkt) staat ook wie wat doet. */
+.d-home-route-steps .more p:has(+.d-route-pair){padding-bottom:12px}
+.d-route-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 20px 16px 78px}
+.d-route-pair div{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);font-size:13.5px;line-height:1.5;color:#d5dae7}
+.d-home-route-steps .d-route-pair strong{display:block;margin-bottom:2px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9db8ff}
+.d-route-note{max-width:54ch;margin:20px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#b9c6ea}
+.d-route-note strong{color:#fff}
+/* De lichte variant, voor het tweede deel van het verhaal: dezelfde stappen op een grijze band. */
+.d-home-route.is-light{background:#f3f5f9;color:#0e1526}
+.d-home-route.is-light .d-home-route-head p{color:#47505f}
+.d-home-route.is-light .d-home-route-steps li.is-on{border-color:rgba(14,21,38,.08);background:#fff;box-shadow:0 14px 34px -28px rgba(14,21,38,.4)}
+.d-home-route.is-light .d-home-route-steps button{color:#47505f}
+.d-home-route.is-light .d-home-route-steps button:focus-visible{outline-color:#2f6bff}
+.d-home-route.is-light .d-home-route-steps b{border-color:rgba(14,21,38,.16);color:#47505f}
+.d-home-route.is-light .d-home-route-steps li.is-done b{border-color:rgba(47,107,255,.45);color:#1e56e0}
+.d-home-route.is-light .d-home-route-steps li.is-on b{border-color:#2f6bff;background:#2f6bff;color:#fff}
+.d-home-route.is-light .d-home-route-steps strong,.d-home-route.is-light .d-home-route-steps li.is-on strong,.d-home-route.is-light .d-home-route-steps button:hover strong{color:#0e1526}
+.d-home-route.is-light .d-home-route-steps .t span{color:#5a6274}
+.d-home-route.is-light .d-home-route-steps .more p{color:#47505f}
+.d-home-route.is-light .d-home-route-steps .bar{background:rgba(14,21,38,.1)}
+.d-home-route.is-light .d-route-pair div{background:#f3f5f9;color:#2b3345}
+.d-home-route.is-light .d-home-route-steps .d-route-pair strong{color:#1e56e0}
+.d-home-route.is-light .d-home-route-stage video{border-color:rgba(14,21,38,.08);box-shadow:0 30px 60px -40px rgba(14,21,38,.55)}
+.d-home-route.is-light .d-home-route-stage .who{color:#47505f}
+.d-home-route.is-light .d-home-route-stage .who b{color:#0e1526}
+.d-home-route.is-light .d-home-route-stage .faces img,.d-home-route.is-light .d-home-route-stage .faces i{border-color:#f3f5f9;background:#dfe6fb;color:#1e56e0}
+.d-home-route.is-light .d-home-route-stage .nav button{border-color:rgba(14,21,38,.16);background:#fff;color:#0e1526}
+.d-home-route.is-light .d-home-route-stage .nav button:hover{border-color:#2f6bff;background:#fff}
+/* De kop van een sectie: titel links, toelichting rechts. De titel breekt af zodat de toelichting ernaast past;
+   op een smal scherm staan ze onder elkaar. */
+.d-sec-head,.d-home-route-head{flex-wrap:nowrap}
+.d-sec-head>div,.d-home-route-head>div{min-width:0}
+.d-sec-head .d-sec-lead,.d-home-route-head p{flex:0 1 44ch}
+.d-home-route h2{max-width:20ch}
+@media (max-width:900px){
+  .d-sec-head,.d-home-route-head{flex-direction:column;align-items:flex-start;gap:14px}
+  .d-sec-head .d-sec-lead,.d-home-route-head p{flex:none}
+}
+/* Hoe het werkt: het vel met de twee routes, de tijdlijn met tekst in plaats van getallen, en de kosten. */
+.d-hw-sheet .d-hw-routes{margin-top:28px}
+.d-lots-sheet+.d-home-route{margin-top:88px}
+.d-lots-sheet~.d-sec+.d-cta{margin-top:0}
+.d-facts-line.is-text b{font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.d-sure-tile.is-third{grid-column:span 4}
+.c .page-body>.d-hw-costs{padding-block:96px}
+@media (max-width:760px){
+  .d-lots-sheet+.d-home-route{margin-top:56px}
+  .c .page-body>.d-hw-costs{padding-block:64px}
+}
+@media (max-width:560px){
+  .d-route-pair{grid-template-columns:minmax(0,1fr);padding-left:64px}
+}
 .d-home-route .d-cta-actions{margin-top:26px;padding-left:18px}
 .d-home-route .btn{border-radius:999px}
 .d-home-route-stage{position:sticky;top:24px}
@@ -1493,7 +1524,7 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-brain-card img{flex-basis:52px;width:52px;height:52px}
 }
 .d-home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.d-home-facts{padding-block:76px;background:#0c1326 radial-gradient(760px 420px at 92% 100%,rgba(47,107,255,.42),transparent 64%);color:#fff}
+.d-home-facts{padding-block:96px;background:#0c1326 radial-gradient(760px 420px at 92% 100%,rgba(47,107,255,.42),transparent 64%);color:#fff}
 .d-home-facts .d-sec-lead{color:#d5dae7}
 /* De termijnen als tijdlijn: vier kaarten aan één rail, met een lichtje dat van links naar rechts loopt. */
 .d-facts-line{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:70px 0 0;padding:0;list-style:none}

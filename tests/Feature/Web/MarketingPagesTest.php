@@ -140,3 +140,20 @@ it('toont de categorieën als kaarten met de subcategorieën als links, en het b
         ->assertSee('Dit gaat nu onder de hamer.')
         ->assertSee('<strong class="title">Complete designkeuken</strong>', escape: false);
 });
+
+it('vertelt het verhaal in twee delen met aanklikbare stappen, zonder de lijst van wat er nog ontbreekt', function () {
+    $response = $this->get('/hoe-het-werkt')->assertOk();
+
+    $response
+        ->assertSee('class="d-lots-sheet d-hw-sheet"', escape: false)
+        // Zes stappen voor wie verkoopt, vier voor wie koopt, elk met wie wat doet.
+        ->assertSee('x-data="homeRoute(6)"', escape: false)
+        ->assertSee('x-data="homeRoute(4)"', escape: false)
+        ->assertSee('Jij doet')
+        ->assertSee('Aucvy doet')
+        ->assertSee('Verkopen op Aucvy is alleen voor bedrijven.')
+        ->assertSee('Uitkomst met motivering')
+        ->assertDontSee('Waar we nog aan werken');
+
+    expect(substr_count($response->getContent(), 'class="d-route-pair"'))->toBe(10);
+});

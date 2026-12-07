@@ -74,11 +74,15 @@
         </div>
     </x-slot:actions>
 
-    {{-- Twee kanten: kies je route. --}}
-    <section class="d-sec" aria-labelledby="kanten-title">
-        <span class="d-pill">Twee kanten</span>
-        <h2 id="kanten-title">Eén heftruck, <span class="g">twee bedrijven.</span></h2>
-        <p class="d-sec-lead">Volg hem van de foto in de hal tot hij bij het volgende bedrijf weer rijdt. De heftruck, de plaats en de bedragen zijn een voorbeeld.</p>
+    {{-- Het witte vel over de kop, zoals op de home: kies je route. --}}
+    <section class="d-lots-sheet d-hw-sheet" aria-labelledby="kanten-title">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Twee kanten</span>
+                <h2 id="kanten-title">Eén heftruck, twee bedrijven.</h2>
+            </div>
+            <p class="d-sec-lead">Volg hem van de foto in de hal tot hij bij het volgende bedrijf weer rijdt. De heftruck, de plaats en de bedragen zijn een voorbeeld.</p>
+        </div>
         <div class="d-hw-routes">
             @foreach ([['reis', 'upload', 'Ik wil verkopen', 'Van een paar foto\'s naar geld op je rekening, zonder zelf alles uit te zoeken.', $selling, false], ['kopen', 'search', 'Ik wil kopen', 'Van een zin in je eigen woorden naar een machine die weer draait.', $buying, true]] as [$anchor, $icon, $routeTitle, $routeText, $routeSteps, $isDark])
                 <a @class(['d-hw-route', 'is-dark' => $isDark]) href="#{{ $anchor }}">
@@ -96,18 +100,61 @@
         </div>
     </section>
 
-    @foreach ([['reis', 'Deel 1 · Het bedrijf dat verkoopt', 'Een heftruck die niets meer doet', 'Sinds de nieuwe machine er is, staat hij achter in de hal. Hij werkt nog prima en is geld waard, maar verkopen blijft liggen. Want wie gaat dat allemaal uitzoeken?', $selling], ['kopen', 'Deel 2 · Het bedrijf dat koopt', 'Ondertussen zoekt iemand precies deze heftruck', 'Een ander bedrijf heeft er eentje nodig, maar geen nieuwprijs in het budget en geen zin om tien sites af te lopen. Dit is hetzelfde verhaal, van de andere kant.', $buying]] as [$anchor, $part, $title, $lead, $steps])
-        <section @class(['d-sec', 'd-hw-part', 'd-band-grey d-bleed' => $anchor === 'kopen']) id="{{ $anchor }}" aria-labelledby="{{ $anchor }}-title">
-            <span class="d-pill">{{ $part }}</span>
-            <h2 id="{{ $anchor }}-title">{{ $title }}</h2>
-            <p class="d-sec-lead">{{ $lead }}</p>
+    {{-- De twee delen van het verhaal, elk als aanklikbare stappen die vanzelf doorlopen, met de clip van de stap ernaast
+         (homeRoute, zoals "Zo gaat het" op de home). Deel 1 donker, deel 2 licht. --}}
+    @foreach ([
+        ['reis', 'Deel 1 · Het bedrijf dat verkoopt', 'Een heftruck die niets meer doet', 'Sinds de nieuwe machine er is, staat hij achter in de hal. Hij werkt nog prima en is geld waard, maar verkopen blijft liggen. Want wie gaat dat allemaal uitzoeken?', $selling, [[], ['ivy'], ['nova'], ['atlas'], ['finn'], ['flow']], false],
+        ['kopen', 'Deel 2 · Het bedrijf dat koopt', 'Ondertussen zoekt iemand precies deze heftruck', 'Een ander bedrijf heeft er eentje nodig, maar geen nieuwprijs in het budget en geen zin om tien sites af te lopen. Dit is hetzelfde verhaal, van de andere kant.', $buying, [['ivy'], ['atlas'], [], ['flow']], true],
+    ] as [$anchor, $part, $title, $lead, $steps, $faces, $isLight])
+        <section @class(['d-home-route', 'd-bleed', 'd-hw-part', 'is-light' => $isLight]) id="{{ $anchor }}" aria-labelledby="{{ $anchor }}-title"
+                 x-data="homeRoute({{ count($steps) }})" :class="{ 'is-running': auto && seen }">
+            <div class="d-home-route-head">
+                <div>
+                    <span @class(['d-pill', 'is-dark' => ! $isLight])>{{ $part }}</span>
+                    <h2 id="{{ $anchor }}-title">{{ $title }}</h2>
+                </div>
+                <p>{{ $lead }}</p>
+            </div>
 
-            <div class="d-hw-steps">
-                @foreach ($steps as [$clip, $label, $stepTitle, $text, $you, $we])
-                    <article class="d-hw-step"@if ($label === 'Stap 5 · Verkoopvorm') id="vormen"@endif>
-                        <div class="d-hw-media">
+            <div class="d-home-route-grid">
+                <div class="d-home-route-side">
+                    <ol class="d-home-route-steps">
+                        @foreach ($steps as $index => [$clip, $label, $stepTitle, $text, $you, $we])
+                            <li @class(['is-on' => $index === 0]) :class="{ 'is-on': step === {{ $index }}, 'is-done': step > {{ $index }} }"@if ($label === 'Stap 5 · Verkoopvorm') id="vormen"@endif>
+                                <button type="button" @click="go({{ $index }})" :aria-expanded="step === {{ $index }}" aria-controls="{{ $anchor }}-scene-{{ $index }}">
+                                    <b aria-hidden="true">{{ sprintf('%02d', $index + 1) }}</b>
+                                    <span class="t"><strong>{{ $stepTitle }}</strong><span>{{ $label }}</span></span>
+                                </button>
+                                <div class="more"><div>
+                                    <p>{{ $text }}</p>
+                                    <div class="d-route-pair">
+                                        <div><strong>Jij doet</strong>{{ $you }}</div>
+                                        <div><strong>Aucvy doet</strong>{{ $we }}</div>
+                                    </div>
+                                </div></div>
+                                <span class="bar" aria-hidden="true"><i @animationend="next()"></i></span>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <div class="d-cta-actions">
+                        @if ($anchor === 'reis')
+                            <a class="btn btn-primary" href="{{ route('sell') }}">Kavel plaatsen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                            <a class="btn btn-outline-white" href="{{ route('business') }}">Zakelijk verkopen</a>
+                        @else
+                            <a class="btn btn-primary" href="{{ route('lots.index') }}">Bekijk de veilingen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                            <a class="btn btn-ghost" href="{{ route('categories.index') }}">Alle categorieën</a>
+                        @endif
+                    </div>
+                    @if ($anchor === 'reis')
+                        <p class="d-route-note"><strong>Verkopen op Aucvy is alleen voor bedrijven.</strong> Een concept maken kan zonder account. Om te publiceren heb je een geverifieerd zakelijk account nodig.</p>
+                    @endif
+                </div>
+
+                <div class="d-home-route-stage">
+                    @foreach ($steps as $index => [$clip, $label, $stepTitle])
+                        <div class="scene" id="{{ $anchor }}-scene-{{ $index }}" x-show="step === {{ $index }}" @if ($index !== 0) x-cloak @endif>
                             @if ($clip)
-                                <video controls loop muted playsinline preload="none" poster="{{ asset('videos/verhaal/'.$clip.'.jpg') }}" aria-label="{{ $stepTitle }}">
+                                <video data-step="{{ $index }}" loop muted playsinline preload="{{ $index === 0 ? 'metadata' : 'none' }}" poster="{{ asset('videos/verhaal/'.$clip.'.jpg') }}" aria-label="{{ $stepTitle }}">
                                     <source src="{{ asset('videos/verhaal/'.$clip.'.mp4') }}" type="video/mp4">
                                 </video>
                             @else
@@ -118,73 +165,86 @@
                                     <div><span class="ic" aria-hidden="true"><x-v4.icon name="shopping-bag" :size="18" stroke="2.2" /></span><strong>Koop direct</strong><span class="t">Een vaste prijs, meteen verkocht.</span></div>
                                 </div>
                             @endif
-                        </div>
-                        <div class="d-hw-text">
-                            <span class="d-hw-num"><b>{{ $loop->iteration }}</b>{{ $label }}</span>
-                            <h3>{{ $stepTitle }}</h3>
-                            <p>{{ $text }}</p>
-                            <div class="d-hw-pair">
-                                <div><strong>Jij doet</strong>{{ $you }}</div>
-                                <div><strong>Aucvy doet</strong>{{ $we }}</div>
+                            <div class="cap">
+                                <span class="who">
+                                    <span class="faces" aria-hidden="true">
+                                        @forelse ($faces[$index] as $face)
+                                            <img src="{{ asset('images/agents/'.$face.'.jpg') }}" alt="" width="28" height="28">
+                                        @empty
+                                            <i><x-v4.icon name="user" :size="14" stroke="2.2" /></i>
+                                        @endforelse
+                                    </span>
+                                    <span><b>Stap {{ $index + 1 }} van {{ count($steps) }}</b> · {{ \Illuminate\Support\Str::after($label, '· ') }}</span>
+                                </span>
+                                <span class="nav">
+                                    <button type="button" @click="go({{ $index - 1 }})" aria-label="Vorige stap"><x-v4.icon name="arrow-left" :size="16" stroke="2.4" /></button>
+                                    <button type="button" @click="go({{ $index + 1 }})" aria-label="Volgende stap"><x-v4.icon name="arrow-right" :size="16" stroke="2.4" /></button>
+                                </span>
                             </div>
                         </div>
-                    </article>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
-
-            @if ($anchor === 'reis')
-                <div class="d-callout-info d-hw-callout">
-                    <span class="mark" aria-hidden="true">i</span>
-                    <div>
-                        <strong>Verkopen op Aucvy is alleen voor bedrijven</strong>
-                        Een concept maken kan zonder account. Om te publiceren heb je een geverifieerd zakelijk account nodig.
-                    </div>
-                </div>
-                <div class="d-cta-actions">
-                    <a class="btn btn-primary" href="{{ route('sell') }}">Kavel plaatsen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                    <a class="btn btn-ghost" href="{{ route('business') }}">Zakelijk verkopen</a>
-                </div>
-            @else
-                <div class="d-cta-actions">
-                    <a class="btn btn-primary" href="{{ route('lots.index') }}">Bekijk de veilingen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                    <a class="btn btn-ghost" href="{{ route('categories.index') }}">Alle categorieën</a>
-                </div>
-            @endif
         </section>
     @endforeach
 
-    {{-- Zekerheid: de geschilroute met de termijnen uit de instellingen. --}}
-    <section class="d-stepsband d-bleed d-hw-band" id="zekerheid" aria-labelledby="zekerheid-title">
-        <div class="d-stepsband-text">
-            <span class="d-pill is-dark">Als het misgaat</span>
-            <h2 id="zekerheid-title">En als het toch <span class="g">misgaat?</span></h2>
-            <p>Soms klopt een kavel niet met de beschrijving. Daarom staan de termijnen vast, en kijkt er aan het eind een mens naar.</p>
-            {{-- Eerlijk over wat er nog niet is: geen escrow-claim (hfst. 9/18). --}}
-            <p class="d-hw-note"><strong>Waar we nog aan werken.</strong> Derdengelden-afwikkeling, technische keuring en verzekerd transport. Dat staat hier pas als het er echt is, niet eerder.</p>
-            <div class="d-cta-actions">
-                <a class="btn btn-primary" href="{{ route('assurance') }}">Lees hoe zekerheid werkt <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                <a class="btn btn-outline-white" href="{{ route('faq') }}">Veelgestelde vragen</a>
+    {{-- Als het misgaat: de geschilroute als tijdlijn, met de termijnen uit de instellingen. --}}
+    <section class="d-home-facts d-bleed" id="zekerheid" aria-labelledby="zekerheid-title">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill is-dark">Als het misgaat</span>
+                <h2 id="zekerheid-title">En als het toch <span class="g">misgaat?</span></h2>
             </div>
+            <p class="d-sec-lead">Soms klopt een kavel niet met de beschrijving. Daarom staan de termijnen vast, en kijkt er aan het eind een mens naar.</p>
         </div>
-        <ol class="d-numlist">
-            <li><b>01</b><div><strong>Je meldt binnen {{ $melden }} uur</strong><span>Na levering. Vanaf dat moment wordt de uitbetaling aangehouden.</span></div></li>
-            <li><b>02</b><div><strong>Verkoper reageert binnen {{ $reageren }} uur</strong><span>Met eigen bewijs.</span></div></li>
-            <li><b>03</b><div><strong>Een medewerker beoordeelt</strong><span>Geen algoritme.</span></div></li>
-            <li><b>04</b><div><strong>Uitkomst met motivering</strong><span>Alsnog leveren, een prijscorrectie of terugdraaien.</span></div></li>
+        <ol class="d-facts-line is-text">
+            @foreach ([
+                ['flag', 'Stap 1', 'Je meldt binnen '.$melden.' uur', 'Na levering. Vanaf dat moment wordt de uitbetaling aangehouden.'],
+                ['message-circle', 'Stap 2', 'Verkoper reageert binnen '.$reageren.' uur', 'Met eigen bewijs.'],
+                ['users', 'Stap 3', 'Een medewerker beoordeelt', 'Geen algoritme.'],
+                ['file-text', 'Stap 4', 'Uitkomst met motivering', 'Alsnog leveren, een prijscorrectie of terugdraaien.'],
+            ] as [$icon, $moment, $stepTitle, $text])
+                <li>
+                    <span class="d-facts-node" aria-hidden="true"><x-v4.icon :name="$icon" :size="18" stroke="2.2" /></span>
+                    <span class="d-facts-when">{{ $moment }}</span>
+                    <b>{{ $stepTitle }}</b>
+                    <p>{{ $text }}</p>
+                </li>
+            @endforeach
         </ol>
+        <div class="d-facts-actions">
+            <a class="btn btn-primary" href="{{ route('assurance') }}">Lees hoe zekerheid werkt <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+            <a class="btn btn-outline-white" href="{{ route('faq') }}">Veelgestelde vragen</a>
+        </div>
     </section>
 
     {{-- Wat het kost. --}}
-    <section class="d-sec" id="kosten" aria-labelledby="kosten-title">
-        <span class="d-pill">Wat het kost</span>
-        <h2 id="kosten-title">Gratis plaatsen, <span class="g">betalen bij resultaat.</span></h2>
-        <p class="d-sec-lead">Het tarief staat vooraf per kavel in de kostenopbouw. Niet verkocht betekent geen kosten.</p>
-        <div class="d-cards3">
-            <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Geen opgeld voor kopers</h3><p>Je betaalt je bod, de btw-regeling van de kavel{{ $adminFee > 0 ? ', '.Money::format($adminFee).' administratiekosten per bestelling' : '' }} en het transport als je dat wilt. Alles staat erbij voordat je biedt.</p></div>
-            <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Gratis plaatsen</h3><p>Geen abonnement en geen plaatsingskosten. Ivy, Nova en Atlas zitten erbij voor elke verkoper.</p></div>
-            <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>Succesfee bij verkoop</h3><p>Verkopende bedrijven betalen alleen over een geslaagde verkoop. Haalt een kavel de reserveprijs niet, dan betaal je niets.</p></div>
+    <section class="d-sec d-hw-costs" id="kosten" aria-labelledby="kosten-title">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Wat het kost</span>
+                <h2 id="kosten-title">Gratis plaatsen, betalen bij resultaat.</h2>
+            </div>
+            <p class="d-sec-lead">Het tarief staat vooraf per kavel in de kostenopbouw. Niet verkocht betekent geen kosten.</p>
         </div>
-        <div class="d-cta-actions">
+        <div class="d-sure-grid">
+            <article class="d-sure-tile is-third">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="tag" :size="22" stroke="2" /></span>
+                <h3>Geen opgeld voor kopers</h3>
+                <p>Je betaalt je bod, de btw-regeling van de kavel{{ $adminFee > 0 ? ', '.Money::format($adminFee).' administratiekosten per bestelling' : '' }} en het transport als je dat wilt. Alles staat erbij voordat je biedt.</p>
+            </article>
+            <article class="d-sure-tile is-third">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="upload" :size="22" stroke="2" /></span>
+                <h3>Gratis plaatsen</h3>
+                <p>Geen abonnement en geen plaatsingskosten. Ivy, Nova en Atlas zitten erbij voor elke verkoper.</p>
+            </article>
+            <article class="d-sure-tile is-third is-dark">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="banknote" :size="22" stroke="2" /></span>
+                <h3>Succesfee bij verkoop</h3>
+                <p>Verkopende bedrijven betalen alleen over een geslaagde verkoop. Haalt een kavel de reserveprijs niet, dan betaal je niets.</p>
+            </article>
+        </div>
+        <div class="d-sure-actions">
             <a class="btn btn-primary" href="{{ route('pricing') }}">Bekijk de prijzen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
             <a class="btn btn-ghost" href="{{ route('business') }}">Zakelijk verkopen</a>
         </div>
