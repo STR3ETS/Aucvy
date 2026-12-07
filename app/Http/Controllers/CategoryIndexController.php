@@ -6,8 +6,10 @@ namespace App\Http\Controllers;
 
 use App\Lots\CategoryCounts;
 use App\Lots\FeaturedLots;
+use App\Lots\LiveShowcase;
 use App\Models\Category;
 use App\Models\Lot;
+use App\Support\PlatformProof;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
@@ -18,7 +20,7 @@ use Illuminate\View\View;
  */
 final class CategoryIndexController extends Controller
 {
-    public function __invoke(CategoryCounts $categoryCounts, FeaturedLots $featured): View
+    public function __invoke(CategoryCounts $categoryCounts, FeaturedLots $featured, LiveShowcase $showcase, PlatformProof $proof): View
     {
         $roots = Category::roots()->with('children')->get();
 
@@ -59,6 +61,9 @@ final class CategoryIndexController extends Controller
             'totals' => $totals,
             'covers' => $covers,
             'featured' => $featured->get(),
+            // Het blok "Nu live", hetzelfde als op de home: de tabs en de laatste biedingen.
+            'liveTabs' => $showcase->tabs(),
+            'latestBids' => $proof->latestBids(),
         ]);
     }
 }

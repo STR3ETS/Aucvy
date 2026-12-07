@@ -65,50 +65,63 @@
         @endif
     </x-slot:actions>
 
-    <section class="d-sec" aria-labelledby="cats-title">
-        <span class="d-pill">Categorieën</span>
-        <h2 id="cats-title" style="max-width:none">Waar ben je naar op zoek?</h2>
-        <div class="d-catgrid">
+    {{-- Het witte vel over de kop, zoals op de home en de veilingen: zoeken, de categorieën als kaarten en de alert. --}}
+    <section class="d-lots-sheet d-cats-sheet" aria-labelledby="cats-title">
+        <div class="d-home-head">
+            <h2 id="cats-title">Waar ben je naar op zoek?</h2>
+            <a class="more" href="{{ route('lots.index') }}">Alle veilingen <x-v4.icon name="arrow-right" :size="14" stroke="2.4" /></a>
+        </div>
+
+        <form method="GET" action="{{ route('lots.index') }}" class="d-lots-search" role="search">
+            <label>
+                <x-v4.icon name="search" :size="20" stroke="2.2" />
+                <span class="sr-only">Zoeken</span>
+                <input type="search" name="q" placeholder="Zoek in je eigen woorden, bijvoorbeeld: een koelcel in Utrecht">
+            </label>
+            <button type="submit" class="btn btn-primary">Zoeken</button>
+        </form>
+
+        <div class="d-cats-grid">
             @foreach ($roots as $root)
                 @php
                     $photo = 'images/design/cat-'.$root->slug.'.jpg';
                     $cover = $covers[$root->id] ?? (file_exists(public_path($photo)) ? asset($photo) : null);
                     $total = (int) ($totals[$root->id] ?? 0);
                 @endphp
-                <article @class(['is-big' => $loop->first])>
-                    @if ($cover)
-                        <img src="{{ $cover }}" alt="" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
-                    @endif
-                    <span class="count">{{ $total }} {{ $total === 1 ? 'kavel' : 'kavels' }}</span>
-                    <div class="text">
-                        <h3><a href="{{ route('lots.category', $root) }}">{{ $root->name }}</a></h3>
+                <article class="d-cat-card">
+                    <a class="d-cat-card-pic" href="{{ route('lots.category', $root) }}" tabindex="-1" aria-hidden="true">
+                        @if ($cover)
+                            <img src="{{ $cover }}" alt="" loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}">
+                        @endif
+                        <span>{{ $total }} {{ $total === 1 ? 'kavel' : 'kavels' }}</span>
+                    </a>
+                    <div class="d-cat-card-text">
+                        <h3><a href="{{ route('lots.category', $root) }}">{{ $root->name }} <x-v4.icon name="arrow-right" :size="16" stroke="2.4" /></a></h3>
                         @if ($root->children->isNotEmpty())
-                            <p>
+                            <ul>
                                 @foreach ($root->children as $child)
-                                    <a href="{{ route('lots.category', $child) }}">{{ $child->name }}</a>@if (! $loop->last), @endif
+                                    <li><a href="{{ route('lots.category', $child) }}">{{ $child->name }}</a></li>
                                 @endforeach
-                            </p>
+                            </ul>
                         @endif
                     </div>
                 </article>
             @endforeach
-            <a class="more" href="{{ route('dashboard.alerts') }}">
+        </div>
+
+        <div class="d-cats-alert">
+            <span class="d-cats-alert-ic" aria-hidden="true"><x-v4.icon name="bell" :size="20" stroke="2.2" /></span>
+            <div>
                 <strong>Niet gevonden wat je zoekt?</strong>
-                <span>Stel een alert in. Komt er iets nieuws, dan hoor je het. <x-v4.icon name="arrow-right" :size="13" stroke="2.4" /></span>
-            </a>
+                <span>Stel een alert in. Komt er iets nieuws, dan hoor je het.</span>
+            </div>
+            <a class="btn btn-white" href="{{ route('dashboard.alerts') }}">Alert instellen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
         </div>
     </section>
 
-    <section class="d-sec d-band-grey d-bleed" aria-labelledby="live-title">
-        <span class="d-pill">Nu live</span>
-        <h2 id="live-title" style="max-width:none">Dit gaat nu onder de hamer.</h2>
-        <div class="lots d-catlots">
-            @forelse ($featured as $lot)
-                <x-lot.card :lot="$lot" />
-            @empty
-                <p style="grid-column:1/-1;margin:0;color:#4d5566">Er loopt op dit moment niets. Zodra er een veiling start, staat hij hier.</p>
-            @endforelse
-        </div>
+    {{-- Nu live: hetzelfde blok als op de home. --}}
+    <section class="d-sec d-band-grey d-bleed d-cats-live" aria-labelledby="live-title">
+        <x-marketing.live-block :tabs="$liveTabs ?? []" :bids="$latestBids ?? collect()" title="Dit gaat nu onder de hamer." />
     </section>
 
     <x-marketing.cta text="Waarde-indicaties, de kosten vooraf en zien wat er hot is. Rondkijken en volgen kan zonder verificatie."

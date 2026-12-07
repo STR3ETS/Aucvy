@@ -123,3 +123,20 @@ it('linkt de hoofdnavigatie naar de drie pagina\'s', function () {
         ->assertSee(route('how-it-works'), escape: false)
         ->assertSee(route('business'), escape: false);
 });
+
+it('toont de categorieën als kaarten met de subcategorieën als links, en het blok Nu live van de home', function () {
+    $root = Category::factory()->create(['name' => 'Horeca & keuken']);
+    $child = Category::factory()->create(['name' => 'Complete keukens', 'parent_id' => $root->id]);
+    $lot = Lot::factory()->live()->create(['category_id' => $child->id, 'title' => 'Complete designkeuken']);
+    Auction::factory()->create(['lot_id' => $lot->id, 'ends_at' => now()->addDay()]);
+
+    $this->get('/categorieen')
+        ->assertOk()
+        ->assertSee('class="d-lots-sheet d-cats-sheet"', escape: false)
+        ->assertSee('class="d-cat-card"', escape: false)
+        ->assertSee('<li><a href="'.route('lots.category', $child).'">Complete keukens</a></li>', escape: false)
+        ->assertSee('Niet gevonden wat je zoekt?')
+        // Hetzelfde blok als op de home, met de lopende kavel uitgelicht.
+        ->assertSee('Dit gaat nu onder de hamer.')
+        ->assertSee('<strong class="title">Complete designkeuken</strong>', escape: false);
+});
