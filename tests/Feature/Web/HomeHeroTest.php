@@ -251,3 +251,20 @@ it('opent het menu op een telefoon als vol scherm, met de hoofdlinks, het accoun
         // Het oude uitklapmenu is er in dit thema niet meer.
         ->assertDontSee('class="mobile-menu"', escape: false);
 });
+
+it('toont de veilingen in de stijl van de home: het vel met zoeken en snelfilters, de tijdlijn en de blauwe band', function () {
+    $lot = Lot::factory()->live()->create(['title' => 'Koelcel 3 bij 2 meter']);
+    Auction::factory()->create(['lot_id' => $lot->id, 'ends_at' => now()->addDay()]);
+
+    $this->get('/veilingen')
+        ->assertOk()
+        ->assertSee('class="d-lots-sheet"', escape: false)
+        ->assertSee('class="d-lots-search"', escape: false)
+        ->assertSee('aria-label="Snelfilters"', escape: false)
+        ->assertSee('Koelcel 3 bij 2 meter')
+        // Dezelfde banden als op de home, in plaats van de oude.
+        ->assertSee('Bij het bieden')
+        ->assertSee('Ivy en haar team staan klaar')
+        ->assertDontSee('class="d-facts-band"', escape: false)
+        ->assertDontSee('class="cta-band"', escape: false);
+});

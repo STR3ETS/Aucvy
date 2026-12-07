@@ -76,9 +76,9 @@
                 <a class="btn btn-outline-white" href="{{ route('lots.buy-now') }}">Direct kopen</a>
             </div>
             <div class="d-hero-trust">
-                <span><i aria-hidden="true">✓</i><b>Geen opgeld</b>&nbsp;voor kopers</span>
-                <span><i aria-hidden="true">✓</i><b>Kosten</b>&nbsp;vooraf zichtbaar</span>
-                <span><i aria-hidden="true">✓</i><b>Rondkijken</b>&nbsp;zonder verificatie</span>
+                <span><i aria-hidden="true"><x-v4.icon name="check" :size="10" stroke="3.4" /></i><b>Geen opgeld</b>&nbsp;voor kopers</span>
+                <span><i aria-hidden="true"><x-v4.icon name="check" :size="10" stroke="3.4" /></i><b>Kosten</b>&nbsp;vooraf zichtbaar</span>
+                <span><i aria-hidden="true"><x-v4.icon name="check" :size="10" stroke="3.4" /></i><b>Rondkijken</b>&nbsp;zonder verificatie</span>
             </div>
         </x-slot:lead>
         <x-slot:actions>
@@ -104,6 +104,9 @@
         </x-slot:actions>
     @endif
 
+    {{-- Het witte vel over de kop, zoals op de home: zoeken, snelfilters, filters en de kavels. --}}
+    <div class="d-lots-sheet">
+
     @if ($categoryPage)
         {{-- De subcategorieën als chips, met het aantal zichtbare kavels. --}}
         <nav class="d-chips d-catchips" aria-label="Subcategorieën">
@@ -122,21 +125,19 @@
     <div id="lots-content">
 
     {{-- Zoeken ---------------------------------------------------------- --}}
-    <form method="GET" action="{{ route('lots.index') }}" class="flex gap-2">
+    <form method="GET" action="{{ route('lots.index') }}" class="d-lots-search" role="search">
         @foreach ($filters->toQuery(['q' => null]) as $key => $value)
             @foreach ((array) $value as $item)
                 <input type="hidden" name="{{ $key }}{{ is_array($value) ? '[]' : '' }}" value="{{ $item }}">
             @endforeach
         @endforeach
 
-        <label class="flex-1">
+        <label>
+            <x-v4.icon name="search" :size="20" stroke="2.2" />
             <span class="sr-only">Zoeken</span>
-            <input type="search" name="q" value="{{ $filters->query }}"
-                   placeholder="Waar ben je naar op zoek?"
-                   class="w-full rounded-aj-sm border border-aj-border-strong bg-aj-surface px-4"
-                   style="min-height: var(--spacing-cta)">
+            <input type="search" name="q" value="{{ $filters->query }}" placeholder="Waar ben je naar op zoek?">
         </label>
-        <x-ui.button type="submit">Zoeken</x-ui.button>
+        <button type="submit" class="btn btn-primary">Zoeken</button>
     </form>
 
     {{--
@@ -147,7 +148,7 @@
     @if ($filters->query)
         <div x-data="searchInterpret({{ \Illuminate\Support\Js::from($filters->query) }}, {{ config('aucvy.ai.enabled') ? 'true' : 'false' }})"
              x-show="reading" x-cloak
-             class="mt-3 flex flex-wrap items-center gap-2 rounded-aj-sm border border-aj-border bg-aj-surface p-3 text-sm"
+             class="d-lots-read"
              aria-live="polite">
             <x-ui.agent-avatar agent="ivy" class="size-6 shrink-0" />
             <span x-text="reading?.output?.sentence"></span>
@@ -156,7 +157,7 @@
                  mét de rest maar zonder dit onderdeel. --}}
             <template x-for="chip in chips" :key="chip.label">
                 <a :href="applyUrl(chip.remove)"
-                   class="inline-flex items-center gap-1 rounded-aj-sm border border-aj-border-strong px-2 py-1 text-xs font-bold"
+                   class="d-lots-read-chip"
                    :aria-label="'Zoek zonder ' + chip.label">
                     <span x-text="chip.label"></span>
                     <svg class="size-3 text-aj-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor"
@@ -175,40 +176,36 @@
         Snelfilters als horizontaal scrollende chips. Op mobiel vult een
         volledig filterblok anders het hele eerste scherm (hfst. 12).
     --}}
-    <nav aria-label="Snelfilters" class="mt-4 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <ul class="flex gap-2">
+    <nav aria-label="Snelfilters" class="d-lots-quick">
+        <ul>
             @foreach (LotFilters::quickOptions() as $option)
                 @php $count = $facets['quick'][$option] ?? 0; @endphp
-                <li class="shrink-0">
+                <li>
                     <a href="{{ route('lots.index', $filters->toQuery(['toon' => $option === LotFilters::QUICK_ALL ? null : $option])) }}"
                        @class([
-                           'flex items-center gap-2 rounded-full px-4 text-sm font-semibold',
-                           'bg-aj-navy text-white' => $filters->quick === $option,
-                           'border border-aj-border-strong bg-aj-surface' => $filters->quick !== $option,
-                           'opacity-40' => $count === 0 && $filters->quick !== $option,
+                           'is-on' => $filters->quick === $option,
+                           'is-empty' => $count === 0 && $filters->quick !== $option,
                        ])
-                       style="min-height: var(--spacing-cta)">
+                       @if ($filters->quick === $option) aria-current="true" @endif>
                         {{ __('lots.quick.'.$option) }}
-                        <span class="tabular text-xs opacity-70">{{ $count }}</span>
+                        <span>{{ $count }}</span>
                     </a>
                 </li>
             @endforeach
         </ul>
     </nav>
 
-    <div class="mt-6 lg:grid lg:grid-cols-[220px_1fr] lg:gap-8 lg:items-start">
+    <div class="d-lots-layout">
 
         {{-- Filters: op desktop een kolom, op mobiel achter één knop -------- --}}
-        <aside class="hidden lg:block">
-            <h2 class="text-sm font-extrabold">{{ __('lots.filters.heading') }}</h2>
-            <x-lot.filter-panel class="mt-3" :$filters :$facets :$categories />
+        <aside class="d-lots-filters hidden lg:block">
+            <h2>{{ __('lots.filters.heading') }}</h2>
+            <x-lot.filter-panel class="mt-4" :$filters :$facets :$categories />
         </aside>
 
         <div x-data="{ sheet: false }" class="lg:hidden">
-            <button type="button" @click="sheet = true"
-                    class="flex w-full items-center justify-center gap-2 rounded-aj-sm
-                           border border-aj-border-strong bg-aj-surface text-sm font-semibold"
-                    style="min-height: var(--spacing-cta)">
+            <button type="button" @click="sheet = true" class="d-lots-filterbtn">
+                <x-v4.icon name="settings" :size="16" stroke="2.2" />
                 {{ __('lots.filters.show') }}
                 @if ($filters->activeCount() > 0)
                     <span class="tabular rounded-full bg-aj-blue px-2 py-0.5 text-xs text-white">
@@ -223,14 +220,14 @@
                  @keydown.escape.window="sheet = false">
                 <div class="absolute inset-0 bg-aj-navy/40" @click="sheet = false"></div>
 
-                <div class="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-aj-l bg-aj-surface p-5"
+                <div class="d-lots-filtersheet absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto bg-aj-surface p-5"
                      x-trap.noscroll="sheet"
                      style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))">
                     <div class="flex items-center justify-between">
-                        <h2 class="font-extrabold">{{ __('lots.filters.heading') }}</h2>
-                        <button type="button" @click="sheet = false"
-                                class="rounded-aj-sm px-3 text-sm font-semibold"
-                                style="min-height: var(--spacing-cta)">Sluiten</button>
+                        <h2 class="text-lg font-extrabold">{{ __('lots.filters.heading') }}</h2>
+                        <button type="button" @click="sheet = false" class="d-lots-close" aria-label="Sluiten">
+                            <x-v4.icon name="x" :size="20" stroke="2.2" />
+                        </button>
                     </div>
 
                     <x-lot.filter-panel class="mt-4" :$filters :$facets :$categories />
@@ -239,10 +236,10 @@
         </div>
 
         {{-- Resultaten ------------------------------------------------------ --}}
-        <div class="mt-6 lg:mt-0">
-            <div class="flex flex-wrap items-center gap-3">
-                <p class="text-sm text-aj-muted">
-                    {{ trans_choice('lots.results.count', $results->total(), ['count' => $results->total()]) }}
+        <div class="d-lots-results">
+            <div class="d-lots-bar">
+                <p>
+                    <b>{{ trans_choice('lots.results.count', $results->total(), ['count' => $results->total()]) }}</b>
                     @if ($filters->activeCount() > 0)
                         · {{ trans_choice('lots.filters.active', $filters->activeCount(), ['count' => $filters->activeCount()]) }}
                     @endif
@@ -258,11 +255,9 @@
                         @endforeach
                     @endforeach
 
-                    <label class="flex items-center gap-2 text-sm">
+                    <label>
                         <span class="sr-only">{{ __('lots.sort.label') }}</span>
-                        <select name="sorteer"
-                                class="rounded-aj-sm border border-aj-border-strong bg-aj-surface px-3 text-sm"
-                                style="min-height: var(--spacing-cta)">
+                        <select name="sorteer" class="d-lots-select">
                             @foreach (LotFilters::sortOptions() as $option)
                                 {{-- Relevantie zonder zoekterm is betekenisloos. --}}
                                 @continue($option === LotFilters::SORT_RELEVANCE && $filters->query === null)
@@ -281,8 +276,8 @@
                     de mogelijkheid een alert te zetten. Dat laatste is geen
                     registratiemuur (hfst. 13.2).
                 --}}
-                <div class="mt-4 rounded-aj-s border border-aj-border-strong bg-aj-surface p-6">
-                    <p class="font-semibold">{{ __('lots.empty.title') }}</p>
+                <div class="d-lots-empty">
+                    <p class="text-lg font-extrabold">{{ __('lots.empty.title') }}</p>
 
                     @if ($suggestion)
                         <p class="mt-2 text-sm text-aj-muted">
@@ -310,22 +305,24 @@
                     </div>
                 </div>
             @else
-                <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="d-lots-grid">
                     @foreach ($results as $lot)
                         <x-lot.card :lot="$lot" />
                     @endforeach
                 </div>
 
-                <div class="mt-6">{{ $results->links() }}</div>
+                <div class="d-lots-pages">{{ $results->links() }}</div>
             @endif
         </div>
     </div>
 
     </div>
 
+    </div>
+
     @if ($categoryPage || isset($pageTitle))
         @if ($categoryPage)
-            <div class="d-callout-info" style="margin-top:24px">
+            <div class="d-callout-info" style="margin-top:28px">
                 <span class="mark" aria-hidden="true">i</span>
                 <div>
                     <strong>Goed om te weten</strong>
@@ -340,28 +337,8 @@
             Slim bieden. <span class="g">Weten waar je aan toe bent.</span>
         </x-marketing.cta>
     @elseif (! isset($pageTitle))
-        @php $facts = \App\Support\PlatformFacts::all(); @endphp
-        {{-- De twee banden onder de lijst (ontwerp van november): de afspraken met een getal, en de weg naar verkopen. --}}
-        <section class="d-facts-band" aria-label="Afspraken">
-            <h2>Afspraken met <span class="g">een getal erachter.</span></h2>
-            <div class="d-facts-grid">
-                <div><b>€ 0</b><span>opgeld voor de koper, en gratis plaatsen voor jou</span></div>
-                <div><b>{{ $facts['payment_deadline_hours'] }} u</b><span>om te betalen na de hamerslag</span></div>
-                <div><b>{{ $facts['dispute_window_hours'] }} u</b><span>meldtermijn voor de koper na levering</span></div>
-                <div><b>{{ $facts['seller_response_hours'] }} u</b><span>voor jouw reactie als er iets gemeld wordt</span></div>
-            </div>
-        </section>
-
-        <section class="cta-band" style="margin-top:24px" aria-label="Verkopen">
-            <canvas class="dots" x-data="dotField" aria-hidden="true"></canvas>
-            <div class="cta-band-text">
-                <h2>Wat staat er <span class="g">bij jou stil?</span></h2>
-                <p>Begin met één foto. Een concept maken kan zonder account. Publiceren doe je met een geverifieerd zakelijk account.</p>
-            </div>
-            <div class="cta-band-actions">
-                <a class="btn btn-primary" href="{{ route('sell') }}">Start met één foto</a>
-                <a class="btn btn-outline-white" href="{{ route('how-it-works') }}">Hoe het werkt</a>
-            </div>
-        </section>
+        {{-- De twee banden onder de lijst, dezelfde als op de home: de afspraken als tijdlijn en de weg naar verkopen. --}}
+        <x-marketing.facts />
+        <x-marketing.cta />
     @endif
 </x-layouts.public>

@@ -30,7 +30,7 @@
         <legend class="text-sm font-extrabold">Categorie</legend>
         <label class="mt-2 block">
             <span class="sr-only">Categorie</span>
-            <select name="categorie" class="w-full rounded-aj-sm border border-aj-border-strong bg-aj-surface px-3 text-sm"
+            <select name="categorie" class="w-full rounded-full border border-aj-border-strong bg-aj-surface px-4 text-sm"
                     style="min-height: var(--spacing-cta)">
                 <option value="">Alle categorieën</option>
                 @foreach ($categories as $category)
@@ -100,14 +100,14 @@
                 <span class="sr-only">Vanaf</span>
                 <input type="number" name="vanaf" min="0" placeholder="vanaf €"
                        value="{{ $filters->priceMinCents !== null ? intdiv($filters->priceMinCents, 100) : '' }}"
-                       class="tabular w-full rounded-aj-sm border border-aj-border-strong bg-aj-surface px-3 text-sm"
+                       class="tabular w-full rounded-full border border-aj-border-strong bg-aj-surface px-4 text-sm"
                        style="min-height: var(--spacing-cta)">
             </label>
             <label class="flex-1">
                 <span class="sr-only">Tot</span>
                 <input type="number" name="tot" min="0" placeholder="tot €"
                        value="{{ $filters->priceMaxCents !== null ? intdiv($filters->priceMaxCents, 100) : '' }}"
-                       class="tabular w-full rounded-aj-sm border border-aj-border-strong bg-aj-surface px-3 text-sm"
+                       class="tabular w-full rounded-full border border-aj-border-strong bg-aj-surface px-4 text-sm"
                        style="min-height: var(--spacing-cta)">
             </label>
         </div>
