@@ -6,6 +6,7 @@ namespace App\Ivy\Tasks;
 
 use App\Enums\AiAgent;
 use App\Enums\DocumentKind;
+use App\Enums\SaleType;
 use App\Enums\ValueConfidence;
 use App\Ivy\Contracts\HandlesFailedRun;
 use App\Lots\Screening\ForbiddenGoods;
@@ -52,6 +53,7 @@ final class ScreenListing extends LotTask implements HandlesFailedRun
     {
         $lot = $this->lot;
         $meta = $lot->draft_meta ?? [];
+        $meta = SaleType::tryFrom((string) ($meta['sale_type'] ?? ''))?->ownPricesOnly($meta) ?? $meta;
 
         return [
             'title' => $lot->title,
@@ -218,6 +220,7 @@ final class ScreenListing extends LotTask implements HandlesFailedRun
         }
 
         $meta = $lot->draft_meta ?? [];
+        $meta = SaleType::tryFrom((string) ($meta['sale_type'] ?? ''))?->ownPricesOnly($meta) ?? $meta;
         $asked = max((int) ($meta['start_price_cents'] ?? 0), (int) ($meta['buy_now_price_cents'] ?? 0), (int) ($meta['dutch_start_cents'] ?? 0));
 
         return $asked > $lot->value_max_cents * (int) config('listings.price_outlier_factor', 5);

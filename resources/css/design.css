@@ -496,6 +496,7 @@ a.d-tile:hover{transform:translateY(-2px);box-shadow:0 14px 34px -22px rgba(14,2
 .fn-fieldset{margin:0;padding:0;border:0;min-width:0}
 .fn-check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
 .fn-check.is-card{padding:14px;border:1px solid rgba(14,21,38,.12);border-radius:14px}
+.fn-check.is-missing{margin:-14px;padding:14px;border:1px solid #e0a33a;border-radius:14px;background:#fdf3e3}
 .fn-check input{width:20px;height:20px;margin-top:2px;flex:0 0 auto;accent-color:#2f6bff;cursor:pointer}
 .fn-check strong{display:block;font-size:14px;font-weight:700}
 .fn-check span span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#4d5566}
@@ -1204,9 +1205,8 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .c .d-home-hero .ask .btn:hover{background:#1e56e0;filter:none}
 .d-home-hero .d-hero-trust{margin-top:22px;gap:8px 14px}
 .d-home-hero .d-hero-trust b{font-weight:700}
-.d-home-hero-photo{display:block;width:100%;aspect-ratio:4/5;border-radius:24px;object-fit:cover;box-shadow:0 40px 80px -40px rgba(0,0,20,.8)}
 /* Home: het bewijs onder de zoekbalk (echte tellingen) en rechts de handel van dit moment als zwevende kaarten. */
-.c .d-home-hero .wrap:has(.d-home-floats){grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:36px}
+.c .d-home-hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:36px}
 .d-home-floats{justify-self:end;height:480px}
 .d-home-floats .d-fc-photo{position:relative}
 .d-home-floats .d-fc-photo .d-fc-pill{position:absolute;left:10px;top:10px;box-shadow:0 6px 14px -6px rgba(4,10,40,.5)}
@@ -1214,6 +1214,13 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-home-floats .d-fc.p1{width:min(300px,63%)}
 .d-home-floats .d-fc.p2{top:262px;width:min(240px,50%)}
 .d-home-floats .d-fc.p3{left:0;bottom:0;width:min(300px,63%)}
+/* De belangrijkste belofte krijgt de enige blauwe kaart: geen opgeld. */
+.d-fc.is-blue{border-color:rgba(255,255,255,.3);background:linear-gradient(150deg,#2a62f5,#1740b8);color:#fff}
+.d-fc.is-blue .d-fc-k{color:#e1eaff}
+.d-fc-usp{padding:18px 20px 20px}
+.d-fc-usp .d-fc-v{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px;font-size:56px;font-weight:800;line-height:1;white-space:nowrap}
+.d-fc-usp .d-fc-v small{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.d-fc-usp .d-fc-k:last-child{font-size:13.5px;line-height:1.4}
 .d-home-proof{display:flex;flex-wrap:wrap;gap:14px 0;margin:28px 0 0}
 .d-home-proof>div{display:flex;flex-direction:column-reverse;padding:0 24px;border-left:1px solid rgba(255,255,255,.16)}
 .d-home-proof>div:first-child{padding-left:0;border-left:0}
@@ -1421,17 +1428,77 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-sec-head,.d-home-route-head{flex-direction:column;align-items:flex-start;gap:14px}
   .d-sec-head .d-sec-lead,.d-home-route-head p{flex:none}
 }
+/* Zakelijk: de drie situaties als fotokaarten in het vel, de tijdlijn met drie stappen, en gelijke ruimte per sectie. */
+.d-biz-sheet .d-biz-cases{margin-top:28px}
+.d-biz-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.d-biz-case{display:flex;flex-direction:column;border:1px solid rgba(14,21,38,.08);border-radius:20px;background:#fff;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+.d-biz-case:hover{border-color:#2f6bff;box-shadow:0 24px 44px -32px rgba(14,21,38,.5);transform:translateY(-2px)}
+.d-biz-case .pic{display:block;aspect-ratio:16/9;background:#e9edf7;overflow:hidden}
+.d-biz-case .pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.d-biz-case:hover .pic img{transform:scale(1.04)}
+.d-biz-case>div{display:flex;flex-direction:column;align-items:flex-start;padding:20px 22px 22px}
+.d-biz-case h3{margin:12px 0 0;font-size:20px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.d-biz-case p{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:#47505f}
+.d-sure-tag{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:#eef3ff;color:#1e56e0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.d-facts-line.is-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c .page-body>.d-pad{margin-block:0;padding-block:96px !important}
+.c .page-body>.d-home-facts,.c .page-body>.d-home-team{padding-block:96px !important}
+.d-lots-sheet+.d-home-facts{margin-top:88px}
+@media (max-width:980px){.d-biz-cases{grid-template-columns:minmax(0,1fr)}.d-biz-case .pic{aspect-ratio:16/7}}
+@media (max-width:760px){
+  .c .page-body>.d-pad,.c .page-body>.d-home-facts,.c .page-body>.d-home-team{padding-block:64px !important}
+  .d-lots-sheet+.d-home-facts{margin-top:56px}
+}
+
 /* Hoe het werkt: het vel met de twee routes, de tijdlijn met tekst in plaats van getallen, en de kosten. */
 .d-hw-sheet .d-hw-routes{margin-top:28px}
 .d-lots-sheet+.d-home-route{margin-top:88px}
 .d-lots-sheet~.d-sec+.d-cta{margin-top:0}
 .d-facts-line.is-text b{font-size:21px;line-height:1.25;letter-spacing:-.02em}
 .d-sure-tile.is-third{grid-column:span 4}
-.c .page-body>.d-hw-costs{padding-block:96px}
+.c .page-body>.d-hw-costs,.c .page-body>.d-pr-included{padding-block:96px}
 @media (max-width:760px){
   .d-lots-sheet+.d-home-route{margin-top:56px}
-  .c .page-body>.d-hw-costs{padding-block:64px}
+  .c .page-body>.d-hw-costs,.c .page-body>.d-pr-included{padding-block:64px}
 }
+
+/* Prijzen: de fee als kaarten in het vel, de rekenhulp met een donkere uitkomst, de borg en "later meer" als balk. */
+.d-pr-sheet .d-rate-grid{margin-top:32px}
+.d-pr-sheet .d-rate{border-color:rgba(14,21,38,.07);border-radius:22px;box-shadow:0 14px 34px -28px rgba(14,21,38,.4)}
+.d-pr-sheet .d-rate.is-dark{border-color:transparent;background:#0c1326 radial-gradient(520px 300px at 85% 0%,rgba(47,107,255,.45),transparent 64%);box-shadow:0 34px 60px -36px rgba(12,19,38,.8)}
+.d-pr-sheet .d-rate-all summary{align-items:center;gap:6px;list-style:none}
+.d-pr-sheet .d-rate-all summary::-webkit-details-marker{display:none}
+.d-pr-sheet .d-rate-all summary svg{transition:transform .2s}
+.d-pr-sheet .d-rate-all[open] summary svg{transform:rotate(180deg)}
+.d-pr-calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:40px;align-items:center;margin-top:36px;padding-top:36px;border-top:1px solid rgba(14,21,38,.08)}
+.d-pr-calc-title{margin:0 0 20px;font-size:26px;line-height:1.15;letter-spacing:-.03em;font-weight:800}
+.d-pr-result{padding:28px;border-radius:22px;background:#0c1326 radial-gradient(460px 320px at 85% 0%,rgba(47,107,255,.5),transparent 66%);color:#fff;box-shadow:0 34px 60px -36px rgba(12,19,38,.8)}
+.d-pr-result-k{display:block;font-size:14px;color:#c9d2e8}
+.d-pr-result-k b{color:#fff;font-variant-numeric:tabular-nums}
+.d-pr-result ul{margin:16px 0 0;padding:0;list-style:none}
+.d-pr-result li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14.5px;color:#d5dae7}
+.d-pr-result li b{color:#fff;font-variant-numeric:tabular-nums}
+.d-pr-result-total{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:18px}
+.d-pr-result-total span{font-size:15px;font-weight:700}
+.d-pr-result-total b{font-size:clamp(36px,4vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(125deg,#8fb0ff 0%,#b79bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.d-pr-result p{margin:14px 0 0;font-size:12.5px;color:#9aa5bf}
+.d-pr-borg{display:flex;align-items:flex-start;gap:14px;margin:24px 0 0;padding:18px 22px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(255,255,255,.05);font-size:14.5px;line-height:1.55;color:#d5dae7}
+.d-pr-borg strong{color:#fff}
+.d-pr-borg .ic{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff}
+.d-pr-later{margin:16px 0 0;padding:16px 20px;border-radius:16px;background:#eef3ff;font-size:14px;line-height:1.55;color:#47505f}
+.d-pr-later strong{color:#0e1526}
+@media (max-width:980px){.d-pr-calc{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* Zekerheid: vier tegels in twee rijen (breed en smal, kruislings), de balk met wat er nog niet is, de vragen zonder tabs. */
+.d-zk-sheet .d-sure-grid{margin-top:32px}
+.d-sure-tile.is-wide{grid-column:span 7}
+.d-sure-tile.is-narrow{grid-column:span 5}
+.d-zk-todo{display:flex;align-items:flex-start;gap:14px;margin:16px 0 0;padding:16px 20px;border-radius:18px;background:#fdf4e3;font-size:14.5px;line-height:1.55;color:#5c3a0c}
+.d-zk-todo strong{color:#8f5209}
+.d-zk-todo .ic{display:grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border-radius:11px;background:#f8e3bd;color:#8f5209}
+.d-zk-ask .d-ask-list{margin-top:0}
+@media (max-width:980px){.d-sure-tile.is-wide,.d-sure-tile.is-narrow,.d-sure-tile.is-third{grid-column:auto}}
+@media (max-width:760px){.d-pr-calc{margin-top:28px;padding-top:28px}.d-pr-result{padding:22px}}
 @media (max-width:560px){
   .d-route-pair{grid-template-columns:minmax(0,1fr);padding-left:64px}
 }
@@ -1571,6 +1638,9 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-sure-tile.is-dark .d-sure-ic{background:rgba(255,255,255,.12);color:#fff}
 .d-sure-tile.is-dark .d-sure-rows li{border-color:rgba(255,255,255,.14);color:#d5dae7}
 .d-sure-tile.is-dark .d-sure-rows b{color:#6ee7a8}
+.d-sure-tile.is-dark .d-sure-big b{color:#fff}
+.d-sure-tile.is-dark .d-sure-big span{color:#c9d2e8}
+.d-band-white{background:#fff}
 .d-sure-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
 .d-sure-actions .btn{border-radius:999px}
 @media (max-width:1100px){
@@ -1731,62 +1801,120 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
 .d-catchips{margin:-24px 0 28px}
 .d-catchips .d-chip span{font-weight:600;color:#4d5566}
 
-/* Het verkopersprofiel: tegels, dan het aanbod met rechts de controles. */
-.d-profile-tiles{margin-top:-36px}
-.d-profile-tiles .d-tile{background:#fff}
+/* Tweekoloms opbouw met rechts meeschuivende kaarten (verificatie). */
 .d-profile{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:40px;align-items:start;margin-top:40px;padding-bottom:88px}
 .d-profile-main{display:flex;flex-direction:column;gap:56px;min-width:0}
-.d-profile-h2{margin:0;font-size:clamp(28px,3.4vw,44px);line-height:1.06;letter-spacing:-.035em;font-weight:800}
 .d-profile-note{margin:12px 0 0;font-size:15px;line-height:1.55;color:#47505f}
-.d-profile-lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:20px}
-.d-profile-about .cover{display:block;width:100%;height:176px;margin-bottom:18px;border-radius:12px;object-fit:cover}
-.d-profile-about .row{display:flex;gap:18px;align-items:flex-start}
-.d-profile-about .logo{width:64px;height:64px;flex:0 0 auto;border-radius:12px;object-fit:cover}
-.d-profile-about h2{margin:0;font-size:19px;font-weight:800}
-.d-profile-about p{margin:6px 0 0;font-size:15px;line-height:1.55}
-.d-profile-about p.is-muted{color:#4d5566}
 .d-profile-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:96px}
 .d-sidecard{padding:18px;border:1px solid rgba(14,21,38,.09);border-radius:16px;background:#fff}
 .d-sidecard h2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:16px;font-weight:800}
 .d-sidecard h2 .score{font-size:26px;letter-spacing:-.02em;color:#177249;font-variant-numeric:tabular-nums}
 .d-sidecard>p{margin:8px 0 0;font-size:13.5px;line-height:1.55;color:#47505f}
 .d-sidecard>p.d-hint{margin-top:12px;font-size:12px}
-.d-checklist{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14px;color:#2b3345}
-.d-checklist li{display:flex;align-items:center;gap:9px}
-.d-checklist svg{flex:0 0 auto;color:#177249}
-.d-factors{margin:14px 0 0;display:flex;flex-direction:column;gap:12px}
-.d-factors>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:13.5px}
-.d-factors dt{font-weight:700}
-.d-factors dt span{font-size:12px;font-weight:500;color:#4d5566}
-.d-factors dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
-.d-factors .bar,.d-starbars .bar{display:block;height:6px;border-radius:99px;background:#e9edf5;overflow:hidden}
-.d-factors .bar{grid-column:1/-1}
-.d-factors .bar i{display:block;height:100%;border-radius:99px;background:#1c8a5b}
-.d-factors p{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:#4d5566}
 .d-starbars{margin:10px 0 0;max-width:360px;display:flex;flex-direction:column;gap:5px;font-variant-numeric:tabular-nums}
 .d-starbars>div{display:grid;grid-template-columns:30px minmax(0,1fr) 28px;align-items:center;gap:8px;font-size:13px}
 .d-starbars dt{font-weight:700}
 .d-starbars dd{margin:0;text-align:right;color:#4d5566}
+.d-starbars .bar{display:block;height:6px;border-radius:99px;background:#e9edf5;overflow:hidden}
 .d-starbars .bar i{display:block;height:100%;border-radius:99px;background:#2f6bff}
-.d-reviews{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
-.d-reviews li{padding:16px 18px;border:1px solid rgba(14,21,38,.09);border-radius:14px;background:#fff;font-size:15px;line-height:1.55}
-.d-reviews p{margin:6px 0 0}
-.d-reviews .head{margin:0;font-size:14px}
-.d-reviews .head span{color:#4d5566}
-.d-reviews .reply{padding-left:12px;border-left:2px solid rgba(14,21,38,.16);font-size:14px;color:#47505f}
-.d-reviews details{margin-top:8px;font-size:13px}
-.d-reviews summary{cursor:pointer;color:#4d5566;text-decoration:underline;text-underline-offset:3px}
-.d-reviews form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.d-reviews form .d-input{flex:1 1 180px;min-width:0;min-height:44px}
-.d-soldgrid{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.d-soldgrid a{display:block;border:1px solid rgba(14,21,38,.09);border-radius:14px;background:#fff;color:#0e1526;overflow:hidden}
-.d-soldgrid a:hover{border-color:#2f6bff}
-.d-soldgrid .cover{position:relative;display:block;aspect-ratio:4/3;background:#0c1326;overflow:hidden}
-.d-soldgrid .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.d-soldgrid .text{display:block;padding:14px}
-.d-soldgrid .text>span{display:block;font-size:12.5px;color:#4d5566}
-.d-soldgrid .text .cat{font-weight:700}
-.d-soldgrid strong{display:block;margin:2px 0;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Het verkopersprofiel in de stijl van de home: zwevende kaarten in de kop, het witte vel met wie, cijfers en aanbod,
+   dan de reviews, de Trust Index als donkere band en de verkochte kavels op de grijze band. */
+.d-vp-floats .d-fc.p1{width:min(272px,56%)}
+.d-vp-floats .d-fc.p2{top:150px;width:min(220px,44%)}
+.d-vp-floats .d-fc.p3{left:24px;bottom:18px;width:min(260px,54%)}
+.d-vp-cover{display:block;width:100%;height:200px;margin-bottom:28px;border-radius:18px;object-fit:cover;background:#e9edf7}
+.d-vp-about{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 28px;align-items:start}
+.d-vp-logo{display:block;width:72px;height:72px;border-radius:20px;object-fit:cover}
+.d-vp-logo.is-mark{display:grid;place-items:center;background:#2f6bff;color:#fff;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.d-vp-about-text h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.d-vp-about-text p{max-width:62ch;margin:8px 0 0;font-size:16px;line-height:1.6;color:#2b3345}
+.d-vp-about-text p.is-muted{color:#5a6274}
+.d-vp-checked{max-width:300px;padding:16px 18px;border-radius:18px;background:#eefaf3}
+.d-vp-checked>span{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#177249}
+.d-vp-checked ul{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none;font-size:14px;font-weight:600;color:#0e1526}
+.d-vp-checked li{display:flex;align-items:center;gap:9px}
+.d-vp-checked svg{flex:none;padding:3px;border-radius:50%;background:#1c8a5b;color:#fff;box-sizing:content-box}
+.d-vp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:28px 0 0}
+.d-vp-stats>*{display:flex;flex-direction:column;padding:18px 20px;border:1px solid rgba(14,21,38,.07);border-radius:18px;background:#f6f7fb;color:#0e1526;transition:border-color .2s,background .2s}
+.d-vp-stats>a:hover{border-color:#2f6bff;background:#fff}
+.d-vp-stats dt{font-size:13px;font-weight:700;color:#47505f}
+.d-vp-stats dd{display:flex;flex-direction:column;flex:1;margin:0}
+.d-vp-stats b{margin-top:6px;font-size:34px;line-height:1.05;letter-spacing:-.04em;font-weight:800;font-variant-numeric:tabular-nums}
+.d-vp-stats dd span{margin-top:6px;font-size:12.5px;line-height:1.45;color:#5a6274}
+.d-vp-head{margin-top:44px;scroll-margin-top:96px}
+.d-vp-head h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.d-vp-empty{margin-top:18px}
+.d-vp-reviews,.d-vp-trust,.d-vp-sold{scroll-margin-top:24px}
+.d-vp-reviews-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start;margin-top:44px}
+.d-vp-score{position:sticky;top:24px;padding:26px;border-radius:22px;background:#0c1326 radial-gradient(420px 280px at 90% 0%,rgba(47,107,255,.45),transparent 66%);color:#fff;box-shadow:0 34px 60px -36px rgba(12,19,38,.8)}
+.d-vp-score-big{display:flex;align-items:baseline;gap:8px;font-size:64px;line-height:1;letter-spacing:-.05em;font-weight:800;font-variant-numeric:tabular-nums}
+.d-vp-score-big small{font-size:20px;letter-spacing:-.02em;color:#9db8ff}
+.d-vp-score>p{margin:10px 0 0;font-size:14px;line-height:1.5;color:#d5dae7}
+.d-vp-score .d-starbars{max-width:none;margin-top:20px;gap:8px}
+.d-vp-score .d-starbars dd{color:#c9d2e8}
+.d-vp-score .d-starbars .bar{height:8px;background:rgba(255,255,255,.14)}
+.d-vp-score .d-starbars .bar i{background:linear-gradient(90deg,#2f6bff,#8fb0ff)}
+.d-vp-score>p.d-hint{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:12.5px;line-height:1.55;color:#b9c6ea}
+.d-vp-reviewlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.d-vp-reviewlist>li{display:flex;flex-direction:column;padding:20px 22px;border:1px solid rgba(14,21,38,.07);border-radius:20px;background:#fff;box-shadow:0 14px 34px -28px rgba(14,21,38,.4);font-size:15px;line-height:1.55}
+.d-vp-reviewlist p{margin:0}
+.d-vp-reviewlist .head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:#5a6274}
+.d-vp-reviewlist .stars{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:#eaf0ff;color:#1e56e0;font-size:12.5px;font-weight:800}
+.d-vp-reviewlist .body{margin-top:12px;font-size:16px;line-height:1.5;color:#0e1526}
+.d-vp-reviewlist .reply{margin-top:12px;padding:10px 14px;border-radius:12px;background:#f3f5f9;font-size:14px;color:#47505f}
+.d-vp-reviewlist details{margin-top:auto;padding-top:12px;font-size:13px}
+.d-vp-reviewlist summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;color:#5a6274;font-weight:600}
+.d-vp-reviewlist summary:hover{color:#1e56e0}
+.d-vp-reviewlist form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.d-vp-reviewlist form .d-input{flex:1 1 180px;min-width:0;min-height:44px}
+.d-vp-reviewlist form .d-btn{border-radius:999px}
+.d-vp-factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:56px 0 0}
+.d-vp-factors>div{padding:20px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(255,255,255,.05)}
+.d-vp-factors dt{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.d-vp-factors dd{display:flex;flex-direction:column;margin:0}
+.d-vp-factors b{margin-top:10px;font-size:40px;line-height:1;letter-spacing:-.04em;font-weight:800;font-variant-numeric:tabular-nums}
+.d-vp-factors .weight{margin-top:6px;font-size:12px;font-weight:700;color:#9db8ff}
+.d-vp-factors .bar{display:block;height:6px;margin-top:14px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.d-vp-factors .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#6ee7a8)}
+.d-vp-factors .what{margin-top:12px;font-size:13px;line-height:1.5;color:#c9d2e8}
+.d-vp-trust-note{max-width:80ch;margin:28px 0 0;font-size:13.5px;line-height:1.6;color:#b9c6ea}
+.d-vp-quick{margin-top:36px}
+.d-vp-soldgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:0;list-style:none}
+.d-vp-soldgrid a{display:flex;flex-direction:column;height:100%;border:1px solid rgba(14,21,38,.08);border-radius:20px;background:#fff;color:#0e1526;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+.d-vp-soldgrid a:hover{border-color:#2f6bff;box-shadow:0 24px 44px -32px rgba(14,21,38,.5);transform:translateY(-2px)}
+.d-vp-soldgrid .pic{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:#e9edf7;color:#8a93a8;overflow:hidden}
+.d-vp-soldgrid .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.d-vp-soldgrid em{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:#fff;color:#0e1526;font-size:12px;font-style:normal;font-weight:800}
+.d-vp-soldgrid .text{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px}
+.d-vp-soldgrid .text>span{font-size:12.5px;color:#5a6274}
+.d-vp-soldgrid .text .cat{font-weight:700;color:#1e56e0}
+.d-vp-soldgrid strong{font-size:15px;line-height:1.35;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.d-lots-sheet~.d-home-facts+.d-cta{margin-top:0}
+@media (max-width:1100px){
+  .d-vp-soldgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .d-vp-reviewlist{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:980px){
+  .d-vp-about{grid-template-columns:auto minmax(0,1fr)}
+  .d-vp-checked{grid-column:1/-1;max-width:none}
+  .d-vp-reviews-grid{grid-template-columns:minmax(0,1fr);margin-top:32px}
+  .d-vp-score{position:static}
+}
+@media (max-width:760px){
+  .d-vp-soldgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .d-vp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .d-vp-stats b{font-size:28px}
+  .d-vp-factors{margin-top:36px}
+  .d-vp-cover{height:140px;margin-bottom:20px}
+  .d-vp-quick{margin-top:24px}
+}
+@media (max-width:520px){
+  .d-vp-about{grid-template-columns:minmax(0,1fr);gap:16px}
+  .d-vp-logo{width:56px;height:56px;border-radius:16px}
+  .d-vp-logo.is-mark{font-size:20px}
+  .d-vp-score-big{font-size:52px}
+}
 
 /* De verificatie: twee groepen stappen, met rechts de uitleg. */
 .d-verify{margin-top:0}
@@ -1866,8 +1994,13 @@ button.d-hero-ivy:hover{border-color:rgba(255,255,255,.3);transform:translateY(-
   .d-profile-side{position:static}
   .d-article{grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:56px}
   .d-article>aside{position:static}
-  .c .d-home-hero .wrap,.c .d-home-hero .wrap:has(.d-home-floats){grid-template-columns:minmax(0,1fr)}
-  .d-home-hero-photo,.d-home-floats{display:none}
+  .c .d-home-hero .wrap{grid-template-columns:minmax(0,1fr);gap:26px}
+  /* Smal scherm: alleen de blauwe kaart blijft, als vaste regel onder de tekst. */
+  .d-home-floats{justify-self:start;max-width:636px;height:auto}
+  .d-home-floats::before,.d-home-floats .d-fc.p1,.d-home-floats .d-fc.p3,.d-home-floats .d-fc-usp .d-fc-k:first-child{display:none}
+  .d-home-floats .d-fc.p2{position:static;display:flex;align-items:center;gap:16px;width:auto;padding:14px 18px;border-radius:16px;animation:none}
+  .d-home-floats .d-fc-usp .d-fc-v{flex:none;margin:0;font-size:34px}
+  .d-home-floats .d-fc-usp .d-fc-v small{font-size:16px}
 }
 @media (max-width:760px){
   .c .d-home-hero{padding:64px 0 88px}
@@ -2808,11 +2941,36 @@ summary{-webkit-user-select:none;user-select:none}
 .d-lottabs-panel{display:grid;gap:22px}
 .d-lottabs-panel .d-h2-page{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .d-lottabs-panel .d-specs{margin-top:0}
-.d-lotside-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
 .d-trustline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px 0;border-top:1px solid rgba(14,21,38,.08)}
 .d-trustline ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;font-size:13px;color:#47505f}
 .d-trustline li{display:inline-flex;align-items:center;gap:6px}
 .d-trustline li svg{color:#177249}
+/* Kavelpagina op het witte vel: op mobiel foto's, dan prijs en bod, dan de inhoud; op desktop schuift de biedkaart rechts mee. */
+.d-lotgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.d-lotgrid-media,.d-lotgrid-main{display:flex;flex-direction:column;gap:20px;min-width:0}
+@media (min-width:1024px){
+  .d-lotgrid{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"media side" "main side";grid-template-rows:auto 1fr;column-gap:28px;align-items:start}
+  .d-lotgrid-media{grid-area:media}
+  .d-lotgrid-main{grid-area:main}
+  .d-lotgrid-side{grid-area:side;position:sticky;top:16px}
+}
+@media (min-width:1280px){.d-lotgrid{grid-template-columns:minmax(0,1fr) 320px;column-gap:32px}}
+.d-lotactions-browse{display:none;align-items:center;gap:4px;margin-left:auto;font-size:12px;color:#6b7385}
+.d-lotactions-browse kbd{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid rgba(14,21,38,.16);border-radius:7px;background:#fff;color:#0e1526}
+@media (min-width:1024px){.d-lotactions-browse{display:inline-flex}}
+/* Contact met de verkoper: de vraag breed, bezichtiging en transport ernaast onder elkaar; smal alles onder elkaar. */
+.d-lotcontact{display:flex;flex-direction:column;gap:16px;container-type:inline-size}
+.d-lotcontact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.d-lotcontact-side{display:grid;gap:16px}
+@container (min-width:640px){.d-lotcontact-grid.has-side{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.d-askfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:4px}
+.d-askfoot .d-link{text-align:left}
+.d-lotsimilar{margin-top:72px}
+.d-lotsimilar h2{margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+@media (max-width:760px){
+  .d-lotsheet{padding:14px 12px 20px}
+  .d-lotsimilar{margin-top:48px}
+}
 
 /* ---------- beheer: dezelfde schil als het dashboard (body .c.dash.is-admin) ---------- */
 .is-admin .dash-profile{cursor:default}
@@ -2851,3 +3009,145 @@ summary{-webkit-user-select:none;user-select:none}
 .is-admin .dash-side .dash-nav a{min-height:36px}
 .is-admin .dash-side .dash-nav-label{padding-bottom:2px}
 .admin-table td.tabular,.admin-table td.tnum,.admin-table td .tabular{white-space:nowrap}
+
+/* ---------- De pagina's uit de voettekst in de stijl van de home: het witte vel over de kop ---------- */
+.d-blog-sheet .d-home-head h2,.d-faq-sheet .d-home-head h2,.d-contact-sheet .d-home-head h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+
+/* Verkooproute: de route in het klein op het vel, licht in plaats van de donkere band. */
+.d-route-sheet .d-route{margin-top:32px}
+.d-route-sheet .d-route-step{background:#f3f5fa}
+.d-route-sheet .d-route-step:hover{background:#eceff6}
+.d-route-sheet .d-route-step.is-on{border-color:#2f6bff;background:#f1f5ff}
+.d-route-sheet .d-route-hint{color:#5c6577}
+.d-route-sheet .d-route-stage{min-height:380px;background:#f3f5fa}
+.d-route-sheet .btn-ghost{border-radius:999px}
+
+/* Veelgestelde vragen: zoeken, onderwerpen als pillen, de vragen en Ivy onderaan. */
+.d-faq-sheet>.d-lots-search{margin-top:20px}
+.d-faq-search label{padding-right:22px}
+.d-faq-count{font-size:14px;font-weight:700;color:#5c6577}
+.d-faq-tabs{margin-top:16px}
+.d-faq-sheet .d-faq{margin-top:28px}
+.d-faq-sheet .d-faq-item{border-radius:18px}
+.d-faq-sheet .d-faq-item[open]{border-color:rgba(47,107,255,.35);box-shadow:0 20px 40px -30px rgba(47,107,255,.55)}
+.d-faq-none{margin:0;padding:28px;border:1px dashed rgba(14,21,38,.16);border-radius:18px;text-align:center;font-size:15px;color:#47505f}
+.d-faq-none b{color:#0e1526}
+.d-faq-sheet .d-cats-alert{margin-top:32px}
+.d-faq-ivy{flex:0 0 46px;width:46px;height:46px;border:2px solid rgba(255,255,255,.25);border-radius:50%;object-fit:cover}
+.d-faq-alert-actions{display:flex;flex:none;flex-wrap:wrap;gap:10px;margin-left:auto}
+.d-faq-alert-actions .btn{margin-left:0;border-radius:999px}
+.d-cats-alert .d-faq-alert-actions .btn-outline-white{color:#fff}
+
+/* Blog: de artikelen als kaarten op het vel, en een lege staat met een weg verder. */
+.d-blog-sheet .d-bloggrid{margin-top:24px}
+.d-blog-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin:24px 0 0;padding:44px 24px;border:1px dashed rgba(14,21,38,.16);border-radius:20px;background:#f7f8fb;text-align:center}
+.d-blog-empty-ic{display:grid;place-items:center;width:52px;height:52px;margin-bottom:8px;border-radius:16px;background:#eef3ff;color:#1e56e0}
+.d-blog-empty strong{font-size:19px;font-weight:800;color:#0e1526}
+.d-blog-empty>span{max-width:46ch;font-size:15px;line-height:1.5;color:#47505f}
+.d-blog-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.d-blog-empty-actions .btn,.d-blog-pages .btn{border-radius:999px}
+
+/* Artikel en juridische pagina's: inhoud links, tekst rechts, onderaan de weg naar een mens. */
+.d-legal-sheet .d-article{padding-top:8px;padding-bottom:0}
+.d-legal-sheet .d-article>aside{top:24px}
+.d-legal-sheet>.d-cats-alert{margin-top:48px}
+.d-legal-sheet .d-article-body th{background:#f6f7fa}
+.d-legal-sheet .d-cookie-choice .btn{border-radius:999px}
+
+/* Contact: het formulier op het vel, rechts een lichtgrijze kolom met wat misschien al antwoord geeft. */
+.d-contact-sheet .d-site-two{gap:48px}
+.d-contact-sheet .d-site-form{margin-top:20px;padding:0;border:0;background:none;box-shadow:none}
+.d-contact-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.d-contact-send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:4px}
+.d-contact-send .btn{min-height:50px;padding-inline:26px;border-radius:999px}
+.d-contact-send span{font-size:13.5px;color:#5c6577}
+.d-contact-side{display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:20px;background:#f6f7fb}
+.d-contact-side .d-callout-warn .btn{border-radius:999px}
+.d-contact-h3{margin:8px 0 0;font-size:20px;line-height:1.25;letter-spacing:-.01em;font-weight:800}
+.d-contact-side .d-ask-ivy{margin-top:0}
+
+@media (max-width:760px){
+  .d-faq-alert-actions{margin-left:0}
+  .d-contact-pair{grid-template-columns:minmax(0,1fr)}
+  .d-contact-side{padding:16px}
+  .d-route-sheet .d-route-stage{min-height:300px}
+  .d-legal-sheet>.d-cats-alert{margin-top:32px}
+}
+
+/*
+ | Kavel plaatsen in de stijl van de home: de balk en de vraag op een navy kop
+ | met gloed en plusjesveld, daaroverheen een wit vel met de kaarten van de
+ | stap. Kaarten op het vel hebben een lichte rand in plaats van schaduw; de
+ | zijkolom is lichtgrijs. Elke kaart zegt of hij verplicht of optioneel is.
+ */
+.c.funnel{background:#eef1f7}
+.fn-flow .fn-bar{background:rgba(16,24,47,.94);border-bottom:1px solid rgba(255,255,255,.07)}
+.fn-flow .fn-brand{color:#fff}
+.fn-flow .fn-bar-btn{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff}
+.fn-flow .fn-bar-btn:hover{border-color:rgba(255,255,255,.42)}
+.fn-flow .fn-bar-btn.is-solid{border-color:#fff;background:#fff;color:#0e1526}
+.fn-flow .fn-bar-btn.is-solid:hover{background:#e6ebf5}
+.fn-flow .fn-bar-btn .d-ring .track{stroke:rgba(255,255,255,.18)}
+.fn-flow .fn-bar-btn small{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.7)}
+.fn-flow .fn-stepper-item{color:rgba(255,255,255,.62)}
+.fn-flow .fn-stepper-item::before{background:rgba(255,255,255,.16)}
+.fn-flow .fn-stepper-item.is-done::before,.fn-flow .fn-stepper-item.is-on::before{background:#2f6bff}
+.fn-flow .fn-stepper-item .dot{border-color:rgba(255,255,255,.24);background:#121b34;color:rgba(255,255,255,.78)}
+.fn-flow .fn-stepper-item:hover .dot{border-color:#8fb0ff}
+.fn-flow .fn-stepper-item.is-done .dot{border-color:#2f6bff;background:#2f6bff;color:#fff}
+.fn-flow .fn-stepper-item.is-on .dot{border-color:#fff;background:#fff;color:#1e56e0;box-shadow:0 0 0 4px rgba(47,107,255,.45)}
+.fn-flow .fn-stepper-item.is-on .name{color:#fff}
+.fn-flow .fn-stepper-item:focus-visible .dot{outline-color:#8fb0ff}
+
+.fn-top{position:relative;overflow:hidden;padding:clamp(36px,6vh,64px) clamp(16px,3vw,32px) 132px;background:#0c1326;color:#fff}
+.fn-top::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 480px at 85% 0%,rgba(47,107,255,.34),transparent 62%),radial-gradient(620px 400px at 4% 100%,rgba(124,58,237,.22),transparent 60%),linear-gradient(180deg,#10182f 0%,#0c1326 100%)}
+.fn-top>canvas.dots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.85}
+.fn-top>.fn-question{position:relative;z-index:1}
+.fn-flow .fn-kicker{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;font-size:13px;font-weight:600;color:rgba(255,255,255,.62)}
+.fn-kicker-pill{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:rgba(255,255,255,.05);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d5dae7}
+.fn-flow .fn-kicker b{color:#fff}
+.fn-top .fn-question h1{margin-top:18px;color:#fff}
+.fn-top .fn-question h1 .g{background:linear-gradient(100deg,#8fb0ff 0%,#b79bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fn-top .fn-lead{color:#d5dae7;text-wrap:balance}
+.fn-top .fn-ivyline{margin-top:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#e6e9f2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+.fn-flow .fn-stage{justify-content:flex-start;gap:0;max-width:none;padding:0 clamp(10px,3vw,32px) 64px}
+.fn-sheet{position:relative;z-index:2;width:100%;max-width:840px;margin:-96px auto 0;padding:32px;border-radius:24px;background:#fff;box-shadow:0 30px 60px -44px rgba(14,21,38,.45)}
+.fn-sheet:has(>.fn-grid.has-aside){max-width:1160px}
+.c.funnel .fn-flow .fn-grid{grid-template-columns:minmax(0,1fr)}
+.c.funnel .fn-flow .fn-grid.has-aside{grid-template-columns:minmax(0,1fr) 300px}
+.c.funnel .fn-sheet .fn-block{padding:24px;border:1px solid rgba(14,21,38,.09);border-radius:20px;box-shadow:none}
+.c.funnel .fn-sheet .fn-sidecard,.c.funnel .fn-sheet .fn-preview{border:0;border-radius:20px;background:#f6f7fb;box-shadow:none}
+.c.funnel .fn-sheet .fn-preview-body{padding:16px 18px 18px}
+.c.funnel .fn-sheet .fn-resume{border:1px solid rgba(47,107,255,.25);background:#eef3ff;box-shadow:none}
+.c.funnel .fn-sheet .fn-option{border-radius:16px}
+.c.funnel .fn-flow .fn-nav{margin-top:4px;padding-top:24px;border-top:1px solid rgba(14,21,38,.08)}
+.c.funnel .fn-flow .fn-nav .d-btn{min-height:50px;padding-inline:24px}
+
+/* Verplicht of optioneel: een kleine pil naast de titel van de kaart. */
+.fn-need{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:99px;background:#eef3ff;font-size:11.5px;font-weight:800;color:#1e56e0;white-space:nowrap}
+.fn-need.is-optional{background:#f1f3f9;color:#5c6577}
+.fn-need.is-auto{background:#e8f6ef;color:#177249}
+
+/* De verkoopvormen: pictogram, naam en uitleg; het tarief één keer eronder. */
+.fn-feeline{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13.5px;color:#4d5566}
+.fn-feeline b{color:#0e1526}
+.fn-block .d-lead b.tabular{white-space:nowrap}
+
+/* De bijzaken bij de foto's met hun naam erbij, niet alleen een pictogram. */
+.fn-drop-extra{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.fn-drop-extra>span{flex:1 1 100%;font-size:13px;color:#5c6577}
+.fn-extra-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid rgba(14,21,38,.14);border-radius:99px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#0e1526;cursor:pointer;transition:border-color .2s}
+.fn-extra-btn:hover,.fn-extra-btn:focus-within{border-color:#2f6bff}
+.fn-extra-btn svg{color:#1e56e0}
+
+@media (max-width:1100px){
+  .c.funnel .fn-flow .fn-grid.has-aside{grid-template-columns:minmax(0,1fr)}
+  .fn-sheet:has(>.fn-grid.has-aside){max-width:840px}
+}
+@media (max-width:760px){
+  .fn-top{padding:28px 16px 92px}
+  .fn-sheet{margin-top:-64px;padding:18px 14px;border-radius:20px}
+  .c.funnel .fn-sheet .fn-block{padding:18px 16px;border-radius:16px}
+  .fn-flow .fn-kicker{gap:6px 10px}
+}

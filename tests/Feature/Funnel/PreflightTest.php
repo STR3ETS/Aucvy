@@ -56,7 +56,7 @@ it('keurt een compleet concept goed en noemt elk punt', function () {
         ->toBe(['title', 'category', 'forbidden', 'photos', 'condition', 'description', 'pricing', 'price_order', 'ownership', 'unit', 'warranty', 'documents_authentic', 'confirmed', 'permission']);
 });
 
-it('eist een eigendomsverklaring of een eigendomsbewijs', function () {
+it('eist altijd de eigendomsverklaring, ook met een factuur of eigendomsbewijs', function () {
     $seller = User::factory()->verified()->business()->create();
     $lot = readyDraft($seller, ['draft_meta' => ['sale_type' => 'auction', 'start_price_cents' => 250_000, 'warranty' => 'none', 'documents_authentic' => true]]);
 
@@ -68,8 +68,13 @@ it('eist een eigendomsverklaring of een eigendomsbewijs', function () {
 
     expect(fn () => app(PublishLot::class)->handle($lot, $seller))->toThrow(ValidationException::class);
 
-    // Een factuur als document geldt ook als bewijs.
+    // Een factuur of eigendomsbewijs vervangt de verklaring niet.
     LotDocument::factory()->create(['lot_id' => $lot->id, 'kind' => DocumentKind::Invoice]);
+    LotDocument::factory()->create(['lot_id' => $lot->id, 'kind' => DocumentKind::Ownership]);
+
+    expect(app(Preflight::class)->for($lot->fresh(), $seller)['blocking'])->toBe(['ownership']);
+
+    $lot->update(['draft_meta' => [...$lot->draft_meta, 'ownership_declared' => true]]);
 
     expect(app(Preflight::class)->for($lot->fresh(), $seller)['ok'])->toBeTrue();
 });

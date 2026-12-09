@@ -34,6 +34,7 @@ class Company extends Model
             'ubo_declared_at' => 'datetime',
             'plan' => CompanyPlan::class,
             'fee_percentage' => 'decimal:2',
+            'fee_tier_percentage' => 'decimal:2',
         ];
     }
 

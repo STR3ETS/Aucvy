@@ -25,7 +25,7 @@ it('toont de organisatie met pakket en verificatie en laat de beheerder gegevens
         ->assertOk()
         ->assertSee('Oude Naam BV')
         ->assertSee('Start')
-        ->assertSee('7,5%')
+        ->assertSee('15%')
         ->assertSee('Nog niet geverifieerd')
         ->assertSee('Nog geen rekening');
 

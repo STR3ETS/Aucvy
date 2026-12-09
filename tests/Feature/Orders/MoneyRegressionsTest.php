@@ -146,9 +146,10 @@ it('weigert prijzen die elkaar tegenspreken bij het publiceren', function () {
         expect($exception->errors())->toHaveKey('buy_now_price_cents');
     }
 
+    // Een afslag kent geen reserveprijs (de bodem is de ondergrens); wat elkaar daar kan tegenspreken is een bodem boven de start.
     try {
-        app(PublishLot::class)->handle($draft(['sale_type' => 'dutch', 'dutch_start_cents' => 100_000, 'dutch_floor_cents' => 40_000, 'dutch_step_cents' => 5_000, 'dutch_interval_s' => 3600, 'reserve_price_cents' => 60_000]), $seller);
-        $this->fail('Een bodem onder de reserve had geweigerd moeten worden.');
+        app(PublishLot::class)->handle($draft(['sale_type' => 'dutch', 'dutch_start_cents' => 100_000, 'dutch_floor_cents' => 120_000, 'dutch_step_cents' => 5_000, 'dutch_interval_s' => 3600]), $seller);
+        $this->fail('Een bodem boven de startprijs had geweigerd moeten worden.');
     } catch (ValidationException $exception) {
         expect($exception->errors())->toHaveKey('dutch');
     }

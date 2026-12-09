@@ -64,14 +64,19 @@ it('toont rechts in de kop een lopende kavel met het laatste bod', function () {
         ->assertSee('class="d-floats d-home-floats"', escape: false)
         ->assertSee('<span class="d-fc-t is-clamp">Minigraafmachine Kubota KX019-4</span>', escape: false)
         ->assertSee('Nieuw bod,')
-        ->assertDontSee('d-home-hero-photo', escape: false);
+        // De belangrijkste belofte staat er als eigen kaart naast.
+        ->assertSee('€ 0 <small>opgeld</small>', escape: false)
+        ->assertDontSee('<span class="d-fc-pill">Voorbeeld</span>', escape: false);
 });
 
-it('valt terug op de foto als er niets loopt', function () {
+it('toont zonder lopende kavel een voorbeeld, met dezelfde kaart over het opgeld', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('d-home-hero-photo', escape: false)
-        ->assertDontSee('d-home-floats', escape: false);
+        ->assertSee('class="d-floats d-home-floats"', escape: false)
+        ->assertSee('<span class="d-fc-pill">Voorbeeld</span>', escape: false)
+        ->assertSee('€ 0 <small>opgeld</small>', escape: false)
+        ->assertSee('Er komt geen percentage bovenop je bod.')
+        ->assertSee('Geverifieerde verkopers');
 });
 
 /*

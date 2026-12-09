@@ -26,3 +26,14 @@ it('verandert mee met de config - tekst en code kunnen niet uiteenlopen', functi
 it('claimt nergens escrow', function () {
     $this->get('/zekerheid')->assertDontSee('escrow');
 });
+
+it('staat in de stijl van de home: tegels met bewijs in het vel, de geschilroute als tijdlijn en de vragen met Ivy', function () {
+    $this->get('/zekerheid')
+        ->assertOk()
+        ->assertSee('class="d-lots-sheet d-zk-sheet"', escape: false)
+        ->assertSee('class="d-sure-tile is-dark is-wide"', escape: false)
+        ->assertSee('class="d-facts-line is-text"', escape: false)
+        ->assertSee('Uitkomst met motivering')
+        ->assertSee('Staat je vraag er niet bij?')
+        ->assertSee('name="zekerheid-faq"', escape: false);
+});

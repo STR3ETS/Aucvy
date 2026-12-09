@@ -226,10 +226,14 @@
                         <div style="min-width:0">
                             <div class="d-titleline">
                                 <h2 id="staffel" class="d-h2">Je succesfee</h2>
-                                <x-dashboard.help text="Hoe meer je via Aucvy verkoopt, hoe lager je fee. Het tarief ligt vast op het moment van verkoop en wordt nooit achteraf verrekend." />
+                                <x-dashboard.help text="Hoe meer je via Aucvy verkoopt, hoe lager je fee. Gaat je omzet over een grens, dan zakt je tarief direct. Op 1 januari zetten we het op de trede die je omzet van het afgelopen jaar draagt. Het tarief ligt vast op het moment van verkoop en wordt nooit achteraf verrekend." />
                             </div>
                             <p class="d-lead" style="margin:8px 0 0">
-                                Je betaalt nu <b>{{ $percent($feePercentage) }}</b>, op basis van <b>{{ $whole($tier['revenue_cents']) }}</b> omzet op Aucvy in de laatste twaalf maanden.
+                                @if ($tier['held'] ?? false)
+                                    Je betaalt nu <b>{{ $percent($feePercentage) }}</b>. Dat tarief houd je tot 1 januari; je omzet op Aucvy in de laatste twaalf maanden is <b>{{ $whole($tier['revenue_cents']) }}</b>.
+                                @else
+                                    Je betaalt nu <b>{{ $percent($feePercentage) }}</b>, op basis van <b>{{ $whole($tier['revenue_cents']) }}</b> omzet op Aucvy in de laatste twaalf maanden.
+                                @endif
                                 @if ($tier['next'])
                                     Nog <b>{{ $whole($tier['next']['remaining_cents']) }}</b> tot {{ $percent($tier['next']['percent']) }}.
                                 @else

@@ -6,7 +6,6 @@ namespace App\Lots;
 
 use App\Compliance\Permission;
 use App\Compliance\PermissionEngine;
-use App\Enums\DocumentKind;
 use App\Enums\MediaType;
 use App\Enums\SaleType;
 use App\Models\Lot;
@@ -37,6 +36,7 @@ final class Preflight
     {
         $lot->loadMissing(['media', 'documents', 'category.parent']);
         $meta = $lot->draft_meta ?? [];
+        $prices = SaleType::tryFrom((string) ($meta['sale_type'] ?? ''))?->ownPricesOnly($meta) ?? $meta;
         $unconfirmed = Provenance::unconfirmed($lot);
 
         $checks = [
@@ -46,9 +46,12 @@ final class Preflight
             $this->check('photos', $lot->media->where('type', MediaType::Image)->isNotEmpty()),
             $this->check('condition', $lot->condition !== null, blocking: false),
             $this->check('description', mb_strlen(trim((string) $lot->description)) >= 40, blocking: false),
-            $this->check('pricing', $this->pricingComplete($meta)),
-            $this->check('price_order', $this->priceOrderValid($meta)),
-            $this->check('ownership', $this->ownershipShown($lot, $meta)),
+            $this->check('pricing', $this->pricingComplete($prices)),
+            $this->check('price_order', $this->priceOrderValid($prices)),
+            // Eigendom: altijd de verklaring zelf (eigenaar of gemachtigd, niet
+            // gestolen, niet verpand). Een eigendomsbewijs of factuur vervangt
+            // die niet, want een document zegt niets over diefstal of pand.
+            $this->check('ownership', ($meta['ownership_declared'] ?? false) === true),
             // De publicatiecriteria van Raph (2 november 2026): hoeveelheid
             // met eenheid, een garantieverklaring, en de echtheid van
             // aangeleverde documenten aangevinkt.
@@ -113,23 +116,6 @@ final class Preflight
 
         return in_array($lot->category->slug, $forbidden, true)
             || in_array($lot->category->parent?->slug, $forbidden, true);
-    }
-
-    /**
-     * Eigendom: de verklaring van de verkoper, of een eigendomsbewijs of
-     * factuur als document.
-     *
-     * @param  array<string, mixed>  $meta
-     */
-    private function ownershipShown(Lot $lot, array $meta): bool
-    {
-        if (($meta['ownership_declared'] ?? false) === true) {
-            return true;
-        }
-
-        return $lot->documents
-            ->whereIn('kind', [DocumentKind::Ownership, DocumentKind::Invoice])
-            ->isNotEmpty();
     }
 
     /**

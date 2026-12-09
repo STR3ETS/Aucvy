@@ -50,14 +50,19 @@ final class GoLive
 
             $meta = $locked->draft_meta ?? [];
             $saleType = SaleType::tryFrom((string) ($meta['sale_type'] ?? '')) ?? SaleType::Auction;
+            $meta = $saleType->ownPricesOnly($meta);
 
             // Zit de kavel in een gepubliceerde veiling, dan geeft die de sluittijd
-            // (Auction Studio); anders geldt de gekozen looptijd vanaf nu.
-            $durationDays = (int) ($meta['duration_days'] ?? 7);
+            // (Auction Studio); anders geldt de gekozen looptijd vanaf nu, nooit
+            // korter dan het minimum voor één object of een partij.
+            $durationDays = Duration::daysFor(
+                isset($meta['duration_days']) ? (int) $meta['duration_days'] : null,
+                isset($meta['scope']) ? (string) $meta['scope'] : null,
+            );
             $closing = SaleStudio::closingFor($locked);
             $endsAt = $closing !== null && $closing->isFuture()
                 ? $closing
-                : CarbonImmutable::now()->addDays(max(1, min(30, $durationDays)));
+                : CarbonImmutable::now()->addDays($durationDays);
 
             $auction = Auction::create([
                 'lot_id' => $locked->id,

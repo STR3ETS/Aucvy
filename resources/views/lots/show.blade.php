@@ -99,18 +99,12 @@
         dan de teller ernaast (hfst. 11). De opbouw is die van het ontwerp van
         november: links foto's en inhoud, rechts de biedkaart.
     --}}
-    <div @if ($state) x-data="auction({{ Js::from($state) }})" @endif
+    {{-- Het witte vel over de kop, zoals op de home en Veilingen. --}}
+    <div class="d-lots-sheet d-lotsheet"
+         @if ($state) x-data="auction({{ Js::from($state) }})" @endif
          data-lot-nav
          @if ($nextLot) data-next="{{ route('lots.show', $nextLot) }}" @endif
          @if ($previousLot) data-prev="{{ route('lots.show', $previousLot) }}" @endif>
-
-        @if ($nextLot || $previousLot)
-            <p class="-mt-2 hidden items-center justify-end gap-1 text-xs text-aj-muted lg:flex" aria-hidden="true">
-                Blader
-                <kbd class="rounded-aj-sm border border-aj-border-strong bg-aj-surface px-1.5 py-0.5 font-sans font-bold"><x-v4.icon name="arrow-left" :size="11" stroke="2.6" /></kbd>
-                <kbd class="rounded-aj-sm border border-aj-border-strong bg-aj-surface px-1.5 py-0.5 font-sans font-bold"><x-v4.icon name="arrow-right" :size="11" stroke="2.6" /></kbd>
-            </p>
-        @endif
 
         {{-- Prijswijzigingen worden voorgelezen, afgeknepen tot één melding per drie seconden (hfst. 11). --}}
         <div aria-live="polite" class="sr-only" x-text="announcement"></div>
@@ -119,18 +113,195 @@
             @include('lots.partials.shared-banner', ['lot' => $lot, 'share' => $share])
         @endif
 
-        {{-- Op mobiel: foto's eerst, dan pas prijs en bod (hfst. 12). Op desktop staat de biedkaart rechts. --}}
-        <div class="mt-4 grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
+        {{--
+            Op mobiel: foto's, dan meteen prijs en bod, dan pas de inhoud (hfst. 12).
+            Op desktop staat de biedkaart rechts naast beide en schuift mee.
+        --}}
+        <div class="d-lotgrid">
 
-            <div class="d-stack" style="gap:20px">
+            <div class="d-lotgrid-media">
                 @if ($liveSession ?? null)
                     @include('lots.partials.live-viewer', ['lot' => $lot, 'session' => $liveSession])
                 @endif
 
                 <x-lot.media-gallery :lot="$lot" :status="$galleryStatus" :watching="$interest['now'] ?? 0" />
+            </div>
 
-                <x-lot.seller-card :lot="$lot" :stats="$sellerStats" />
+            {{-- Zijkolom ---------------------------------------------------- --}}
+            {{-- z-10: het deelmenu onderaan valt anders onder de vergelijkbare kavels eronder. --}}
+            <aside class="d-lotgrid-side d-stack relative z-10">
+                @if ($state === null)
+                    @if ($lot->status === \App\Enums\LotStatus::Sold)
+                        <x-ui.empty-state
+                            :title="\App\Support\PlatformFacts::publicSoldPrices() && $lot->order ? 'Verkocht voor '.Money::format($lot->order->hammer_cents) : 'Deze kavel is verkocht'"
+                            :body="\App\Support\PlatformFacts::publicSoldPrices() && $lot->order ? 'Aan '.($lot->order->buyer?->publicName() ?? 'een koper').'. Bekijk vergelijkbare kavels hieronder of blader verder.' : 'De verkoop is afgerond. Bekijk vergelijkbare kavels hieronder of blader verder.'">
+                            <x-slot:action>
+                                <x-ui.button :href="route('lots.index')">Naar de veilingen</x-ui.button>
+                            </x-slot:action>
+                        </x-ui.empty-state>
+                    @else
+                        <x-ui.empty-state
+                            title="Deze kavel loopt nog niet"
+                            body="Er is nog geen verkooproute gekoppeld." />
+                    @endif
+                @else
+                    {{-- Eén verkoopvorm tegelijk (hfst. 12). In de kaart: de interesse als pictogrammen en de kosten als één ingeklapte regel. --}}
+                    @if ($lot->sale_type === SaleType::Dutch)
+                        <x-auction.dutch-panel>
+                            @include('lots.partials.interest', ['lot' => $lot, 'interest' => $interest])
+                            <x-lot.cost-breakdown id="kosten" fold inclusive :costs="$costs" title="Jij betaalt nu" :note="__('money.notes.estimate')" transport-note="Vanaf-tarief - bereken je postcode bij transport" />
+                        </x-auction.dutch-panel>
+                    @elseif ($lot->sale_type === SaleType::BuyNow)
+                        <x-auction.buy-now-hero>
+                            @include('lots.partials.interest', ['lot' => $lot, 'interest' => $interest])
+                            <x-lot.cost-breakdown id="kosten" fold inclusive :costs="$costs" :note="__('money.notes.estimate')" transport-note="Vanaf-tarief - bereken je postcode bij transport" />
+                        </x-auction.buy-now-hero>
+                    @else
+                        <x-auction.bid-panel :auction="$auction">
+                            @include('lots.partials.interest', ['lot' => $lot, 'interest' => $interest])
 
+                            {{-- De kosten bij dit bod, ingeklapt tot het totaal, met het vanaf-tarief voor transport; na een postcode komt de verse opbouw ervoor in de plaats (hfst. 13.3). --}}
+                            <div x-data="{ liveCosts: null }" @shipping-quoted.window="liveCosts = $event.detail">
+                                <template x-if="! liveCosts">
+                                    <x-lot.cost-breakdown id="kosten" fold inclusive :costs="$costs" title="Jij betaalt bij dit bod" :note="__('money.notes.estimate')" transport-note="Vanaf-tarief - bereken je postcode bij transport" />
+                                </template>
+                                <template x-if="liveCosts">
+                                    <details id="kosten" class="d-costfold" open>
+                                        <summary>
+                                            <span>Jij betaalt bij dit bod</span>
+                                            <strong class="tabular" x-text="liveCosts.total_formatted"></strong>
+                                            <x-v4.icon name="chevron-down" :size="16" stroke="2.2" />
+                                        </summary>
+                                        <div class="d-costs">
+                                            <template x-for="line in liveCosts.inclusive_lines" :key="line.key">
+                                                <div class="d-row">
+                                                    <span><span x-text="line.label"></span><template x-if="line.note"><small x-text="line.note"></small></template></span>
+                                                    <strong x-text="line.formatted"></strong>
+                                                </div>
+                                            </template>
+                                            <div class="d-row is-total"><span>Jij betaalt<template x-if="liveCosts.vat_cents > 0"><small x-text="'waarvan ' + liveCosts.vat_formatted + ' btw'"></small></template></span><strong x-text="liveCosts.total_formatted"></strong></div>
+                                        </div>
+                                        <p class="d-hint" style="margin-top:8px">Met jouw transportindicatie - definitief na bevestiging.</p>
+                                    </details>
+                                </template>
+                            </div>
+
+                            {{-- Een veiling kan daarnaast een koop-direct-prijs hebben; die vervalt zodra er overheen geboden is. Onder het bieden, zodat dat bij elkaar blijft. --}}
+                            @if ($auction->buy_now_price_cents !== null)
+                                <x-slot:after>
+                                    <x-auction.buy-now-panel />
+                                </x-slot:after>
+                            @endif
+                        </x-auction.bid-panel>
+
+                        {{-- Ivy naast het biedpaneel (Ivy-briefing hfst. 9): het niveau per kavel (K4). --}}
+                        @if (\App\Ivy\Chat\IvyFlags::on('ivy.enabled'))
+                            @auth
+                                @if (! $lot->isManagedBy(auth()->user()) && ! $auction->isClosed())
+                                    @php $ivyMode = \App\Models\IvyLotMode::for(auth()->user(), $lot); $ivyModeRow = \App\Models\IvyLotMode::query()->where('user_id', auth()->id())->where('lot_id', $lot->id)->whereNull('ended_at')->first(); @endphp
+                                    <div class="d-side-card" x-data="{ open: false, mode: @js($ivyMode) }">
+                                        <button type="button" class="d-link" style="text-align:left" @click="open = !open" :aria-expanded="open">Hoeveel mag Ivy doen? <span class="d-muted">Nu: {{ __('ivy.modes.'.$ivyMode) }}{{ $ivyModeRow?->limit_cents ? ' tot '.Money::format($ivyModeRow->limit_cents) : '' }}</span></button>
+                                        <form method="POST" action="{{ route('ivy.lot-mode', $lot) }}" x-show="open" x-cloak class="d-stack-tight text-sm">
+                                            @csrf
+                                            <label class="flex items-start gap-2"><input type="radio" name="mode" value="notify" x-model="mode" class="mt-1"> <span><span class="font-bold">Zelf bieden</span><span class="block text-xs text-aj-muted">Ivy helpt alleen met informatie en meldt wat er speelt.</span></span></label>
+                                            <label class="flex items-start gap-2"><input type="radio" name="mode" value="ask" x-model="mode" class="mt-1"> <span><span class="font-bold">Ivy waarschuwt mij</span><span class="block text-xs text-aj-muted">Bij elk moment zet ze een voorstel klaar en vraagt wat je wilt.</span></span></label>
+                                            @if (\App\Ivy\Chat\IvyFlags::on('ivy.proposals'))
+                                                <label class="flex items-start gap-2"><input type="radio" name="mode" value="auto" x-model="mode" class="mt-1"> <span><span class="font-bold">Automatisch tot mijn limiet</span><span class="block text-xs text-aj-muted">Via het bestaande autobod; boven je limiet biedt ze nooit. Je bevestigt het mandaat eerst.</span></span></label>
+                                                <div x-show="mode === 'auto'" x-cloak class="flex items-center gap-2 pl-6"><span class="text-xs">Limiet €</span><input type="number" name="limit" min="1" step="1" inputmode="numeric" class="d-input" style="width:130px;margin:0"></div>
+                                            @endif
+                                            <button type="submit" class="d-btn d-btn-sm d-btn-sq" style="align-self:flex-start">Opslaan</button>
+                                            @error('limit')<p class="d-hint is-warn">{{ $message }}</p>@enderror
+                                        </form>
+                                    </div>
+                                @endif
+                            @endauth
+                        @endif
+                    @endif
+
+                    {{-- Volgen, delen en meldingen: ronde pictogramknoppen onder de koopkaart, met de naam bij aanwijzen. --}}
+                    <div class="d-lotactions"
+                         x-data="{
+                            watching: {{ $isWatching ? 'true' : 'false' }},
+                            busy: false,
+                            async toggle() {
+                                if (this.busy) return;
+                                this.busy = true;
+                                try {
+                                    const response = await fetch('/api/lots/{{ $lot->id }}/watch', {
+                                        method: this.watching ? 'DELETE' : 'POST',
+                                        headers: {
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content ?? '',
+                                            'Accept': 'application/json',
+                                        },
+                                    });
+                                    if (response.ok) {
+                                        this.watching = ! this.watching;
+                                    }
+                                } catch (error) {
+                                    // Geen verbinding: de knop blijft bruikbaar.
+                                }
+                                this.busy = false;
+                            },
+                         }">
+                        @auth
+                            <button type="button" class="d-iconbtn" :class="watching && 'is-on'" @click="toggle()" :aria-pressed="watching"
+                                    :data-tip="watching ? 'Je volgt deze kavel' : 'Volgen'" data-tip="Volgen" aria-label="Deze kavel volgen">
+                                <svg width="17" height="17" viewBox="0 0 20 20" :fill="watching ? 'currentColor' : 'none'"
+                                     stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M10 17s-6.5-4.1-6.5-8.6a3.6 3.6 0 0 1 6.5-2.1 3.6 3.6 0 0 1 6.5 2.1C16.5 12.9 10 17 10 17Z"/>
+                                </svg>
+                            </button>
+                        @endauth
+                        @guest
+                            <a href="{{ route('login') }}" class="d-iconbtn" data-tip="Volgen" aria-label="Log in om deze kavel te volgen">
+                                <x-v4.icon name="heart" :size="17" stroke="2" />
+                            </a>
+                        @endguest
+
+                        @include('lots.partials.share-menu', ['lot' => $lot, 'ownShares' => $ownShares ?? collect(), 'compact' => true])
+
+                        {{-- Web push (hfst. 14): "overboden" hoort binnen twee seconden op je scherm, ook met de site dicht. --}}
+                        @auth
+                            <button type="button" class="d-iconbtn" x-data="pushToggle"
+                                    x-show="supported && ! denied" x-cloak
+                                    :disabled="busy" @click="toggle()"
+                                    :aria-pressed="enabled" :class="enabled && 'is-on'"
+                                    :data-tip="enabled ? 'Meldingen staan aan' : 'Melding bij overboden'"
+                                    aria-label="Meldingen op dit apparaat">
+                                <x-v4.icon name="bell" :size="17" stroke="2" />
+                            </button>
+                        @endauth
+
+                        @if ($nextLot || $previousLot)
+                            <span class="d-lotactions-browse" aria-hidden="true">
+                                Blader
+                                <kbd><x-v4.icon name="arrow-left" :size="11" stroke="2.6" /></kbd>
+                                <kbd><x-v4.icon name="arrow-right" :size="11" stroke="2.6" /></kbd>
+                            </span>
+                        @endif
+                    </div>
+
+                    @auth
+                        @if ($lot->seller_id === auth()->id())
+                            {{-- Eigenaar: delen met herkomst per kanaal (briefing stap 10) en snel naar bewerken. --}}
+                            <div class="d-side-card">
+                                <h3>Jouw kavel delen</h3>
+                                <p class="d-note">Elke link heeft een eigen herkomst, zodat je ziet wat werkt.</p>
+                                <x-lots.share :lot="$lot" compact />
+                                @unless ($lot->viewing_available)
+                                    <a href="{{ route('dashboard.lots.edit', $lot) }}" class="d-btn d-btn-secondary d-btn-wide d-btn-sq">Kavel bewerken</a>
+                                @endunless
+                            </div>
+                        @endif
+                    @endauth
+
+                    @if ($lot->sale_type === SaleType::Auction && ! $auction->isClosed() && config('aucvy.ai.enabled'))
+                        <x-auction.ivy-advice :lot="$lot" />
+                    @endif
+                @endif
+            </aside>
+
+            <div class="d-lotgrid-main">
                 {{-- Ivy insight: waarde-indicatie, interesse en documentatie in één zin, en drie vragen die het gesprek openen. --}}
                 @php
                     $insightParts = [];
@@ -279,15 +450,31 @@
                 @endif
                 </section>
 
-                @include('lots.partials.ask-answers', ['lot' => $lot])
+                {{--
+                    Alles over contact met de verkoper bij elkaar: wie het is, wat hij al
+                    beantwoordde, en daaronder de vraag (breed) naast bezichtiging en
+                    transport (onder elkaar), zodat de kaarten even hoog uitkomen.
+                --}}
+                @php
+                    $mayAsk = ! (auth()->check() && $lot->isManagedBy(auth()->user()));
+                    $hasLogistics = $lot->viewing_available || $lot->transport_from_cents !== null;
+                @endphp
+                <section class="d-lotcontact" aria-label="Contact met de verkoper">
+                    <x-lot.seller-card :lot="$lot" :stats="$sellerStats" />
 
-                {{-- Vragen, bezichtiging en transport: naast elkaar onder de inhoud, niet meer als losse kaarten in de zijkolom. --}}
-                @if ($state !== null)
-                    <div class="d-lotside-grid">
-                        @include('lots.partials.ask', ['lot' => $lot])
-                        @include('lots.partials.viewing-and-transport', ['lot' => $lot])
-                    </div>
-                @endif
+                    @include('lots.partials.ask-answers', ['lot' => $lot])
+
+                    @if ($state !== null && ($mayAsk || $hasLogistics))
+                        <div @class(['d-lotcontact-grid', 'has-side' => $mayAsk && $hasLogistics])>
+                            @include('lots.partials.ask', ['lot' => $lot])
+                            @if ($hasLogistics)
+                                <div class="d-lotcontact-side">
+                                    @include('lots.partials.viewing-and-transport', ['lot' => $lot])
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                </section>
 
                 {{-- Wat vaststaat bij deze kavel: één rustige regel. --}}
                 <section class="d-trustline" aria-label="Vertrouwen">
@@ -300,180 +487,18 @@
                 </section>
             </div>
 
-            {{-- Zijkolom ---------------------------------------------------- --}}
-            <aside class="d-stack lg:sticky lg:top-4">
-                @if ($state === null)
-                    @if ($lot->status === \App\Enums\LotStatus::Sold)
-                        <x-ui.empty-state
-                            :title="\App\Support\PlatformFacts::publicSoldPrices() && $lot->order ? 'Verkocht voor '.Money::format($lot->order->hammer_cents) : 'Deze kavel is verkocht'"
-                            :body="\App\Support\PlatformFacts::publicSoldPrices() && $lot->order ? 'Aan '.($lot->order->buyer?->publicName() ?? 'een koper').'. Bekijk vergelijkbare kavels hieronder of blader verder.' : 'De verkoop is afgerond. Bekijk vergelijkbare kavels hieronder of blader verder.'">
-                            <x-slot:action>
-                                <x-ui.button :href="route('lots.index')">Naar de veilingen</x-ui.button>
-                            </x-slot:action>
-                        </x-ui.empty-state>
-                    @else
-                        <x-ui.empty-state
-                            title="Deze kavel loopt nog niet"
-                            body="Er is nog geen verkooproute gekoppeld." />
-                    @endif
-                @else
-                    {{-- Eén verkoopvorm tegelijk (hfst. 12). In de kaart: de interesse als pictogrammen en de kosten als één ingeklapte regel. --}}
-                    @if ($lot->sale_type === SaleType::Dutch)
-                        <x-auction.dutch-panel>
-                            @include('lots.partials.interest', ['lot' => $lot, 'interest' => $interest])
-                            <x-lot.cost-breakdown id="kosten" fold :costs="$costs" title="Jij betaalt nu" :note="__('money.notes.estimate')" transport-note="Vanaf-tarief - bereken je postcode bij transport" />
-                        </x-auction.dutch-panel>
-                    @elseif ($lot->sale_type === SaleType::BuyNow)
-                        <x-auction.buy-now-hero>
-                            @include('lots.partials.interest', ['lot' => $lot, 'interest' => $interest])
-                            <x-lot.cost-breakdown id="kosten" fold :costs="$costs" :note="__('money.notes.estimate')" transport-note="Vanaf-tarief - bereken je postcode bij transport" />
-                        </x-auction.buy-now-hero>
-                    @else
-                        <x-auction.bid-panel :auction="$auction">
-                            @include('lots.partials.interest', ['lot' => $lot, 'interest' => $interest])
-
-                            {{-- De kosten bij dit bod, ingeklapt tot het totaal, met het vanaf-tarief voor transport; na een postcode komt de verse opbouw ervoor in de plaats (hfst. 13.3). --}}
-                            <div x-data="{ liveCosts: null }" @shipping-quoted.window="liveCosts = $event.detail">
-                                <template x-if="! liveCosts">
-                                    <x-lot.cost-breakdown id="kosten" fold :costs="$costs" title="Jij betaalt bij dit bod" :note="__('money.notes.estimate')" transport-note="Vanaf-tarief - bereken je postcode bij transport" />
-                                </template>
-                                <template x-if="liveCosts">
-                                    <details id="kosten" class="d-costfold" open>
-                                        <summary>
-                                            <span>Jij betaalt bij dit bod</span>
-                                            <strong class="tabular" x-text="liveCosts.total_formatted"></strong>
-                                            <x-v4.icon name="chevron-down" :size="16" stroke="2.2" />
-                                        </summary>
-                                        <div class="d-costs">
-                                            <template x-for="line in liveCosts.lines" :key="line.key">
-                                                <div class="d-row">
-                                                    <span><span x-text="line.label"></span><template x-if="line.note"><small x-text="line.note"></small></template></span>
-                                                    <strong x-text="line.formatted"></strong>
-                                                </div>
-                                            </template>
-                                            <div class="d-row is-total"><span>Jij betaalt</span><strong x-text="liveCosts.total_formatted"></strong></div>
-                                        </div>
-                                        <p class="d-hint" style="margin-top:8px">Met jouw transportindicatie - definitief na bevestiging.</p>
-                                    </details>
-                                </template>
-                            </div>
-
-                            {{-- Een veiling kan daarnaast een koop-direct-prijs hebben; die vervalt zodra er overheen geboden is. --}}
-                            @if ($auction->buy_now_price_cents !== null)
-                                <x-auction.buy-now-panel />
-                            @endif
-                        </x-auction.bid-panel>
-
-                        {{-- Ivy naast het biedpaneel (Ivy-briefing hfst. 9): het niveau per kavel (K4). --}}
-                        @if (\App\Ivy\Chat\IvyFlags::on('ivy.enabled'))
-                            @auth
-                                @if (! $lot->isManagedBy(auth()->user()) && ! $auction->isClosed())
-                                    @php $ivyMode = \App\Models\IvyLotMode::for(auth()->user(), $lot); $ivyModeRow = \App\Models\IvyLotMode::query()->where('user_id', auth()->id())->where('lot_id', $lot->id)->whereNull('ended_at')->first(); @endphp
-                                    <div class="d-side-card" x-data="{ open: false, mode: @js($ivyMode) }">
-                                        <button type="button" class="d-link" style="text-align:left" @click="open = !open" :aria-expanded="open">Hoeveel mag Ivy doen? <span class="d-muted">Nu: {{ __('ivy.modes.'.$ivyMode) }}{{ $ivyModeRow?->limit_cents ? ' tot '.Money::format($ivyModeRow->limit_cents) : '' }}</span></button>
-                                        <form method="POST" action="{{ route('ivy.lot-mode', $lot) }}" x-show="open" x-cloak class="d-stack-tight text-sm">
-                                            @csrf
-                                            <label class="flex items-start gap-2"><input type="radio" name="mode" value="notify" x-model="mode" class="mt-1"> <span><span class="font-bold">Zelf bieden</span><span class="block text-xs text-aj-muted">Ivy helpt alleen met informatie en meldt wat er speelt.</span></span></label>
-                                            <label class="flex items-start gap-2"><input type="radio" name="mode" value="ask" x-model="mode" class="mt-1"> <span><span class="font-bold">Ivy waarschuwt mij</span><span class="block text-xs text-aj-muted">Bij elk moment zet ze een voorstel klaar en vraagt wat je wilt.</span></span></label>
-                                            @if (\App\Ivy\Chat\IvyFlags::on('ivy.proposals'))
-                                                <label class="flex items-start gap-2"><input type="radio" name="mode" value="auto" x-model="mode" class="mt-1"> <span><span class="font-bold">Automatisch tot mijn limiet</span><span class="block text-xs text-aj-muted">Via het bestaande autobod; boven je limiet biedt ze nooit. Je bevestigt het mandaat eerst.</span></span></label>
-                                                <div x-show="mode === 'auto'" x-cloak class="flex items-center gap-2 pl-6"><span class="text-xs">Limiet €</span><input type="number" name="limit" min="1" step="1" inputmode="numeric" class="d-input" style="width:130px;margin:0"></div>
-                                            @endif
-                                            <button type="submit" class="d-btn d-btn-sm d-btn-sq" style="align-self:flex-start">Opslaan</button>
-                                            @error('limit')<p class="d-hint is-warn">{{ $message }}</p>@enderror
-                                        </form>
-                                    </div>
-                                @endif
-                            @endauth
-                        @endif
-                    @endif
-
-                    {{-- Volgen, delen en meldingen: ronde pictogramknoppen onder de koopkaart, met de naam bij aanwijzen. --}}
-                    <div class="d-lotactions"
-                         x-data="{
-                            watching: {{ $isWatching ? 'true' : 'false' }},
-                            busy: false,
-                            async toggle() {
-                                if (this.busy) return;
-                                this.busy = true;
-                                try {
-                                    const response = await fetch('/api/lots/{{ $lot->id }}/watch', {
-                                        method: this.watching ? 'DELETE' : 'POST',
-                                        headers: {
-                                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content ?? '',
-                                            'Accept': 'application/json',
-                                        },
-                                    });
-                                    if (response.ok) {
-                                        this.watching = ! this.watching;
-                                    }
-                                } catch (error) {
-                                    // Geen verbinding: de knop blijft bruikbaar.
-                                }
-                                this.busy = false;
-                            },
-                         }">
-                        @auth
-                            <button type="button" class="d-iconbtn" :class="watching && 'is-on'" @click="toggle()" :aria-pressed="watching"
-                                    :data-tip="watching ? 'Je volgt deze kavel' : 'Volgen'" data-tip="Volgen" aria-label="Deze kavel volgen">
-                                <svg width="17" height="17" viewBox="0 0 20 20" :fill="watching ? 'currentColor' : 'none'"
-                                     stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M10 17s-6.5-4.1-6.5-8.6a3.6 3.6 0 0 1 6.5-2.1 3.6 3.6 0 0 1 6.5 2.1C16.5 12.9 10 17 10 17Z"/>
-                                </svg>
-                            </button>
-                        @endauth
-                        @guest
-                            <a href="{{ route('login') }}" class="d-iconbtn" data-tip="Volgen" aria-label="Log in om deze kavel te volgen">
-                                <x-v4.icon name="heart" :size="17" stroke="2" />
-                            </a>
-                        @endguest
-
-                        @include('lots.partials.share-menu', ['lot' => $lot, 'ownShares' => $ownShares ?? collect(), 'compact' => true])
-
-                        {{-- Web push (hfst. 14): "overboden" hoort binnen twee seconden op je scherm, ook met de site dicht. --}}
-                        @auth
-                            <button type="button" class="d-iconbtn" x-data="pushToggle"
-                                    x-show="supported && ! denied" x-cloak
-                                    :disabled="busy" @click="toggle()"
-                                    :aria-pressed="enabled" :class="enabled && 'is-on'"
-                                    :data-tip="enabled ? 'Meldingen staan aan' : 'Melding bij overboden'"
-                                    aria-label="Meldingen op dit apparaat">
-                                <x-v4.icon name="bell" :size="17" stroke="2" />
-                            </button>
-                        @endauth
-                    </div>
-
-                    @auth
-                        @if ($lot->seller_id === auth()->id())
-                            {{-- Eigenaar: delen met herkomst per kanaal (briefing stap 10) en snel naar bewerken. --}}
-                            <div class="d-side-card">
-                                <h3>Jouw kavel delen</h3>
-                                <p class="d-note">Elke link heeft een eigen herkomst, zodat je ziet wat werkt.</p>
-                                <x-lots.share :lot="$lot" compact />
-                                @unless ($lot->viewing_available)
-                                    <a href="{{ route('dashboard.lots.edit', $lot) }}" class="d-btn d-btn-secondary d-btn-wide d-btn-sq">Kavel bewerken</a>
-                                @endunless
-                            </div>
-                        @endif
-                    @endauth
-
-                    @if ($lot->sale_type === SaleType::Auction && ! $auction->isClosed() && config('aucvy.ai.enabled'))
-                        <x-auction.ivy-advice :lot="$lot" />
-                    @endif
-                @endif
-            </aside>
         </div>
-
-        {{-- Vergelijkbare kavels: dezelfde kaart als op de veilingenpagina. --}}
-        @if ($similarLots->isNotEmpty())
-            <section id="vergelijkbaar" class="mt-12" aria-label="Vergelijkbare kavels">
-                <h2 style="margin:0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.01em">Vergelijkbare kavels</h2>
-                <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    @foreach ($similarLots as $similarLot)
-                        <x-lot.card :lot="$similarLot" />
-                    @endforeach
-                </div>
-            </section>
-        @endif
     </div>
+
+    {{-- Vergelijkbare kavels: dezelfde kaart als op de veilingenpagina, onder het vel. --}}
+    @if ($similarLots->isNotEmpty())
+        <section id="vergelijkbaar" class="d-lotsimilar" aria-labelledby="vergelijkbaar-kop">
+            <h2 id="vergelijkbaar-kop">Vergelijkbare kavels</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($similarLots as $similarLot)
+                    <x-lot.card :lot="$similarLot" />
+                @endforeach
+            </div>
+        </section>
+    @endif
 </x-layouts.public>

@@ -78,7 +78,7 @@ final class ContextBuilder
         $deposits = collect($facts['deposit_tiers'])->map(fn (array $tier) => 'boven '.Money::format((int) $tier['above_cents']).' borg '.Money::format((int) $tier['deposit_cents']))->implode(', ');
 
         return implode(' ', [
-            'Succesfee voor verkopers (staffel op omzet van 12 maanden): '.$tiers.'.',
+            'Succesfee voor verkopers (staffel op omzet van 12 maanden): '.$tiers.'. Over een grens zakt het tarief direct; op 1 januari gaat het naar de trede van de omzet van het afgelopen jaar.',
             'Plaatsen is gratis; alleen betalen bij verkoop. Kopers betalen geen opgeld.',
             'Administratiekosten voor de koper: '.Money::format((int) $facts['admin_fee_cents']).' excl. btw per bestelling.',
             'Bieden tot '.Money::format((int) $facts['bid_free_limit_cents']).' met bevestigde mail en telefoon; daarboven identiteit; '.$deposits.'.',

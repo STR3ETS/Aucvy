@@ -107,6 +107,8 @@ final class DashboardListController extends Controller
 
         $lines = $finance->lines($request->user());
         $perMonth = $finance->perMonth($lines);
+        $revenueCents = PlatformFacts::revenueCentsFor($request->user()->company);
+        $feePercentage = PlatformFacts::feePercentageFor($request->user()->company);
 
         return view('dashboard.finance', [
             'lines' => $lines,
@@ -118,11 +120,13 @@ final class DashboardListController extends Controller
                     ->orWhere('issuer_company_id', $request->user()->company_id)
                     ->orWhereHas('order', fn ($order) => $order->where('seller_id', $request->user()->id)))
                 ->latest('id')->limit(100)->get(),
-            'feePercentage' => PlatformFacts::feePercentageFor($request->user()->company),
+            'feePercentage' => $feePercentage,
             'tier' => [
-                'revenue_cents' => PlatformFacts::revenueCentsFor($request->user()->company),
-                'next' => PlatformFacts::nextTierFor(PlatformFacts::revenueCentsFor($request->user()->company)),
+                'revenue_cents' => $revenueCents,
+                'next' => PlatformFacts::nextTierFor($revenueCents, $feePercentage),
                 'tiers' => PlatformFacts::feeTiers(),
+                // Het tarief op het account is lager dan de omzet van nu verdient: dat blijft tot 1 januari.
+                'held' => $feePercentage < PlatformFacts::tierFor($revenueCents)['percent'],
             ],
         ]);
     }

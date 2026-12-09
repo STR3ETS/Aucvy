@@ -21,7 +21,8 @@
                 <td class="tabular">{{ $company->kvk_number }}</td>
                 <td class="tabular text-aj-muted">{{ $company->vat_number }}</td>
                 <td>{{ $company->verified_at?->timezone(config('aucvy.display_timezone'))->isoFormat('D MMM YYYY') ?? 'nee' }}</td>
-                <td class="tabular text-right">{{ number_format((float) $company->fee_percentage, 1, ',', '.') }}%</td>
+                {{-- Het tarief op het account; de omzet per rij narekenen kost een query per bedrijf. --}}
+                <td class="tabular text-right">{{ number_format(\App\Support\PlatformFacts::usesFeeTiers() ? (float) ($company->fee_tier_percentage ?? \App\Support\PlatformFacts::feeTiers()[0]['percent']) : (float) $company->fee_percentage, 1, ',', '.') }}%</td>
             </tr>
         @endforeach
     </x-admin.table>

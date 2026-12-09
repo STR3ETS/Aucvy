@@ -17,7 +17,12 @@
 @unless ($isSeller)
     <section class="d-side-card" aria-labelledby="vraag-kop"
              x-data="{ kind: 'question', body: @js(old('body', '')) }">
-        <h3 id="vraag-kop"><x-v4.icon name="message-circle" :size="18" stroke="2.2" /> Vraag het de verkoper</h3>
+        <h3 id="vraag-kop">
+            <x-v4.icon name="message-circle" :size="18" stroke="2.2" /> Vraag het de verkoper
+            @auth
+                <x-dashboard.help class="is-end" style="margin-left:auto" :text="'Het gesprek blijft aan deze kavel gekoppeld. Ivy bewaakt het en een medewerker van Aucvy kan meekijken. '.__('messaging.notices.no_contact')" />
+            @endauth
+        </h3>
 
         @auth
             @if ($errors->hasAny(['verification', 'lot']))
@@ -52,13 +57,15 @@
                         </div>
                     </fieldset>
                 </template>
-                <button type="submit" class="d-btn d-btn-wide" x-text="kind === 'question' ? 'Vraag versturen' : 'Bericht versturen'">Vraag versturen</button>
-                <button type="button" class="d-link" style="text-align:left" @click="kind = kind === 'question' ? 'chat' : 'question'" x-text="kind === 'question' ? 'Liever een privébericht sturen?' : 'Liever een openbare vraag stellen?'"></button>
+                {{-- Eén blauwe knop op de pagina is die om te bieden; versturen is hier donker. --}}
+                <div class="d-askfoot">
+                    <button type="submit" class="d-btn d-btn-dark" x-text="kind === 'question' ? 'Vraag versturen' : 'Bericht versturen'">Vraag versturen</button>
+                    <button type="button" class="d-link" @click="kind = kind === 'question' ? 'chat' : 'question'" x-text="kind === 'question' ? 'Liever een privébericht?' : 'Liever een openbare vraag?'"></button>
+                </div>
             </form>
-            <p class="d-hint" style="margin:0">Het gesprek blijft aan deze kavel gekoppeld. Ivy bewaakt het en een medewerker van Aucvy kan meekijken. {{ __('messaging.notices.no_contact') }}</p>
         @else
             <p class="d-note">{{ __('messaging.notices.names') }} Gesprekken worden gecontroleerd op afspraken buiten Aucvy om.</p>
-            <a href="{{ route('login') }}" class="d-btn d-btn-wide">Inloggen om te vragen</a>
+            <a href="{{ route('login') }}" class="d-btn d-btn-dark d-btn-wide">Inloggen om te vragen</a>
         @endauth
     </section>
 @endunless

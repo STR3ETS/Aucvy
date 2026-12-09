@@ -86,7 +86,7 @@ it('houdt de compleetheidsscore op de rij bij elke telling', function () {
     expect($lot->fresh()->completeness_score)->toBeGreaterThan($initial);
 });
 
-it('toont de flow als losse kaarten, met de bijzaken als pictogram en één rij stappen', function () {
+it('toont de flow als kaarten op een wit vel, met de bijzaken bij naam en één rij stappen', function () {
     $user = User::factory()->verified()->create();
     Lot::factory()->anonymousDraft()->create(['seller_id' => $user->id, 'title' => 'Koelcel 20 m3']);
     Lot::factory()->anonymousDraft()->create(['seller_id' => $user->id, 'title' => 'Rolsteiger 8 meter']);
@@ -96,13 +96,20 @@ it('toont de flow als losse kaarten, met de bijzaken als pictogram en één rij 
         // De stappen als rij bolletjes in plaats van acht knoppen.
         ->assertSee('class="fn-stepper"', false)
         ->assertDontSee('class="d-step"', false)
-        // Elk onderwerp in een eigen kaart, de uitleg achter een vraagteken.
+        // De vraag op de navy kop van de home, de kaarten op een wit vel eroverheen.
+        ->assertSee('class="fn-top"', false)
+        ->assertSee('class="fn-sheet"', false)
+        // Elk onderwerp in een eigen kaart, met de uitleg achter een vraagteken en of hij verplicht is.
         ->assertSee('class="fn-block', false)
         ->assertSee('class="d-help', false)
-        // Bijzaken zijn pictogramknoppen met een naam bij aanwijzen.
-        ->assertSee('data-tip="Foto maken"', false)
-        ->assertSee('data-tip="Barcode scannen"', false)
-        ->assertSee('data-tip="Typeplaat lezen"', false)
+        ->assertSee('<span class="fn-need">Verplicht</span>', false)
+        ->assertSee('<span class="fn-need is-optional">Optioneel</span>', false)
+        // De bijzaken bij de foto's staan er met hun naam bij, niet alleen als pictogram.
+        ->assertSee('Foto maken')
+        ->assertSee('Barcode scannen')
+        ->assertSee('Typeplaat lezen')
+        ->assertSee('Productcode typen')
+        ->assertDontSee('data-tip="Foto maken"', false)
         ->assertSee('data-tip="Dicteren"', false)
         ->assertSee('data-tip="Kenmerk toevoegen"', false)
         // De eindcontrole toont wat nog moet; wat in orde is klapt uit.
@@ -113,6 +120,10 @@ it('toont de flow als losse kaarten, met de bijzaken als pictogram en één rij 
         ->assertSee('class="fn-ivytasks"', false)
         ->assertSee('Laat Ivy kijken')
         ->assertDontSee('fn-examples')
+        // Bezichtigen en ophalen staat bij stap 6, niet meer tussen de kosten.
+        ->assertSeeInOrder(['aria-label="Bezichtigen, ophalen en zichtbaarheid"', 'Bezichtiging mogelijk (kijkdag)', 'aria-label="Kosten"'], false)
+        // Het tarief staat één keer onder de verkoopvormen, niet op elke kaart.
+        ->assertDontSee('fn-option-fee')
         // De andere concepten staan als menu in de kop.
         ->assertSee('class="fn-draftmenu"', false)
         ->assertSee('Nieuw concept')

@@ -28,12 +28,23 @@
         </x-slot:actions>
     @endif
 
-    <section class="d-sec" aria-labelledby="blog-title">
-        <span class="d-pill">Artikelen</span>
-        <h2 id="blog-title">Lees verder.</h2>
+    {{-- Het witte vel over de kop, zoals op de home: de artikelen als kaarten. --}}
+    <section class="d-lots-sheet d-blog-sheet" aria-labelledby="blog-title">
+        <div class="d-home-head">
+            <h2 id="blog-title">Lees verder</h2>
+            <a class="more" href="{{ route('faq') }}">Veelgestelde vragen <x-v4.icon name="arrow-right" :size="14" stroke="2.4" /></a>
+        </div>
 
         @if ($posts === [])
-            <p class="d-blog-empty">{{ $configured ? 'Er staan nog geen artikelen online.' : 'De blog komt binnenkort online.' }}</p>
+            <div class="d-blog-empty">
+                <span class="d-blog-empty-ic" aria-hidden="true"><x-v4.icon name="file-text" :size="24" stroke="2" /></span>
+                <strong>{{ $configured ? 'Er staan nog geen artikelen online.' : 'De blog komt binnenkort online.' }}</strong>
+                <span>Tot die tijd staat het meeste wat je wilt weten bij hoe het werkt en de veelgestelde vragen.</span>
+                <div class="d-blog-empty-actions">
+                    <a class="btn btn-primary" href="{{ route('how-it-works') }}">Hoe het werkt <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+                    <a class="btn btn-ghost" href="{{ route('faq') }}">Veelgestelde vragen</a>
+                </div>
+            </div>
         @else
             <div class="d-bloggrid">
                 @foreach ($rest as $post)
@@ -63,11 +74,11 @@
             @if ($last_page > 1)
                 <nav class="d-blog-pages" aria-label="Paginering">
                     @if ($page > 1)
-                        <a href="{{ route('blog.index', $page > 2 ? ['pagina' => $page - 1] : []) }}" class="d-btn d-btn-secondary d-btn-sq" rel="prev">Nieuwer</a>
+                        <a href="{{ route('blog.index', $page > 2 ? ['pagina' => $page - 1] : []) }}" class="btn btn-ghost" rel="prev"><x-v4.icon name="arrow-left" :size="15" stroke="2.4" /> Nieuwer</a>
                     @endif
                     <span>Pagina {{ $page }} van {{ $last_page }}</span>
                     @if ($page < $last_page)
-                        <a href="{{ route('blog.index', ['pagina' => $page + 1]) }}" class="d-btn d-btn-secondary d-btn-sq" rel="next">Ouder</a>
+                        <a href="{{ route('blog.index', ['pagina' => $page + 1]) }}" class="btn btn-ghost" rel="next">Ouder <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
                     @endif
                 </nav>
             @endif

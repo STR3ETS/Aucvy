@@ -12,8 +12,8 @@
     </div>
 
     <div>
-        <div class="d-muted">Vaste prijs, wie het eerst koopt</div>
-        <div class="d-bidcard-price" x-text="formatCents(state.buy_now?.price_cents ?? state.price_cents)"></div>
+        <div class="d-muted">Vaste prijs<span x-show="vatIncluded"> incl. btw</span>, wie het eerst koopt</div>
+        <div class="d-bidcard-price" x-text="formatCents(withVat(state.buy_now?.price_cents ?? state.price_cents))"></div>
     </div>
 
     {{ $slot }}
@@ -64,7 +64,7 @@
                         <button type="button" :disabled="loading || isBlocked"
                                 @click="loading = true; costs = (await buyNow(false))?.costs; loading = false"
                                 class="d-btn d-btn-wide d-btn-sq" style="min-height:52px">
-                            <span x-show="! loading">Koop voor <span class="tabular" x-text="formatCents(state.buy_now?.price_cents ?? state.price_cents)"></span></span>
+                            <span x-show="! loading">Koop voor <span class="tabular" x-text="formatCents(withVat(state.buy_now?.price_cents ?? state.price_cents))"></span></span>
                             <span x-show="loading" x-cloak>Even rekenen…</span>
                         </button>
                     </template>
@@ -72,13 +72,13 @@
                     <template x-if="costs">
                         <div role="group" aria-label="Bevestig je koop" x-init="$nextTick(() => $el.querySelector('button')?.focus())">
                             <div class="d-costs">
-                                <template x-for="line in costs.lines" :key="line.key">
+                                <template x-for="line in (costs.inclusive_lines ?? costs.lines)" :key="line.key">
                                     <div class="d-row">
                                         <span><span x-text="line.label"></span><template x-if="line.note"><small x-text="line.note"></small></template></span>
                                         <strong x-text="line.formatted"></strong>
                                     </div>
                                 </template>
-                                <div class="d-row is-total"><span>Jij betaalt</span><strong x-text="costs.total_formatted"></strong></div>
+                                <div class="d-row is-total"><span>Jij betaalt<template x-if="costs.inclusive_lines && costs.vat_cents > 0"><small x-text="'waarvan ' + costs.vat_formatted + ' btw'"></small></template></span><strong x-text="costs.total_formatted"></strong></div>
                             </div>
                             <button type="button" @click="buyNow(true)" :disabled="isBlocked || busy" class="d-btn d-btn-wide d-btn-sq" style="margin-top:10px;min-height:52px">
                                 <span x-show="! busy">Bevestigen en kopen</span>

@@ -59,6 +59,31 @@ it('rekent de fee met de staffel en legt het tarief vast op de uitbetaling', fun
     expect(Money::payoutFor(100_000, $company->fresh())->feePercentage)->toBe(3.5);
 });
 
+it('laat het tarief op het account direct zakken bij een grens en pas op 1 januari weer stijgen', function () {
+    $company = Company::factory()->create();
+    $seller = User::factory()->verified()->business()->create(['company_id' => $company->id]);
+    $order = Order::factory()->create(['seller_id' => $seller->id, 'hammer_cents' => 6_000_000, 'status' => OrderStatus::AwaitingPayment]);
+
+    // De betaling die de omzet over 50.000 euro tilt: het tarief op het account zakt naar 10%.
+    app(TransitionOrder::class)->handle($order, OrderStatus::Paid);
+
+    expect((float) $company->fresh()->fee_tier_percentage)->toBe(10.0)
+        ->and(PlatformFacts::feePercentageFor($company->fresh()))->toBe(10.0);
+
+    // Valt de omzet uit het venster, dan houdt het bedrijf zijn tarief tot 1 januari.
+    $this->travel(13)->months();
+
+    expect(PlatformFacts::revenueCentsFor($company->fresh()))->toBe(0)
+        ->and(PlatformFacts::feePercentageFor($company->fresh()))->toBe(10.0)
+        ->and(PlatformFacts::nextTierFor(0, 10.0))->toBe(['percent' => 9.0, 'remaining_cents' => 25_000_000]);
+
+    // De herziening zet het terug op de trede die de omzet draagt.
+    $this->artisan('aucvy:review-fee-tiers')->assertSuccessful();
+
+    expect((float) $company->fresh()->fee_tier_percentage)->toBe(15.0)
+        ->and(PlatformFacts::feePercentageFor($company->fresh()))->toBe(15.0);
+});
+
 it('zet 15 euro administratiekosten op elke order, met btw, ook onder de margeregeling', function () {
     $margin = Money::compute(VatRegime::Margin, 100_000, adminFeeCents: PlatformFacts::adminFeeCents());
     $vat = Money::compute(VatRegime::Vat21, 100_000, adminFeeCents: PlatformFacts::adminFeeCents());

@@ -344,7 +344,7 @@ final class ToolRegistry
             'fee_percentage' => rtrim(rtrim(number_format($percentage, 1, ',', '.'), '0'), ',').'%',
             'fee' => Money::format($proceeds->feeCents),
             'net' => Money::format($proceeds->payoutCents),
-            'note' => $company === null ? 'Gerekend met het tarief voor een nieuwe verkoper.' : 'Gerekend met jouw staffel op basis van je omzet van 12 maanden.',
+            'note' => $company === null ? 'Gerekend met het tarief voor een nieuwe verkoper.' : 'Gerekend met het tarief dat nu op je account staat.',
             'amounts' => [$amount, $proceeds->feeCents, $proceeds->payoutCents],
         ];
     }

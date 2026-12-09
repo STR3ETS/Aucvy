@@ -11,6 +11,7 @@ use App\Enums\VatRegime;
 use App\Http\Controllers\Controller;
 use App\Lots\DraftAccess;
 use App\Lots\DraftPayload;
+use App\Lots\Duration;
 use App\Lots\Provenance;
 use App\Lots\PublicId;
 use App\Lots\PublishLot;
@@ -114,7 +115,7 @@ final class DraftController extends Controller
             'dutch_floor_cents' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'dutch_step_cents' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'dutch_interval_s' => ['sometimes', 'nullable', 'integer', 'between:5,600'],
-            'duration_days' => ['sometimes', 'integer', 'between:1,30'],
+            'duration_days' => ['sometimes', 'integer', 'between:'.Duration::CHOICES[0].','.Duration::MAXIMUM_DAYS],
             'ownership_declared' => ['sometimes', 'boolean'],
             // Garantie en de verklaring over de documenten (vooraf modereren).
             'warranty' => ['sometimes', 'nullable', Rule::in(array_keys((array) config('listings.warranty_options')))],

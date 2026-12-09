@@ -11,6 +11,7 @@ use App\Models\LotDocument;
 use App\Models\LotMedia;
 use App\Models\User;
 use App\Support\Audit\Audit;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -137,7 +138,7 @@ final class DuplicateLot
         $auction = $source->auction;
 
         if ($auction === null) {
-            return ($source->draft_meta ?? []) + ['ownership_declared' => true];
+            return Arr::except($source->draft_meta ?? [], ['ownership_declared']);
         }
 
         return array_filter([
@@ -150,8 +151,6 @@ final class DuplicateLot
             'dutch_step_cents' => $auction->dutch_step_cents,
             'dutch_interval_s' => $auction->dutch_interval_s,
             'duration_days' => max(1, min(30, (int) round($auction->starts_at->diffInDays($auction->original_ends_at, absolute: true)))),
-            // De bron was gepubliceerd, dus eigendom was toen al aangetoond.
-            'ownership_declared' => true,
         ], fn (mixed $value): bool => $value !== null);
     }
 }

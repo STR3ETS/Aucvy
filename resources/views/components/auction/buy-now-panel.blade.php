@@ -9,8 +9,8 @@
     <template x-if="state.buy_now?.active">
         <div class="d-stack-tight">
             <div class="d-buynow-head">
-                <strong>Koop direct, niet wachten</strong>
-                <span class="d-muted">vaste prijs, geen bieden</span>
+                <strong>Geen zin om te wachten?</strong>
+                <span class="d-muted">Sla meteen af voor de vaste prijs, zonder bieden.</span>
             </div>
 
             @auth
@@ -20,7 +20,7 @@
                             <button type="button" :disabled="loading || isBlocked"
                                     @click="loading = true; costs = (await buyNow(false))?.costs; loading = false"
                                     class="d-btn d-btn-wide d-btn-sq" style="min-height:52px;background:#177249;border-color:#177249">
-                                <span x-show="! loading">Koop voor <span class="tabular" x-text="formatCents(state.buy_now.price_cents)"></span></span>
+                                <span x-show="! loading">Koop voor <span class="tabular" x-text="formatCents(withVat(state.buy_now.price_cents))"></span></span>
                                 <span x-show="loading">Even rekenen…</span>
                             </button>
                         </template>
@@ -28,13 +28,13 @@
                         <template x-if="costs">
                             <div role="group" aria-label="Bevestig je koop" x-init="$nextTick(() => $el.querySelector('button')?.focus())">
                                 <div class="d-costs">
-                                    <template x-for="line in costs.lines" :key="line.key">
+                                    <template x-for="line in (costs.inclusive_lines ?? costs.lines)" :key="line.key">
                                         <div class="d-row">
                                             <span><span x-text="line.label"></span><template x-if="line.note"><small x-text="line.note"></small></template></span>
                                             <strong x-text="line.formatted"></strong>
                                         </div>
                                     </template>
-                                    <div class="d-row is-total"><span>Jij betaalt</span><strong x-text="costs.total_formatted"></strong></div>
+                                    <div class="d-row is-total"><span>Jij betaalt<template x-if="costs.inclusive_lines && costs.vat_cents > 0"><small x-text="'waarvan ' + costs.vat_formatted + ' btw'"></small></template></span><strong x-text="costs.total_formatted"></strong></div>
                                 </div>
                                 <button type="button" @click="buyNow(true)" :disabled="isBlocked || busy" class="d-btn d-btn-wide d-btn-sq" style="margin-top:10px;background:#177249;border-color:#177249">
                                     <span x-show="! busy">Bevestigen en kopen</span>
@@ -46,12 +46,12 @@
                     </div>
                 </template>
                 <template x-if="state.viewer?.is_seller || ! state.viewer?.can_bid">
-                    <p class="d-note">Vaste prijs <strong class="tabular" x-text="formatCents(state.buy_now.price_cents)"></strong>.</p>
+                    <p class="d-note">Vaste prijs <strong class="tabular" x-text="formatCents(withVat(state.buy_now.price_cents))"></strong>.</p>
                 </template>
             @endauth
 
             @guest
-                <a href="{{ route('login') }}" class="d-btn d-btn-wide d-btn-sq" style="background:#177249;border-color:#177249">Inloggen om te kopen voor <span class="tabular" x-text="formatCents(state.buy_now.price_cents)"></span></a>
+                <a href="{{ route('login') }}" class="d-btn d-btn-wide d-btn-sq" style="background:#177249;border-color:#177249">Inloggen om te kopen voor <span class="tabular" x-text="formatCents(withVat(state.buy_now.price_cents))"></span></a>
             @endguest
 
             <p class="d-note">Direct van jou, de veiling stopt meteen. De kosten zie je vóór je bevestigt.</p>
@@ -63,7 +63,7 @@
             <strong class="d-muted" style="font-weight:700">Koop direct vervallen</strong>
             <p class="d-note">
                 Er is boven de vaste prijs van
-                <span class="tabular" x-text="formatCents(state.buy_now.price_cents)"></span>
+                <span class="tabular" x-text="formatCents(withVat(state.buy_now.price_cents))"></span>
                 geboden. Vanaf nu loopt het via de veiling.
             </p>
         </div>

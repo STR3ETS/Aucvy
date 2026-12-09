@@ -42,9 +42,13 @@
     {{-- Stand -------------------------------------------------------------- --}}
     <div>
         <div class="d-muted">
-            Huidig bod · <span x-text="state.bidder_count"></span> bieders<template x-if="state.extension_count > 0"><span> · <span x-text="state.extension_count"></span>× verlengd</span></template>
+            Huidig bod<span x-show="vatIncluded"> incl. btw</span> · <span x-text="state.bidder_count"></span> bieders<template x-if="state.extension_count > 0"><span> · <span x-text="state.extension_count"></span>× verlengd</span></template>
         </div>
-        <div class="d-bidcard-price" x-text="formatCents(state.price_cents)"></div>
+        <div class="d-bidcard-price" x-text="formatCents(withVat(state.price_cents))"></div>
+        {{-- Je biedt het bedrag zonder btw; dat getal moet je dus ook kunnen zien. --}}
+        <template x-if="vatIncluded">
+            <div class="d-muted">Bod <span class="tabular" x-text="formatCents(state.price_cents)"></span> excl. btw</div>
+        </template>
         @if ($lot !== null && $lot->mayShowValueComparison())
             <div class="d-bidcard-value" :class="state.price_cents > {{ $lot->value_max_cents }} && 'is-above'"
                  x-text="state.price_cents < {{ $lot->value_min_cents }}
@@ -248,4 +252,6 @@
         Een bod is bindend. Een bod in de laatste {{ $auction->anti_snipe_window_s ?? 30 }} seconden verlengt de veiling.
         <a href="{{ route('assurance') }}">Hoe werkt dit?</a>
     </p>
+
+    {{ $after ?? '' }}
 </div>

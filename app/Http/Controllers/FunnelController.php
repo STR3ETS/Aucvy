@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\LotStatus;
 use App\Lots\DraftAccess;
 use App\Lots\DraftPayload;
+use App\Lots\Duration;
 use App\Models\Category;
 use App\Models\Lot;
 use App\Support\PlatformFacts;
@@ -64,6 +65,8 @@ final class FunnelController extends Controller
             // De succesfee volgens het plan van de verkoper; het starttarief
             // voor wie (nog) geen bedrijf heeft (hfst. 9).
             'feePercentage' => PlatformFacts::feePercentageFor($user?->company),
+            // De looptijden die per soort aanbod mogen (één object of een partij).
+            'durations' => Duration::choicesByScope(),
             // De noodrem (hfst. 8): staat Ivy uit, dan toont stap 3 de
             // handmatige route in plaats van een knop die niets gaat doen.
             'ivyEnabled' => (bool) config('aucvy.ai.enabled'),

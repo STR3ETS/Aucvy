@@ -32,19 +32,31 @@
         </x-slot:actions>
     @endif
 
-    <div class="d-article">
-        <aside aria-label="Op deze pagina">
-            @if ($toc !== [])
-                <span class="d-article-label">Op deze pagina</span>
-                <ol>
-                    @foreach ($toc as $anchor => $label)
-                        <li><a href="#{{ $anchor }}">{{ $label }}</a></li>
-                    @endforeach
-                </ol>
-            @endif
-        </aside>
-        <div class="d-article-body is-plain">
-            {{ $slot }}
+    {{-- Het witte vel over de kop, zoals op de home: links de inhoud, rechts de tekst, onderaan de weg naar een mens. --}}
+    <section class="d-lots-sheet d-legal-sheet" aria-label="{{ $title }}">
+        <div class="d-article">
+            <aside aria-label="Op deze pagina">
+                @if ($toc !== [])
+                    <span class="d-article-label">Op deze pagina</span>
+                    <ol>
+                        @foreach ($toc as $anchor => $label)
+                            <li><a href="#{{ $anchor }}">{{ $label }}</a></li>
+                        @endforeach
+                    </ol>
+                @endif
+            </aside>
+            <div class="d-article-body is-plain">
+                {{ $slot }}
+            </div>
         </div>
-    </div>
+
+        <div class="d-cats-alert">
+            <span class="d-cats-alert-ic" aria-hidden="true"><x-v4.icon name="message-circle" :size="20" stroke="2.2" /></span>
+            <div>
+                <strong>Iets niet duidelijk?</strong>
+                <span>Stel je vraag; een mens leest mee en je krijgt per mail antwoord.</span>
+            </div>
+            <a class="btn btn-white" href="{{ route('contact') }}">Contact <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+        </div>
+    </section>
 </x-layouts.public>

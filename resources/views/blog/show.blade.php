@@ -30,38 +30,46 @@
         </x-slot:actions>
     @endif
 
-    <div class="d-article" id="artikel">
-        <aside aria-label="In dit artikel">
-            @if ($outline['items'] !== [])
-                <span class="d-article-label">In dit artikel</span>
-                <ol>
-                    @foreach ($outline['items'] as $index => $item)
-                        <li><a href="#{{ $item['id'] }}"><b>{{ $index + 1 }}</b>{{ $item['title'] }}</a></li>
-                    @endforeach
-                </ol>
-            @endif
-            <p class="d-article-meta">
-                @if ($post['author'])
-                    {{ $post['author'] }}
+    {{-- Het witte vel over de kop, zoals op de home: links de inhoud, rechts de tekst. --}}
+    <section class="d-lots-sheet d-legal-sheet" aria-label="Artikel">
+        <div class="d-article" id="artikel">
+            <aside aria-label="In dit artikel">
+                @if ($outline['items'] !== [])
+                    <span class="d-article-label">In dit artikel</span>
+                    <ol>
+                        @foreach ($outline['items'] as $index => $item)
+                            <li><a href="#{{ $item['id'] }}"><b>{{ $index + 1 }}</b>{{ $item['title'] }}</a></li>
+                        @endforeach
+                    </ol>
                 @endif
-                @if ($published)
-                    {{ $post['author'] ? '·' : '' }}
-                    <time datetime="{{ $published->toDateString() }}">{{ $published->isoFormat('D MMMM YYYY') }}</time>
-                @endif
-            </p>
-        </aside>
+                <p class="d-article-meta">
+                    @if ($post['author'])
+                        {{ $post['author'] }}
+                    @endif
+                    @if ($published)
+                        {{ $post['author'] ? '·' : '' }}
+                        <time datetime="{{ $published->toDateString() }}">{{ $published->isoFormat('D MMMM YYYY') }}</time>
+                    @endif
+                </p>
+            </aside>
 
-        {{-- Door SafeHtml gegaan: alleen opmaak, geen scripts of event-attributen. --}}
-        <article class="d-article-body">
-            {!! $outline['html'] !!}
+            {{-- Door SafeHtml gegaan: alleen opmaak, geen scripts of event-attributen. --}}
+            <article class="d-article-body">
+                {!! $outline['html'] !!}
 
-            <div class="d-article-tip">
+                <p><a href="{{ route('blog.index') }}">Alle artikelen</a></p>
+            </article>
+        </div>
+
+        <div class="d-cats-alert">
+            <span class="d-cats-alert-ic" aria-hidden="true"><x-v4.icon name="upload" :size="20" stroke="2.2" /></span>
+            <div>
                 <strong>Zelf iets te verkopen?</strong>
-                Bij het plaatsen zie je de waarde-indicatie en het advies van Finn. Plaatsen is gratis; je betaalt alleen bij een geslaagde verkoop.
+                <span>Bij het plaatsen zie je de waarde-indicatie en het advies van Finn. Plaatsen is gratis; je betaalt alleen bij een geslaagde verkoop.</span>
             </div>
-            <p><a href="{{ route('blog.index') }}">Alle artikelen</a></p>
-        </article>
-    </div>
+            <a class="btn btn-white" href="{{ route('sell') }}">Kavel plaatsen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+        </div>
+    </section>
 
     <x-marketing.cta text="Bedrijven plaatsen gratis. Ivy herkent, Nova schrijft en Atlas waardeert."
         primary="Kavel plaatsen" :primary-url="route('sell')"

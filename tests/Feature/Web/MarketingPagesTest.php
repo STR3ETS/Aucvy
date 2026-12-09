@@ -157,3 +157,28 @@ it('vertelt het verhaal in twee delen met aanklikbare stappen, zonder de lijst v
 
     expect(substr_count($response->getContent(), 'class="d-route-pair"'))->toBe(10);
 });
+
+it('zet de pagina\'s uit de voettekst op het witte vel van de home', function (string $url, string $sheet) {
+    $this->get($url)
+        ->assertOk()
+        ->assertSee('class="d-lots-sheet '.$sheet.'"', escape: false);
+})->with([
+    'verkooproute' => ['/verkooproute', 'd-route-sheet'],
+    'veelgestelde vragen' => ['/faq', 'd-faq-sheet'],
+    'blog' => ['/blog', 'd-blog-sheet'],
+    'contact' => ['/contact', 'd-contact-sheet'],
+    'voorwaarden' => ['/voorwaarden', 'd-legal-sheet'],
+    'privacy' => ['/privacy', 'd-legal-sheet'],
+    'cookies' => ['/cookies', 'd-legal-sheet'],
+]);
+
+it('laat de veelgestelde vragen doorzoeken en per onderwerp kiezen, met alle vragen ook zonder JavaScript', function () {
+    $response = $this->get('/faq')->assertOk();
+
+    $response
+        ->assertSee('x-model.debounce.150ms="q"', escape: false)
+        ->assertSee('Staat je vraag er niet bij?')
+        ->assertSee('Wat is de borg?');
+
+    expect(substr_count($response->getContent(), 'class="d-faq-item"'))->toBe(24);
+});

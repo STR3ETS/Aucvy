@@ -51,3 +51,17 @@ it('valt terug op het tarief per plan als de staffel uit staat', function () {
         $response->assertSee(rtrim(rtrim(number_format($plan->defaultFeePercentage(), 1, ',', '.'), '0'), ',').'%');
     }
 });
+
+it('staat in de stijl van de home: de fee in het vel, de kostenopbouw als tijdlijn en wat inbegrepen is als tegels', function () {
+    config()->set('aucvy.pricing.use_fee_tiers', true);
+
+    $this->get('/prijzen')
+        ->assertOk()
+        ->assertSee('class="d-lots-sheet d-pr-sheet"', escape: false)
+        ->assertSee('Reken het zelf uit')
+        ->assertSee('class="d-facts-line is-text', escape: false)
+        ->assertSee('Zonder opgeld')
+        ->assertSee('Transport apart')
+        ->assertSee('class="d-sure-tile is-third is-dark"', escape: false)
+        ->assertSee('href="#kopers"', escape: false);
+});

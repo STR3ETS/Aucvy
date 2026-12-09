@@ -45,7 +45,7 @@
                 <div class="flex justify-between gap-3"><dt class="text-aj-muted">KVK-nummer</dt><dd class="tabular font-semibold">{{ $company->kvk_number }}</dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-aj-muted">Btw-nummer</dt><dd class="tabular font-semibold">{{ $company->vat_number ?? '-' }}</dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-aj-muted">Plan</dt><dd class="font-semibold">{{ $company->plan?->label() ?? '-' }}</dd></div>
-                <div class="flex justify-between gap-3"><dt class="text-aj-muted">Succesfee</dt><dd class="tabular font-semibold">{{ number_format((float) $company->fee_percentage, 1, ',', '.') }}%</dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-aj-muted">Succesfee</dt><dd class="tabular font-semibold">{{ number_format(\App\Support\PlatformFacts::usesFeeTiers() ? \App\Support\PlatformFacts::feePercentageFor($company) : (float) $company->fee_percentage, 1, ',', '.') }}%</dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-aj-muted">Geverifieerd</dt><dd class="font-semibold">{{ $company->verified_at?->timezone(config('aucvy.display_timezone'))->isoFormat('D MMM YYYY') ?? 'nee' }}</dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-aj-muted">UBO geverifieerd</dt><dd class="font-semibold">{{ $company->ubo_verified_at?->timezone(config('aucvy.display_timezone'))->isoFormat('D MMM YYYY') ?? 'nee' }}</dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-aj-muted">Uitbetaalrekening</dt>

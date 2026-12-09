@@ -129,7 +129,7 @@
             <section class="d-card" aria-labelledby="pakket">
                 <h2 id="pakket" class="text-sm font-extrabold">Pakket</h2>
                 <p class="mt-2 text-2xl font-extrabold">{{ $company->plan->label() }}</p>
-                <p class="text-sm text-aj-muted">Succesfee <b class="tabular text-aj-text">{{ rtrim(rtrim(number_format((float) $company->fee_percentage, 2, ',', '.'), '0'), ',') }}%</b> over het hamerbedrag, exclusief btw.</p>
+                <p class="text-sm text-aj-muted">Succesfee <b class="tabular text-aj-text">{{ rtrim(rtrim(number_format(\App\Support\PlatformFacts::usesFeeTiers() ? \App\Support\PlatformFacts::feePercentageFor($company) : (float) $company->fee_percentage, 2, ',', '.'), '0'), ',') }}%</b> over het hamerbedrag, exclusief btw.</p>
                 <p class="mt-3 text-xs text-aj-muted">Wisselen van pakket gaat via <a class="underline" href="{{ route('contact') }}">support</a>. Wat de pakketten bieden staat op <a class="underline" href="{{ route('pricing') }}">de tarievenpagina</a>.</p>
             </section>
 

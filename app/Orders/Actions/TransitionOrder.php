@@ -20,6 +20,7 @@ use App\Notifications\ReviewRequested;
 use App\Orders\Invoicing\Invoices;
 use App\Support\Audit\Audit;
 use App\Support\Money\Money;
+use App\Support\SellerFeeTier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
@@ -71,6 +72,11 @@ final class TransitionOrder
             };
 
             $locked->save();
+
+            // Deze verkoop telt nu mee: gaat de omzet over een grens, dan zakt het tarief op het account direct.
+            if ($to === OrderStatus::Paid && $locked->seller?->company !== null) {
+                SellerFeeTier::lowerAfterSale($locked->seller->company);
+            }
 
             AuditLog::create([
                 'actor_id' => $actor?->id,

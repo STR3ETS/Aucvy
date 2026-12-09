@@ -159,6 +159,19 @@ final class Money
     }
 
     /**
+     * Het btw-tarief in basispunten voor een regime: 2100 bij 21%, 0 bij de
+     * margeregeling.
+     *
+     * De kavelpagina krijgt dit getal mee zodat de live prijs (een zakkende
+     * afslag, een nieuw bod) inclusief btw kan tonen met precies dezelfde
+     * afronding als percentageOf().
+     */
+    public static function vatBasisPoints(VatRegime $vatRegime): int
+    {
+        return $vatRegime->isDeductible() ? (int) round(self::vatRatePercent() * 100) : 0;
+    }
+
+    /**
      * Nederlandse notatie, opgebouwd uit gehele getallen.
      *
      * Bewust niet via `$cents / 100`: dat is de enige plek waar een float

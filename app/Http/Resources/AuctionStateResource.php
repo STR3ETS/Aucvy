@@ -74,6 +74,14 @@ final class AuctionStateResource
             'price_cents' => $this->currentPrice(),
             'price_formatted' => Money::format($this->currentPrice()),
 
+            /*
+             | De grote prijs op de kavelpagina staat inclusief btw (bod + btw).
+             | De prijs beweegt live, dus de client krijgt het tarief mee en
+             | rekent met dezelfde afronding als Money::percentageOf(). Bij de
+             | margeregeling is dit 0: daar komt er geen btw bovenop.
+             */
+            'vat_basis_points' => Money::vatBasisPoints($auction->lot->vat_regime),
+
             'bid_count' => $auction->bid_count,
             'bidder_count' => $auction->bidder_count,
 

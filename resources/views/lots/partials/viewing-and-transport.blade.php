@@ -9,14 +9,13 @@
                          mail, pas na bevestiging van de verkoper (hfst. 7). --}}
                     @if ($lot->viewing_available)
                         <div id="bezichtiging" class="d-side-card">
-                            <p class="d-h3" style="font-size:15px;font-weight:700">Bezichtiging plannen</p>
+                            <h3><x-v4.icon name="clock" :size="18" stroke="2.2" /> Bezichtiging plannen</h3>
 
                             @guest
                                 <p class="d-note">
                                     Kijken vóór je biedt kan. Log in om een moment voor te stellen.
                                 </p>
-                                <a href="{{ route('login') }}" class="d-btn d-btn-secondary d-btn-wide d-btn-sq"
-                                   style="height:40px;font-size:13px">Inloggen</a>
+                                <a href="{{ route('login') }}" class="d-btn d-btn-secondary d-btn-wide">Inloggen</a>
                             @endguest
 
                             @auth
@@ -24,7 +23,7 @@
                                     <p class="d-note">
                                         Kopers stellen hier een kijkmoment voor; jij bevestigt per mail.
                                     </p>
-                                    <a href="{{ route('dashboard.lots.edit', $lot) }}" class="d-btn d-btn-secondary d-btn-wide d-btn-sq" style="height:40px;font-size:13px">Kavel bewerken</a>
+                                    <a href="{{ route('dashboard.lots.edit', $lot) }}" class="d-btn d-btn-secondary d-btn-wide">Kavel bewerken</a>
                                 @elseif ($viewerViewing !== null)
                                     <p class="mt-1 flex items-start gap-2 text-sm {{ $viewerViewing->mayReceiveAddress() ? 'text-aj-success-text' : 'text-aj-muted' }}">
                                         <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -90,8 +89,7 @@
                                                            class="d-input"
                                                            style="min-height: 44px">
                                                 </label>
-                                                <button type="button" class="d-btn d-btn-wide d-btn-sq"
-                                                        style="height:44px;font-size:14px"
+                                                <button type="button" class="d-btn d-btn-secondary d-btn-wide mt-2"
                                                         :disabled="busy" @click="submit()">
                                                     <span x-show="! busy">Bezichtiging aanvragen</span>
                                                     <span x-show="busy" x-cloak>Versturen…</span>
@@ -151,19 +149,19 @@
                                     this.busy = false;
                                 },
                              }">
-                            <p class="d-h3" style="font-size:15px;font-weight:700">Transportindicatie</p>
+                            <h3><x-v4.icon name="truck" :size="18" stroke="2.2" /> Transportindicatie</h3>
                             <p class="d-note">
                                 Vanaf {{ Money::format($lot->transport_from_cents) }} - vul je postcode in
                                 voor een indicatie naar jouw adres.
                             </p>
-                            <div class="mt-3 flex gap-2">
+                            <div class="flex gap-2">
                                 <label class="sr-only" for="shipping-postcode">Postcode</label>
                                 <input id="shipping-postcode" type="text" inputmode="text" autocomplete="postal-code"
                                        placeholder="1234 AB" maxlength="7"
                                        x-model="postcode" @keydown.enter.prevent="calc()"
                                        class="d-input tabular"
                                        style="min-height: 44px">
-                                <button type="button" class="d-btn d-btn-secondary d-btn-sm" style="height:44px;font-size:13px"
+                                <button type="button" class="d-btn d-btn-secondary" style="flex:0 0 auto"
                                         :disabled="busy" @click="calc()">
                                     <span x-show="! busy">Bereken</span>
                                     <span x-show="busy" x-cloak>Even rekenen…</span>

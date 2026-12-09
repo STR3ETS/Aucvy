@@ -66,7 +66,21 @@
         </div>
     </x-slot:actions>
 
-    <div class="d-faq">
+    {{--
+        Het witte vel over de kop, zoals op de home: zoeken in je eigen woorden,
+        de onderwerpen als pillen en Ivy voor wat er niet bij staat. Zonder
+        JavaScript staan alle vragen er gewoon.
+    --}}
+    <section class="d-lots-sheet d-faq-sheet" aria-labelledby="faq-title"
+             x-data="{
+                q: '',
+                group: 'Alle',
+                hit(text, section) {
+                    const term = this.q.trim().toLowerCase();
+
+                    return (this.group === 'Alle' || this.group === section) && (term === '' || text.includes(term));
+                },
+             }">
 
         @php
             // De vragen staan één keer: op de pagina en als FAQPage voor zoekmachines.
@@ -108,22 +122,65 @@
                 ['Wat gebeurt er met mijn foto\'s en documenten?', 'Die worden alleen gebruikt om jouw kavel te verwerken. Documenten staan op afgeschermde opslag en zijn nooit publiek te downloaden.'],
             ],
         ];
+            // Per vraag de doorzoekbare tekst: vraag en antwoord samen, in kleine letters.
+            $searchable = fn (array $item): string => mb_strtolower($item[0].' '.$item[1]);
+            $everything = collect($faq)->flatMap(fn (array $items, string $section): array => array_map(fn (array $item): array => [$searchable($item), $section], $items))->values()->all();
+            $faqIvy = \App\Ivy\Chat\IvyFlags::on('ivy.enabled');
         @endphp
 
-        @foreach ($faq as $sectie => $vragen)
-            <section aria-label="{{ $sectie }}">
-                <h2 class="d-faq-label">{{ $sectie }}</h2>
-                @foreach ($vragen as [$vraag, $antwoord])
-                    <details class="d-faq-item">
-                        <summary>
-                            <span>{{ $vraag }}</span>
-                            <i aria-hidden="true"><x-v4.icon name="plus" :size="14" stroke="2.6" /></i>
-                        </summary>
-                        <p>{{ $antwoord }}</p>
-                    </details>
-                @endforeach
-            </section>
-        @endforeach
+        <div class="d-home-head">
+            <h2 id="faq-title">Waar gaat je vraag over?</h2>
+            <span class="d-faq-count">{{ count($everything) }} vragen</span>
+        </div>
+
+        <div class="d-lots-search d-faq-search" role="search">
+            <label>
+                <x-v4.icon name="search" :size="20" stroke="2.2" />
+                <span class="sr-only">Zoek in de vragen</span>
+                <input type="search" x-model.debounce.150ms="q" placeholder="Zoek, bijvoorbeeld: borg, btw of ophalen">
+            </label>
+        </div>
+
+        <div class="d-live-tabs d-faq-tabs" role="group" aria-label="Kies een onderwerp">
+            @foreach (['Alle', ...array_keys($faq)] as $section)
+                <button type="button" @class(['is-on' => $section === 'Alle']) :class="{ 'is-on': group === @js($section) }" :aria-pressed="group === @js($section)" @click="group = @js($section)">{{ $section }}</button>
+            @endforeach
+        </div>
+
+        <div class="d-faq">
+            @foreach ($faq as $sectie => $vragen)
+                <section aria-label="{{ $sectie }}" x-show="{{ Js::from(array_map($searchable, $vragen)) }}.some((text) => hit(text, @js($sectie)))">
+                    <h2 class="d-faq-label">{{ $sectie }}</h2>
+                    @foreach ($vragen as $item)
+                        <details class="d-faq-item" x-show="hit(@js($searchable($item)), @js($sectie))">
+                            <summary>
+                                <span>{{ $item[0] }}</span>
+                                <i aria-hidden="true"><x-v4.icon name="plus" :size="14" stroke="2.6" /></i>
+                            </summary>
+                            <p>{{ $item[1] }}</p>
+                        </details>
+                    @endforeach
+                </section>
+            @endforeach
+
+            <p class="d-faq-none" x-show="! {{ Js::from($everything) }}.some(([text, section]) => hit(text, section))" x-cloak>
+                Geen vraag gevonden met <b x-text="q"></b>. Probeer een ander woord, of stel hem hieronder.
+            </p>
+        </div>
+
+        <div class="d-cats-alert">
+            <img class="d-faq-ivy" src="{{ asset('images/agents/ivy.jpg') }}" alt="" width="46" height="46" loading="lazy">
+            <div>
+                <strong>Staat je vraag er niet bij?</strong>
+                <span>{{ $faqIvy ? 'Ivy kent de regels van het platform en antwoordt direct. Liever een mens? Mail ons.' : 'Stel hem aan ons team; je krijgt per mail antwoord.' }}</span>
+            </div>
+            <div class="d-faq-alert-actions">
+                @if ($faqIvy)
+                    <button type="button" class="btn btn-white" @click="$dispatch('ivy-open')">Vraag het Ivy <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></button>
+                @endif
+                <a class="btn btn-outline-white" href="{{ route('contact') }}">Contact</a>
+            </div>
+        </div>
 
         @push('head')
             <x-seo.schema :data="[
@@ -132,5 +189,7 @@
                 'mainEntity' => collect($faq)->flatten(1)->map(fn (array $item): array => ['@type' => 'Question', 'name' => $item[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item[1]]])->values()->all(),
             ]" />
         @endpush
-    </div>
+    </section>
+
+    <x-marketing.cta secondary="Hoe het werkt" :secondary-url="route('how-it-works')" />
 </x-layouts.public>

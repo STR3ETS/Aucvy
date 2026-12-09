@@ -110,6 +110,62 @@ final readonly class OrderCosts
         return $lines;
     }
 
+    /**
+     * Dezelfde opbouw, maar elke regel inclusief zijn eigen btw en zonder
+     * losse btw-regel: zo leest de koper op de kavelpagina meteen wat hij
+     * betaalt (bod + btw), met de bijkomende kosten eronder.
+     *
+     * De regels tellen exact op tot het totaal. De btw over bod, opgeld en
+     * transport wordt in één keer berekend; een eventueel centverschil door
+     * afronding per regel valt op de laatste regel die btw draagt, nooit op
+     * het bod. Het bod moet gelijk blijven aan de grote prijs bovenaan.
+     *
+     * @return array<int, CostLine>
+     */
+    public function inclusiveLines(): array
+    {
+        $rate = Money::vatRatePercent();
+        $adminVatCents = Money::percentageOf($this->adminFeeCents, $rate);
+        $deductibleVatCents = $this->vatCents - $adminVatCents;
+        $hammerVatCents = $this->vatRegime->isDeductible() ? Money::percentageOf($this->hammerCents, $rate) : 0;
+
+        $premiumVatCents = $this->vatRegime->isDeductible() ? Money::percentageOf($this->buyerPremiumCents, $rate) : 0;
+        $transportVatCents = $deductibleVatCents - $hammerVatCents - $premiumVatCents;
+
+        if ($this->transportCents === 0 && $transportVatCents !== 0) {
+            $premiumVatCents += $transportVatCents;
+            $transportVatCents = 0;
+        }
+
+        $lines = [
+            new CostLine(
+                key: 'hammer',
+                label: $this->vatRegime->isDeductible() ? __('money.lines.hammer_inclusive') : __('money.lines.hammer'),
+                amountCents: $this->hammerCents + $hammerVatCents,
+                note: $this->vatRegime->isDeductible()
+                    ? __('money.notes.hammer_inclusive', ['hammer' => Money::format($this->hammerCents), 'vat' => Money::format($hammerVatCents)])
+                    : __('money.notes.margin'),
+            ),
+        ];
+
+        if ($this->buyerPremiumCents > 0) {
+            $lines[] = new CostLine('buyer_premium', __('money.lines.buyer_premium'), $this->buyerPremiumCents + $premiumVatCents);
+        }
+
+        if ($this->adminFeeCents > 0) {
+            $lines[] = new CostLine('admin_fee', __('money.lines.admin_fee'), $this->adminFeeCents + $adminVatCents, __('money.notes.admin_fee_inclusive'));
+        }
+
+        $lines[] = new CostLine(
+            key: 'transport',
+            label: __('money.lines.transport'),
+            amountCents: $this->transportCents + $transportVatCents,
+            note: $this->transportCents === 0 ? __('money.notes.pickup') : null,
+        );
+
+        return $lines;
+    }
+
     private function vatRatePercent(): string
     {
         return rtrim(rtrim(number_format(Money::vatRatePercent(), 1, ',', ''), '0'), ',');
@@ -129,7 +185,9 @@ final readonly class OrderCosts
             'total_cents' => $this->totalCents,
             'vat_regime' => $this->vatRegime->value,
             'total_formatted' => Money::format($this->totalCents),
+            'vat_formatted' => Money::format($this->vatCents),
             'lines' => array_map(fn (CostLine $line): array => $line->toArray(), $this->lines()),
+            'inclusive_lines' => array_map(fn (CostLine $line): array => $line->toArray(), $this->inclusiveLines()),
         ];
     }
 }

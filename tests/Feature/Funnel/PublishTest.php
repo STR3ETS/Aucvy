@@ -64,6 +64,22 @@ describe('publiceren', function () {
             ->and($auction->ends_at->diffInDays($auction->starts_at, absolute: true))->toBe(7.0);
     });
 
+    it('laat één object minstens zeven dagen lopen', function () {
+        $lot = draftFor($this->seller, ['sale_type' => 'auction', 'start_price_cents' => 80_000, 'duration_days' => 3, 'scope' => 'single']);
+
+        $auction = app(PublishLot::class)->handle($lot, $this->seller)->auction;
+
+        expect($auction->ends_at->diffInDays($auction->starts_at, absolute: true))->toBe(7.0);
+    });
+
+    it('laat een partij minstens veertien dagen lopen', function (string $scope) {
+        $lot = draftFor($this->seller, ['sale_type' => 'auction', 'start_price_cents' => 80_000, 'duration_days' => 7, 'scope' => $scope]);
+
+        $auction = app(PublishLot::class)->handle($lot, $this->seller)->auction;
+
+        expect($auction->ends_at->diffInDays($auction->starts_at, absolute: true))->toBe(14.0);
+    })->with(['multiple', 'inventory']);
+
     it('plant de sluiting in', function () {
         $lot = draftFor($this->seller);
 
@@ -133,6 +149,35 @@ describe('publiceren', function () {
         expect($published->sale_type)->toBe(SaleType::Dutch)
             ->and($published->auction->dutch_floor_cents)->toBe(50_000)
             ->and($published->auction->current_price_cents)->toBe(2_000_000);
+    });
+
+    it('geeft een veiling met een koop-directprijs beide mogelijkheden', function () {
+        $lot = draftFor($this->seller, ['sale_type' => 'auction', 'start_price_cents' => 80_000, 'buy_now_price_cents' => 150_000]);
+
+        $auction = app(PublishLot::class)->handle($lot, $this->seller)->auction;
+
+        expect($auction->start_price_cents)->toBe(80_000)
+            ->and($auction->buy_now_price_cents)->toBe(150_000)
+            ->and($auction->buy_now_active)->toBeTrue();
+    });
+
+    it('neemt de prijzen van een eerder gekozen vorm niet mee', function () {
+        // Eerst Koop direct met een vaste prijs en een veiling met reserve ingevuld, daarna toch Afslag.
+        $lot = draftFor($this->seller, [
+            'sale_type' => 'dutch',
+            'buy_now_price_cents' => 10_000,
+            'reserve_price_cents' => 900_000,
+            'dutch_start_cents' => 2_000_000,
+            'dutch_floor_cents' => 50_000,
+            'dutch_step_cents' => 25_000,
+            'dutch_interval_s' => 20,
+        ]);
+
+        $auction = app(PublishLot::class)->handle($lot, $this->seller)->auction;
+
+        expect($auction->buy_now_price_cents)->toBeNull()
+            ->and($auction->buy_now_active)->toBeFalse()
+            ->and($auction->reserve_price_cents)->toBeNull();
     });
 
     it('kan niet twee keer', function () {

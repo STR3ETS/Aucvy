@@ -68,87 +68,130 @@
         </div>
     </x-slot:actions>
 
-    {{-- Voor wie. --}}
-    <section class="d-sec" id="situaties" aria-labelledby="biz-for">
-        <span class="d-pill">Voor wie</span>
-        <h2 id="biz-for">Drie situaties, één aanpak.</h2>
-        <p class="d-sec-lead">Of het nu om één machine gaat of om een complete inventaris: jij levert foto's en het akkoord, het team doet de rest.</p>
-        <div class="d-photocards">
-            @foreach ($situations as [$image, $title, $text])
-                <article>
-                    <img src="{{ asset('images/design/'.$image) }}" alt="" loading="lazy" width="760" height="420">
-                    <div><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
+    {{-- Het witte vel over de kop, zoals op de home: voor wie Zakelijk is. --}}
+    <section class="d-lots-sheet d-biz-sheet" id="situaties" aria-labelledby="biz-for">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Voor wie</span>
+                <h2 id="biz-for">Drie situaties, één aanpak.</h2>
+            </div>
+            <p class="d-sec-lead">Of het nu om één machine gaat of om een complete inventaris: jij levert foto's en het akkoord, het team doet de rest.</p>
+        </div>
+        <div class="d-biz-cases">
+            @foreach ($situations as $index => [$image, $title, $text])
+                <article class="d-biz-case">
+                    <span class="pic"><img src="{{ asset('images/design/'.$image) }}" alt="" loading="{{ $index === 0 ? 'eager' : 'lazy' }}" width="760" height="420"></span>
+                    <div>
+                        <span class="d-sure-tag">{{ ['Doorlopend', 'Eenmalig', 'Met haast'][$index] ?? 'Zakelijk' }}</span>
+                        <h3>{{ $title }}</h3>
+                        <p>{{ $text }}</p>
+                    </div>
                 </article>
             @endforeach
         </div>
     </section>
 
-    {{-- In drie stappen. --}}
-    <section class="d-stepsband d-bleed" aria-labelledby="biz-steps">
-        <div class="d-stepsband-text">
-            <span class="d-pill is-dark">In drie stappen</span>
-            <h2 id="biz-steps">Zo word je <span class="g">verkoper.</span></h2>
-            <p>Een zakelijk account is zo aangemaakt; de controle volgt bij de verificatie.</p>
-            <div class="d-cta-actions">
-                <a class="btn btn-primary" href="{{ $registerUrl }}">Zakelijk account aanmaken <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                <a class="btn btn-outline-white" href="{{ route('selling.guide') }}">Bekijk de verkooproute</a>
+    {{-- In drie stappen: als tijdlijn, zoals de afspraken op de home. --}}
+    <section class="d-home-facts d-bleed" aria-labelledby="biz-steps">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill is-dark">In drie stappen</span>
+                <h2 id="biz-steps">Zo word je <span class="g">verkoper.</span></h2>
             </div>
+            <p class="d-sec-lead">Een zakelijk account is zo aangemaakt; de controle volgt bij de verificatie.</p>
         </div>
-        <ol class="d-numlist">
-            <li><b>01</b><div><strong>Maak een zakelijk account aan</strong><span>Met je bedrijfsnaam en KVK-nummer. Een concept dat je al maakte, blijft bewaard.</span></div></li>
-            <li><b>02</b><div><strong>Rond de verificatie af</strong><span>KVK-inschrijving, identiteit van de bevoegde persoon en je zakelijke rekening voor uitbetalingen.</span></div></li>
-            <li><b>03</b><div><strong>Plaats je eerste kavel</strong><span>Ivy neemt het vanaf de foto over. Zonder jouw akkoord gaat er niets live.</span></div></li>
-        </ol>
-    </section>
-
-    {{-- Het team. --}}
-    <section class="d-sec" id="team" style="padding-top:88px" aria-labelledby="biz-team">
-        <span class="d-pill">Het team</span>
-        <h2 id="biz-team">Zes specialisten, één coördinator.</h2>
-        <p class="d-sec-lead">Ivy verdeelt het werk en meldt alleen wat je moet weten. Elke stap is terug te zien in je dashboard.</p>
-        <ul class="d-teamcards">
-            @foreach ($team as [$slug, $name, $role])
+        <ol class="d-facts-line is-text is-three">
+            @foreach ([
+                ['building', 'Stap 1', 'Maak een zakelijk account aan', 'Met je bedrijfsnaam en KVK-nummer. Een concept dat je al maakte, blijft bewaard.'],
+                ['badge-check', 'Stap 2', 'Rond de verificatie af', 'KVK-inschrijving, identiteit van de bevoegde persoon en je zakelijke rekening voor uitbetalingen.'],
+                ['upload', 'Stap 3', 'Plaats je eerste kavel', 'Ivy neemt het vanaf de foto over. Zonder jouw akkoord gaat er niets live.'],
+            ] as [$icon, $moment, $stepTitle, $text])
                 <li>
-                    <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="{{ $name }}, AI-specialist" loading="lazy" width="48" height="48">
-                    <div><strong>{{ $name }}</strong><span>{{ $role }}</span></div>
+                    <span class="d-facts-node" aria-hidden="true"><x-v4.icon :name="$icon" :size="18" stroke="2.2" /></span>
+                    <span class="d-facts-when">{{ $moment }}</span>
+                    <b>{{ $stepTitle }}</b>
+                    <p>{{ $text }}</p>
                 </li>
             @endforeach
-        </ul>
+        </ol>
+        <div class="d-facts-actions">
+            <a class="btn btn-primary" href="{{ $registerUrl }}">Zakelijk account aanmaken <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+            <a class="btn btn-outline-white" href="{{ route('selling.guide') }}">Bekijk de verkooproute</a>
+        </div>
     </section>
 
+    {{-- Het team: dezelfde cirkel om Aucvy als op de home. --}}
+    <x-marketing.brain id="team" pill="Het team" title="Zes specialisten, één coördinator."
+        lead="Ivy verdeelt het werk en meldt alleen wat je moet weten. Elke stap is terug te zien in je dashboard." />
+
     {{-- Eerlijk vergeleken. --}}
-    <section class="d-sec" aria-labelledby="biz-compare">
-        <span class="d-pill">Eerlijk vergeleken</span>
-        <h2 id="biz-compare" style="max-width:none">Opkoper, zelf adverteren of veilen?</h2>
+    <section class="d-sec d-bleed d-band-white d-pad" aria-labelledby="biz-compare">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Eerlijk vergeleken</span>
+                <h2 id="biz-compare">Opkoper, zelf adverteren of veilen?</h2>
+            </div>
+            <p class="d-sec-lead">Elke route heeft zijn moment. Zo zie je per vraag wat je inlevert en wat je ervoor terugkrijgt.</p>
+        </div>
         <x-marketing.compare />
     </section>
 
-    {{-- Tarieven. --}}
-    <section class="d-stepsband d-bleed" id="tarieven" aria-labelledby="biz-plans">
-        <div class="d-stepsband-text">
-            <span class="d-pill is-dark">Tarieven</span>
-            <h2 id="biz-plans">Alleen betalen <span class="g">bij resultaat.</span></h2>
-            <p>Plaatsen is gratis. De succesfee staat vooraf per kavel in de kostenopbouw. Een afwijkende afspraak voor grote volumes leggen we vast op je bedrijfsprofiel.</p>
-            <div class="d-cta-actions">
-                <a class="btn btn-primary" href="{{ route('pricing') }}">Bekijk de prijzen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+    {{-- Tarieven: wat je betaalt, als drie tegels. --}}
+    <section class="d-sec d-band-grey d-bleed d-pad" id="tarieven" aria-labelledby="biz-plans">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Tarieven</span>
+                <h2 id="biz-plans">Alleen betalen bij resultaat.</h2>
             </div>
+            <p class="d-sec-lead">De succesfee staat vooraf per kavel in de kostenopbouw. Een afwijkende afspraak voor grote volumes leggen we vast op je bedrijfsprofiel.</p>
         </div>
-        <div class="d-hero-table" style="max-width:none" aria-label="Wat je betaalt">
-            <span class="title">Wat je betaalt</span>
-            <div><span>Plaatsen</span><b>€ 0</b></div>
-            <div><span>Niet verkocht</span><b>€ 0</b></div>
-            <div><span>Verkocht</span><b>Succesfee</b></div>
+        <div class="d-sure-grid">
+            <article class="d-sure-tile is-third">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="upload" :size="22" stroke="2" /></span>
+                <h3>Plaatsen</h3>
+                <p>Geen abonnement en geen plaatsingskosten. Ivy en het team zitten erbij.</p>
+                <p class="d-sure-big"><b>€ 0</b><span>per kavel</span></p>
+            </article>
+            <article class="d-sure-tile is-third">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="refresh" :size="22" stroke="2" /></span>
+                <h3>Niet verkocht</h3>
+                <p>Haalt een kavel de reserveprijs niet of blijft hij zonder bod, dan plaats je hem opnieuw.</p>
+                <p class="d-sure-big"><b>€ 0</b><span>geen kosten</span></p>
+            </article>
+            <article class="d-sure-tile is-third is-dark">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="banknote" :size="22" stroke="2" /></span>
+                <h3>Verkocht</h3>
+                <p>Alleen over een geslaagde verkoop betaal je een succesfee. Hoe meer omzet, hoe lager het tarief.</p>
+                <p class="d-sure-big"><b>Succesfee</b><span>vooraf zichtbaar per kavel</span></p>
+            </article>
+        </div>
+        <div class="d-sure-actions">
+            <a class="btn btn-primary" href="{{ route('pricing') }}">Bekijk de prijzen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+            <a class="btn btn-ghost" href="{{ $registerUrl }}">Zakelijk account aanmaken</a>
         </div>
     </section>
 
-    {{-- Zekerheid voor bedrijven. --}}
-    <section class="d-sec d-band-grey d-bleed" id="zekerheid" aria-labelledby="biz-trust">
-        <span class="d-pill">Zekerheid</span>
-        <h2 id="biz-trust">Wat er geregeld is.</h2>
-        <div class="d-cards3">
-            @foreach ($checks as [$title, $text])
-                <div><i aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></i><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
+    {{-- Zekerheid voor bedrijven: zes tegels met een pictogram. --}}
+    <section class="d-sec d-bleed d-band-white d-pad" id="zekerheid" aria-labelledby="biz-trust">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Zekerheid</span>
+                <h2 id="biz-trust">Wat er geregeld is.</h2>
+            </div>
+            <p class="d-sec-lead">Zes dingen die vaststaan voor elk bedrijf dat via Aucvy verkoopt.</p>
+        </div>
+        <div class="d-sure-grid">
+            @foreach ($checks as $index => [$title, $text])
+                <article @class(['d-sure-tile', 'is-third', 'is-dark' => $index === 0])>
+                    <span class="d-sure-ic" aria-hidden="true"><x-v4.icon :name="['badge-check', 'file-text', 'clock', 'handshake', 'layers', 'trending-up'][$index] ?? 'check'" :size="22" stroke="2" /></span>
+                    <h3>{{ $title }}</h3>
+                    <p>{{ $text }}</p>
+                </article>
             @endforeach
+        </div>
+        <div class="d-sure-actions">
+            <a class="btn btn-primary" href="{{ route('assurance') }}">Lees hoe zekerheid werkt <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
+            <a class="btn btn-ghost" href="{{ route('faq') }}">Veelgestelde vragen</a>
         </div>
     </section>
 

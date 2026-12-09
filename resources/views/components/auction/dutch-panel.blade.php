@@ -26,8 +26,8 @@
     </div>
 
     <div>
-        <div class="d-muted">Huidige prijs<template x-if="(state.watching_now ?? 0) > 0"><span> · <span x-text="state.watching_now"></span> kijken nu - wie het eerst toeslaat koopt</span></template></div>
-        <div class="d-bidcard-price" :class="priceDropped && 'price-drop'" x-text="formatCents(state.price_cents)"></div>
+        <div class="d-muted">Huidige prijs<span x-show="vatIncluded"> incl. btw</span><template x-if="(state.watching_now ?? 0) > 0"><span> · <span x-text="state.watching_now"></span> kijken nu - wie het eerst toeslaat koopt</span></template></div>
+        <div class="d-bidcard-price" :class="priceDropped && 'price-drop'" x-text="formatCents(withVat(state.price_cents))"></div>
         <template x-if="dutchDropIn !== null">
             <div style="margin-top:6px">
                 <div class="d-muted">
@@ -110,7 +110,7 @@
 
                     <template x-if="! needsDeposit && ! confirming">
                         <button type="button" :disabled="isBlocked" @click="confirming = true" class="d-btn d-btn-wide d-btn-sq" style="min-height:52px">
-                            Mijn af voor <span class="tabular" x-text="formatCents(state.price_cents)"></span>
+                            Mijn af voor <span class="tabular" x-text="formatCents(withVat(state.price_cents))"></span>
                         </button>
                     </template>
 
@@ -120,7 +120,7 @@
                              x-init="$nextTick(() => $el.querySelector('button')?.focus())">
                             <p style="margin:0">
                                 Je koopt deze kavel voor
-                                <strong class="tabular" x-text="formatCents(state.price_cents)"></strong>.
+                                <strong class="tabular" x-text="formatCents(withVat(state.price_cents))"></strong><span x-show="vatIncluded"> incl. btw</span>.
                                 De veiling sluit daarmee direct.
                             </p>
                             <p class="d-hint">Zakt de prijs precies nu, dan reken je af tegen de nieuwe, lagere prijs.</p>

@@ -66,6 +66,6 @@
             <input type="checkbox" name="marketing" value="1" @checked($choice['marketing'] ?? false)>
             <span><strong>Marketing</strong>Nu niet in gebruik.</span>
         </label>
-        <div><button type="submit" class="d-btn d-btn-sq">Keuze opslaan</button></div>
+        <div><button type="submit" class="btn btn-primary">Keuze opslaan</button></div>
     </form>
 </x-legal.page>

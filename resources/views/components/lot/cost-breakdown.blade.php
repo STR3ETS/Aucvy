@@ -9,6 +9,9 @@
     'totalLabel' => 'Jij betaalt',
     // Ingeklapt tot één regel met het totaal; de opbouw klapt open (kavelpagina).
     'fold' => false,
+    // Elke regel inclusief btw, zonder losse btw-regel (kavelpagina): het bod
+    // staat er dan net als de grote prijs bovenaan als bod + btw.
+    'inclusive' => false,
 ])
 
 {{--
@@ -20,15 +23,19 @@
     (hfst. 9). Opmaak: de grijze tabel uit het ontwerp van november.
 --}}
 @php
-    $lines = function () use ($costs, $transportNote, $totalLabel): string {
+    $lines = function () use ($costs, $transportNote, $totalLabel, $inclusive): string {
         $html = '';
-        foreach ($costs->lines() as $line) {
+        foreach ($inclusive ? $costs->inclusiveLines() : $costs->lines() as $line) {
             $isIndicativeTransport = $transportNote !== null && $line->key === 'transport' && $costs->transportCents > 0;
             $small = $line->note ?: ($isIndicativeTransport ? $transportNote : null);
             $html .= '<div class="d-row"><span>'.e($line->label).($small ? '<small>'.e($small).'</small>' : '').'</span><strong>'.($isIndicativeTransport ? 'vanaf ' : '').e($line->formatted()).'</strong></div>';
         }
 
-        return $html.'<div class="d-row is-total"><span>'.e($totalLabel).'</span><strong>'.e(\App\Support\Money\Money::format($costs->totalCents)).'</strong></div>';
+        $vatIncluded = $inclusive && $costs->vatCents > 0
+            ? '<small>'.e(__('money.notes.vat_included', ['vat' => \App\Support\Money\Money::format($costs->vatCents)])).'</small>'
+            : '';
+
+        return $html.'<div class="d-row is-total"><span>'.e($totalLabel).$vatIncluded.'</span><strong>'.e(\App\Support\Money\Money::format($costs->totalCents)).'</strong></div>';
     };
 @endphp
 

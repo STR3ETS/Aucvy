@@ -12,11 +12,13 @@
  */
 const CHUNK_SIZE = 1024 * 1024;
 
-export default function funnel(initial, feePercentage, schemas = {}) {
+export default function funnel(initial, feePercentage, schemas = {}, durations = {}) {
     return {
         draft: initial.draft,
         // Kenmerkenschema's per categorie, voor de editor in stap 4.
         schemas,
+        // Toegestane looptijden per soort aanbod (App\Lots\Duration).
+        durations,
         // Lopende uploads met voortgang; fouten blijven staan tot ze gelezen zijn.
         uploads: [],
         dragOver: false,
@@ -49,12 +51,36 @@ export default function funnel(initial, feePercentage, schemas = {}) {
         _creating: null,
 
         steps: [
-            'Wat', 'Aanleveren', 'Analyse', 'Advertentie',
-            'Vorm', 'Promotie', 'Kosten', 'Live',
+            'Wat', 'Foto\'s', 'Ivy kijkt', 'Advertentie',
+            'Prijs', 'Ophalen', 'Kosten', 'Controle',
         ],
 
         get meta() {
             return this.draft?.meta ?? {};
+        },
+
+        // Stappen ------------------------------------------------------------
+
+        /** Stond de eigendomsverklaring uit toen iemand verder wilde? */
+        ownershipMissing: false,
+
+        /**
+         * Naar een stap, maar niet voorbij stap 2 zonder eigendomsverklaring:
+         * die is verplicht, dus wie verder wil komt bij het vinkje terug.
+         */
+        goTo(target) {
+            if (target > 1 && this.meta.ownership_declared !== true) {
+                this.step = 1;
+                this.ownershipMissing = true;
+                this.$nextTick(() => {
+                    this.$refs.ownership?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    this.$refs.ownership?.querySelector('input')?.focus({ preventScroll: true });
+                });
+
+                return;
+            }
+
+            this.step = target;
         },
 
         // Autosave -----------------------------------------------------------
@@ -93,6 +119,32 @@ export default function funnel(initial, feePercentage, schemas = {}) {
             const euros = parseFloat(String(value).replace(/\./g, '').replace(',', '.'));
 
             this.set(field, Number.isFinite(euros) ? Math.round(euros * 100) : null);
+        },
+
+        /**
+         * De prijs waar deze vorm mee begint: de startprijs van de veiling of
+         * de afslag, of de vaste prijs. Prijzen van een eerder gekozen vorm
+         * blijven in het concept staan en tellen hier niet mee.
+         */
+        askedCents() {
+            return ({
+                auction: this.meta.start_price_cents,
+                dutch: this.meta.dutch_start_cents,
+                buy_now: this.meta.buy_now_price_cents,
+            })[this.meta.sale_type] || null;
+        },
+
+        /** De looptijden die voor dit aanbod mogen: één object minstens 7 dagen, een partij 14. */
+        durationChoices() {
+            return this.durations[this.meta.scope] ?? this.durations.single ?? [7, 14, 21, 30];
+        },
+
+        /** De gekozen looptijd, opgetrokken naar het minimum als het aanbod veranderde. */
+        durationDays() {
+            const choices = this.durationChoices();
+            const chosen = Number(this.meta.duration_days) || choices[0];
+
+            return choices.includes(chosen) ? chosen : (choices.find((days) => days >= chosen) ?? choices[0]);
         },
 
         euro(cents) {

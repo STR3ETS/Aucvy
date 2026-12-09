@@ -43,7 +43,7 @@ final class PublishLot
         $saleType = $this->saleType($meta);
 
         $this->guardContent($lot);
-        $this->guardPricing($saleType, $meta);
+        $this->guardPricing($saleType, $saleType->ownPricesOnly($meta));
         $this->guardPreflight($lot, $seller);
         $this->guardOwnership($lot, $seller);
         $this->guardSaleSlot($lot);

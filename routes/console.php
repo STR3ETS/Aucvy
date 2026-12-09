@@ -86,6 +86,12 @@ Schedule::command('watchlist:notify-ending')
 // Control center (briefing nieuwe functies): dagcijfers, saldocontrole en de
 // reactietijd van tickets.
 Schedule::command('aucvy:build-metrics')->dailyAt('00:20');
+
+// De succesfee op 1 januari (Nederlandse tijd) terug naar de trede die de omzet van het afgelopen jaar draagt.
+Schedule::command('aucvy:review-fee-tiers')
+    ->yearlyOn(1, 1, '00:30')
+    ->timezone((string) config('aucvy.display_timezone'))
+    ->withoutOverlapping(60);
 Schedule::command('aucvy:reconcile-balance')->dailyAt('06:30');
 Schedule::command('aucvy:check-ticket-sla')->everyFifteenMinutes();
 Schedule::command('aucvy:send-reports')->dailyAt('07:00');

@@ -1,38 +1,42 @@
 @use('Illuminate\Support\Js')
 
 @php
-    // De kop per stap, zoals in het ontwerp van november.
+    /*
+     | Per stap drie regels, elk met een eigen taak: de vraag (met één woord
+     | in het verloop van de home), wat je hier doet en wat daarvan verplicht
+     | is, en een tip van Ivy die dat niet herhaalt.
+     */
     $titles = [
-        'Wat wil je verkopen?',
-        'Voeg toe wat je hebt',
-        'Ivy-analyse',
-        'De advertentie',
-        'Hoe wil je verkopen?',
-        'Waar wil je publiceren?',
-        'Wat kost het?',
-        'Klaar om live te gaan?',
+        'Wat wil je <span class="g">verkopen?</span>',
+        'Voeg je <span class="g">foto\'s</span> toe',
+        'Ivy kijkt naar je <span class="g">kavel</span>',
+        'Klopt je <span class="g">advertentie?</span>',
+        'Hoe wil je <span class="g">verkopen?</span>',
+        'Hoe komt het bij de <span class="g">koper?</span>',
+        'Wat <span class="g">kost</span> het?',
+        'Klaar om <span class="g">live</span> te gaan?',
     ];
     $leads = [
-        'Kies wat het dichtst in de buurt komt, of vertel het in één zin.',
-        'Een paar foto\'s vanaf je telefoon zijn genoeg. Documenten kunnen ook later.',
-        'Ivy herkent het object, schrijft een eerste advertentie en schat de waarde. Jij past aan en keurt goed.',
-        'Nova en Ivy schrijven een eerste versie. Pas aan wat niet klopt, jij keurt goed.',
-        'Kies de vorm die bij je doel past. Je betaalt pas als er verkocht is.',
-        'Je kavel komt op Aucvy, in de zoekresultaten en bij de categorie.',
-        'Plaatsen is gratis. Je betaalt alleen bij een geslaagde verkoop.',
-        'Na het indienen controleert Ivy je kavel op prijs, hoeveelheid, garantie en documenten.',
+        'Kies hoeveel je verkoopt en vertel in één zin wat het is. Meer hoeft hier nog niet.',
+        'Minstens één foto is verplicht, documenten zijn optioneel. Onderaan kies je de garantie en verklaar je dat het van jou is.',
+        'Ivy herkent het object, schrijft een eerste advertentie en schat de waarde. Jij hoeft hier niets te doen.',
+        'Lees na wat Ivy invulde. Velden met een oranje label bevestig je met Klopt, of je past ze aan.',
+        'Kies een verkoopvorm, vul de prijzen in en geef aan hoe de btw gaat.',
+        'Geef aan of kopers mogen komen kijken en of je transport aanbiedt. Daaronder zie je waar je kavel te zien is.',
+        'Plaatsen is gratis. Je betaalt alleen een succesfee als er verkocht is.',
+        'Hieronder staat wat er nog moet. Rood is verplicht, oranje is aanbevolen.',
     ];
-    // Ivy naast de stappen: per stap één zin.
+    // Ivy naast de stappen: per stap één tip.
     $ivyLines = [
         auth()->check()
-            ? 'Vertel me wat je wilt verkopen. Je kunt foto\'s uploaden, spraak gebruiken of een korte beschrijving geven.'
-            : 'Vertel me wat je wilt verkopen. Je kunt foto\'s uploaden, spraak gebruiken of een korte beschrijving geven. Geen account nodig: je ziet eerst wat ik voor je maak.',
-        'Een paar foto\'s vanaf je telefoon zijn genoeg. Ik herken wat erop staat.',
-        'Ik kijk naar je foto\'s en vul in wat ik zeker weet. Wat ik niet weet, vraag ik je.',
-        'Lees mijn tekst na. Wat jij aanpast, wint altijd van wat ik schreef.',
-        'Een range, geen belofte. De markt bepaalt de eindprijs.',
-        'Kopers met een passend alert hoor ik zodra je kavel live staat.',
+            ? 'Ik lees je zin samen met je foto\'s, en schrijf daarna de advertentie voor je.'
+            : 'Ik lees je zin samen met je foto\'s, en schrijf daarna de advertentie voor je. Geen account nodig: je ziet eerst wat ik maak.',
+        'Een foto van de typeplaat of de barcode scheelt typen: dan vul ik merk, model en bouwjaar voor je in.',
+        'Wat ik niet zeker weet, markeer ik. Dat kijk je in de volgende stap na.',
+        'Wat jij aanpast, wint altijd van wat ik schreef.',
+        'Twijfel je over de prijs? Met een reserveprijs verkoop je bij een veiling nooit onder je minimum.',
         'Een kijkdag werkt goed bij zware apparatuur: kopers bieden sneller als ze het object hebben gezien.',
+        'Het rekenvoorbeeld rekent met jouw startprijs, dus je ziet wat je ongeveer overhoudt.',
         'Alles staat klaar. Nog even de toets, en dan live.',
     ];
     // Namen per id, ook van de hoofdcategorie: een import zet een kavel soms op het hoofdniveau.
@@ -45,19 +49,19 @@
     $inventoryPhotoMax = \App\Lots\Media\StoreImage::MAX_PER_INVENTORY;
     $conditionLabels = collect(\App\Enums\LotCondition::cases())->mapWithKeys(fn ($condition) => [$condition->value => $condition->label()])->all();
     // De knop onderaan zegt wat er na deze stap komt.
-    $nextLabels = [0 => 'Volgende: foto\'s', 1 => $ivyEnabled ? 'Laat Ivy kijken' : 'Volgende: advertentie', 2 => 'Door naar de advertentie', 3 => 'Volgende: verkoopvorm', 4 => 'Volgende: promotie', 5 => 'Door naar de kosten', 6 => 'Laatste controle'];
+    $nextLabels = [0 => 'Volgende: foto\'s', 1 => $ivyEnabled ? 'Laat Ivy kijken' : 'Volgende: advertentie', 2 => 'Door naar de advertentie', 3 => 'Volgende: prijs', 4 => 'Volgende: ophalen', 5 => 'Volgende: kosten', 6 => 'Laatste controle'];
 @endphp
 
 {{--
-    Kavel plaatsen in acht stappen, schermvullend: bovenin een balk met de
-    stappen, midden in beeld de vraag, daaronder losse kaarten op een zachte vloer. Per stap staat elk onderwerp
-    in een eigen kaart, de uitleg staat achter een vraagteken en bijzaken
-    (foto maken, barcode, typeplaat, dicteren) zijn pictogramknoppen. Er is
-    per scherm één blauwe knop: verder. Het gedrag staat in
+    Kavel plaatsen in acht stappen, in de stijl van de home: bovenin een navy
+    balk met de stappen, daaronder de vraag op een navy kop met plusjesveld,
+    en daaroverheen een wit vel met de kaarten van de stap. Elke kaart zegt of
+    hij verplicht of optioneel is; de uitleg staat achter een vraagteken. Er
+    is per scherm één blauwe knop: verder. Het gedrag staat in
     resources/js/funnel.js.
 --}}
 <x-layouts.funnel title="Kavel plaatsen" description="Plaats gratis een zakelijke kavel. Upload een paar foto's; Ivy schrijft de advertentie en schat de waarde. Geen account nodig om te beginnen.">
-    <div class="fn-page fn-flow" x-data="funnel({{ Js::from($initial) }}, {{ $feePercentage }}, {{ Js::from($schemas) }})">
+    <div class="fn-page fn-flow" x-data="funnel({{ Js::from($initial) }}, {{ $feePercentage }}, {{ Js::from($schemas) }}, {{ Js::from($durations) }})">
 
         {{-- De balk bovenin: het logo, de acht stappen en rechts de compleetheid, de concepten en sluiten. --}}
         <header class="fn-bar">
@@ -69,7 +73,7 @@
             {{-- De acht stappen op een rij (briefing 13.4): klikbaar; wat achter je ligt krijgt een vinkje. --}}
             <nav aria-label="Stappen" class="fn-stepper">
                 <template x-for="(name, index) in steps" :key="index">
-                    <button type="button" @click="step = index" class="fn-stepper-item"
+                    <button type="button" @click="goTo(index)" class="fn-stepper-item"
                             :class="{ 'is-on': step === index, 'is-done': index < step }"
                             :aria-current="step === index ? 'step' : null" :aria-label="'Stap ' + (index + 1) + ': ' + name">
                         <span class="dot" aria-hidden="true">
@@ -92,6 +96,7 @@
                             </svg>
                         </span>
                         <b class="tabular" x-text="completeness.score + '%'">0%</b>
+                        <small class="is-long">compleet</small>
                     </summary>
                     <div class="fn-pop-panel">
                         <h2 class="d-h3">Compleetheid</h2>
@@ -149,22 +154,26 @@
             </div>
         </header>
 
-        <div class="fn-stage">
-            {{-- De vraag van deze stap, midden in beeld, met één zin van Ivy erbij. --}}
+        {{-- De vraag van deze stap op de navy kop van de home, met één tip van Ivy erbij. --}}
+        <div class="fn-top">
+            <canvas class="dots" x-data="dotField" aria-hidden="true"></canvas>
             <div class="fn-question">
                 <p class="fn-kicker">
-                    Stap <span x-text="step + 1">1</span> van 8
-                    <span x-show="draft" x-cloak> · Concept <b class="tabular" x-text="'#' + draft?.public_id">#{{ $initial['draft']['public_id'] ?? '' }}</b> · <span x-text="saving ? 'opslaan…' : 'automatisch opgeslagen'">automatisch opgeslagen</span></span>
+                    <span class="fn-kicker-pill" x-text="'Stap ' + (step + 1) + ' van 8 · ' + steps[step]">Stap 1 van 8 · Wat</span>
+                    <span x-show="draft" x-cloak>Concept <b class="tabular" x-text="'#' + draft?.public_id">#{{ $initial['draft']['public_id'] ?? '' }}</b> · <span x-text="saving ? 'opslaan…' : 'automatisch opgeslagen'">automatisch opgeslagen</span></span>
                 </p>
-                <h1 x-text="({{ Js::from($titles) }})[step]">{{ $titles[0] }}</h1>
+                <h1 x-html="({{ Js::from($titles) }})[step]">{!! $titles[0] !!}</h1>
                 <p class="fn-lead" x-text="({{ Js::from($leads) }})[step]">{{ $leads[0] }}</p>
                 <p class="fn-ivyline">
                     <img src="{{ asset('images/agents/ivy.jpg') }}" alt="Ivy, je AI-verkoopassistent">
                     <span x-text="step === 7 && ! canPublish ? (loggedIn ? 'Bijna. Loop de punten met een uitroepteken nog even na, dan kan je kavel live.' : 'Je concept blijft bewaard. Log in met je zakelijke account, dan zetten we hem samen live.') : ({{ Js::from($ivyLines) }})[step]">{{ $ivyLines[0] }}</span>
                 </p>
             </div>
+        </div>
 
-            {{-- Een zijkolom alleen waar die iets toont (voorbeeld, waarde, samenvatting); anders één kolom in het midden. --}}
+        <div class="fn-stage">
+          <div class="fn-sheet">
+            {{-- Een zijkolom alleen waar die iets toont (voorbeeld, waarde, samenvatting); anders één kolom. --}}
             <div class="fn-grid" :class="{ 'has-aside': [3, 5, 7].includes(step) || (step === 4 && draft?.value_min_cents != null) }">
                 <div class="fn-main">
 
@@ -173,7 +182,7 @@
                             @if ($resumed)
                                 <div class="fn-resume">
                                     <span><strong>Je gaat verder met een concept</strong>{{ $resumed->title ? ': '.$resumed->title : '' }} · {{ $resumed->updated_at->timezone(config('aucvy.display_timezone'))->diffForHumans() }} bijgewerkt.</span>
-                                    <a href="{{ route('sell', ['nieuw' => 1]) }}" class="d-btn d-btn-secondary d-btn-sm d-btn-sq">Begin een nieuw concept</a>
+                                    <a href="{{ route('sell', ['nieuw' => 1]) }}" class="d-btn d-btn-secondary d-btn-sm">Begin een nieuw concept</a>
                                 </div>
                             @endif
                             {{-- Hoeveel: invoer voor Ivy. De echte hoeveelheid zet de verkoper in stap 4. --}}
@@ -229,9 +238,10 @@
                             <div class="fn-block">
                                 <div class="d-titleline">
                                     <h2 class="d-h2"><label for="fn-words">Vertel wat het is</label></h2>
+                                    <span class="fn-need is-optional">Optioneel</span>
                                     <x-dashboard.help text="Ivy leest dit samen met je foto's. Vertel wat een foto niet laat zien: hoe oud het is, hoe vaak gebruikt, waarom je het verkoopt. Met de microfoon kun je het ook inspreken." />
                                 </div>
-                                <p class="d-lead">Eén zin is genoeg. Dit is nog niet je advertentie: die schrijft Nova straks, en jij keurt hem goed.</p>
+                                <p class="d-lead">Eén zin is genoeg. Dit is nog niet je advertentie: die schrijft Ivy straks, en jij keurt hem goed.</p>
                                 <div class="fn-textwrap">
                                     <textarea id="fn-words" rows="3" placeholder="Bijvoorbeeld: gaming-pc, een jaar oud, weinig gebruikt." class="d-textarea"
                                               :value="meta.intake ?? ''"
@@ -252,6 +262,7 @@
                                 <div class="d-titleline">
                                     <h2 class="d-h2">Foto's</h2>
                                     <span class="d-count tabular" x-show="draft?.media.length" x-cloak x-text="(draft?.media.length ?? 0) + (pickingPhotos ? ' van {{ $inventoryPhotoMax }}' : '')"></span>
+                                    <span class="fn-need">Verplicht</span>
                                     <x-dashboard.help text="JPG, PNG of WebP, maximaal 10 MB per stuk. De hoofdfoto is wat kopers in de lijst zien. Een foto van de barcode of de typeplaat vult merk, model en bouwjaar voor je in; die foto blijft intern." />
                                 </div>
 
@@ -261,37 +272,44 @@
                                      @drop.prevent="uploadPhotos([...$event.dataTransfer.files])">
                                     <strong>Sleep je foto's hierheen</strong>
                                     <div class="fn-drop-actions">
-                                        <label class="d-btn d-btn-secondary d-btn-sq" style="cursor:pointer">
+                                        <label class="d-btn d-btn-secondary" style="cursor:pointer">
                                             Foto's kiezen
                                             <input type="file" accept="image/*" multiple class="sr-only"
                                                    @change="uploadPhotos([...$event.target.files]); $event.target.value = ''">
                                         </label>
-                                        <label class="d-iconbtn" data-tip="Foto maken">
-                                            <x-v4.icon name="camera" :size="18" stroke="2" />
-                                            <span class="sr-only">Foto maken</span>
+                                    </div>
+                                    {{-- De bijzaken met hun naam erbij: wat een pictogram alleen niet zegt, staat er nu. --}}
+                                    <div class="fn-drop-extra">
+                                        <span>Of laat Ivy meelezen:</span>
+                                        <label class="fn-extra-btn">
+                                            <x-v4.icon name="camera" :size="16" stroke="2" />
+                                            Foto maken
                                             <input type="file" accept="image/*" capture="environment" class="sr-only"
                                                    @change="uploadPhotos([...$event.target.files]); $event.target.value = ''">
                                         </label>
                                         {{-- Barcode: de lezer van de browser waar die er is, anders leest Ivy de foto (briefing: scanner voor alle browsers). --}}
-                                        <label class="d-iconbtn" data-tip="Barcode scannen">
-                                            <x-v4.icon name="barcode" :size="18" stroke="2" />
-                                            <span class="sr-only">Barcode scannen</span>
+                                        <label class="fn-extra-btn">
+                                            <x-v4.icon name="barcode" :size="16" stroke="2" />
+                                            Barcode scannen
                                             <input type="file" accept="image/*" capture="environment" class="sr-only"
                                                    @change="scanBarcode($event.target.files[0]); $event.target.value = ''">
                                         </label>
                                         {{-- Typeplaat: Ivy leest merk, model, bouwjaar, vermogen en serienummer. De foto blijft intern. --}}
-                                        <label class="d-iconbtn" data-tip="Typeplaat lezen">
-                                            <x-v4.icon name="tag" :size="18" stroke="2" />
-                                            <span class="sr-only">Typeplaat lezen</span>
+                                        <label class="fn-extra-btn">
+                                            <x-v4.icon name="tag" :size="16" stroke="2" />
+                                            Typeplaat lezen
                                             <input type="file" accept="image/*" capture="environment" class="sr-only"
                                                    @change="scanNameplate($event.target.files[0]); $event.target.value = ''">
                                         </label>
+                                        <button type="button" class="fn-extra-btn" x-show="! gtin" @click="gtin = true; $nextTick(() => $refs.gtin.focus())">
+                                            <x-v4.icon name="search" :size="16" stroke="2" />
+                                            Productcode typen
+                                        </button>
                                     </div>
-                                    <button type="button" class="d-link" x-show="! gtin" @click="gtin = true; $nextTick(() => $refs.gtin.focus())">Of typ de productcode (EAN)</button>
                                     <form class="fn-gtin" @submit.prevent="submitGtin()" x-show="gtin" x-cloak>
                                         <label for="gtin-input" class="sr-only">Productcode (EAN)</label>
                                         <input id="gtin-input" x-ref="gtin" type="text" inputmode="numeric" x-model="scan.code" maxlength="20" placeholder="8712345678906" class="d-input" style="margin:0;width:180px;height:40px">
-                                        <button type="submit" class="d-btn d-btn-secondary d-btn-sm d-btn-sq" style="min-height:40px" :disabled="scan.busy || !scan.code">Opzoeken</button>
+                                        <button type="submit" class="d-btn d-btn-secondary d-btn-sm" style="min-height:40px" :disabled="scan.busy || !scan.code">Opzoeken</button>
                                     </form>
                                     <p class="d-hint" x-show="scan.busy" x-cloak x-text="scan.busyText"></p>
                                     <p class="d-hint" style="color:#177249;font-weight:700" x-show="scan.result" x-text="scan.result" x-cloak></p>
@@ -334,6 +352,7 @@
                                 <div class="d-titleline">
                                     <h2 class="d-h2">Documenten</h2>
                                     <span class="d-count tabular" x-show="draft?.documents.length" x-cloak x-text="draft?.documents.length ?? 0"></span>
+                                    <span class="fn-need is-optional">Optioneel</span>
                                     <x-dashboard.help text="Facturen en eigendomsbewijzen blijven privé. Per document kies je in het kaveldossier of kopers het via het oogje mogen inzien; downloaden kan niet. Documenten kunnen ook later." />
                                 </div>
 
@@ -343,7 +362,7 @@
                                             <option value="{{ $value }}">{{ $label }}</option>
                                         @endforeach
                                     </select>
-                                    <label class="d-btn d-btn-secondary d-btn-sq" style="cursor:pointer">
+                                    <label class="d-btn d-btn-secondary" style="cursor:pointer">
                                         Bestand kiezen
                                         <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" class="sr-only"
                                                @change="uploadDocument($event.target.files[0], kind); $event.target.value = ''">
@@ -372,7 +391,8 @@
                             <div class="fn-block d-stack">
                                 <div class="d-titleline">
                                     <h2 class="d-h2">Garantie en eigendom</h2>
-                                    <x-dashboard.help text="Beide zijn nodig om te publiceren. Een eigendomsbewijs of factuur als document maakt je kavel sterker en geldt ook als verklaring." />
+                                    <span class="fn-need">Verplicht</span>
+                                    <x-dashboard.help text="Beide zijn nodig om te publiceren. Een eigendomsbewijs of factuur als document maakt je kavel sterker, maar vervangt de verklaring niet." />
                                 </div>
 
                                 {{-- Garantie (publicatiecriterium, besluit Raph 2 november 2026). --}}
@@ -390,13 +410,19 @@
                                     </label>
                                 </div>
 
-                                {{-- Eigendom (preflight, briefing sectie 5): verklaring of bewijs. --}}
-                                <label class="fn-check">
-                                    <input type="checkbox" :checked="meta.ownership_declared === true" @change="set('ownership_declared', $event.target.checked)">
+                                {{-- Eigendom (preflight, briefing sectie 5): de verklaring is altijd verplicht, ook met een eigendomsbewijs. --}}
+                                <label class="fn-check" x-ref="ownership" :class="{ 'is-missing': ownershipMissing && meta.ownership_declared !== true }">
+                                    <input type="checkbox" aria-required="true" aria-describedby="ownership-missing"
+                                           :aria-invalid="ownershipMissing && meta.ownership_declared !== true"
+                                           :checked="meta.ownership_declared === true" @change="set('ownership_declared', $event.target.checked)">
                                     <span>
                                         <strong>Ik ben eigenaar van dit object, of gemachtigd om het te verkopen.</strong>
+                                        <span>De goederen zijn niet afkomstig van diefstal en verkeren niet in staat van verpanding. Verplicht om verder te gaan. Een valse verklaring leidt tot verwijdering van de kavel en blokkade van het account.</span>
                                     </span>
                                 </label>
+                                <p id="ownership-missing" class="fn-note is-warn" role="alert" x-show="ownershipMissing && meta.ownership_declared !== true" x-cloak>
+                                    <span>Vink de verklaring aan om verder te gaan.</span>
+                                </p>
                             </div>
                         </section>
 
@@ -421,8 +447,8 @@
                                         <span><strong>Ivy heeft nog niets om naar te kijken.</strong> Voeg foto's toe of vertel in stap 1 wat het is.</span>
                                     </div>
                                     <div class="d-chips" x-show="! ivy.products.length && ! ivy.running" x-cloak>
-                                        <button type="button" class="d-btn d-btn-secondary d-btn-sm d-btn-sq" x-show="! draft?.media?.length" @click="step = 1">Foto's toevoegen</button>
-                                        <button type="button" class="d-btn d-btn-secondary d-btn-sm d-btn-sq" x-show="draft?.media?.length || (meta.intake ?? '').trim()" @click="analyse()">Laat Ivy kijken</button>
+                                        <button type="button" class="d-btn d-btn-secondary d-btn-sm" x-show="! draft?.media?.length" @click="step = 1">Foto's toevoegen</button>
+                                        <button type="button" class="d-btn d-btn-secondary d-btn-sm" x-show="draft?.media?.length || (meta.intake ?? '').trim()" @click="analyse()">Laat Ivy kijken</button>
                                     </div>
 
                                     {{-- Wat voor het hele concept geldt: de foto's per product verdelen. --}}
@@ -457,7 +483,7 @@
                                                         <span class="amount">
                                                             <span class="sk fn-sk-amount" x-show="productPending(product, 'estimate_value')"></span>
                                                             <b class="tabular" x-show="! productPending(product, 'estimate_value')" x-text="productView(product).value_min_cents != null ? money(productView(product).value_min_cents) + ' – ' + money(productView(product).value_max_cents) : 'Nog geen indicatie'"></b>
-                                                            <span>Waarde-indicatie van Atlas</span>
+                                                            <span>Waarde-indicatie</span>
                                                         </span>
                                                         <span class="state" aria-hidden="true">
                                                             <span class="spin" x-show="product.status === 'busy'"></span>
@@ -512,7 +538,8 @@
                         <section x-show="step === 3" x-cloak aria-label="Advertentie" class="d-stack">
                             <div class="fn-block d-stack">
                                 <div class="d-titleline">
-                                    <h2 class="d-h2">Tekst</h2>
+                                    <h2 class="d-h2">Titel en omschrijving</h2>
+                                    <span class="fn-need">Verplicht</span>
                                     <x-dashboard.help text="Eerlijk over gebreken: dat verkoopt aantoonbaar beter. Onder elk veld zie je of Ivy of jij het invulde. Wat jij aanpast, wint altijd." />
                                 </div>
 
@@ -536,14 +563,16 @@
                                 </div>
 
                                 <p class="fn-note is-warn" x-show="unconfirmed.length" x-cloak>
-                                    <span>Ivy heeft velden ingevuld waar ze niet zeker van is. Kijk ze na: corrigeer wat niet klopt, of
-                                        <button type="button" class="d-link" @click="confirmAll()">bevestig alles in één keer</button>.</span>
+                                    <span><strong>Ivy is niet overal zeker van.</strong> Bij elk oranje label klik je op Klopt, of je past het veld aan. Alles goed?
+                                        <button type="button" class="d-link" @click="confirmAll()">Bevestig alles in één keer</button>.</span>
                                 </p>
                             </div>
 
                             <div class="fn-block d-stack">
                                 <div class="d-titleline">
-                                    <h2 class="d-h2">Gegevens</h2>
+                                    <h2 class="d-h2">Categorie en gegevens</h2>
+                                    <span class="fn-need">Verplicht</span>
+                                    <x-dashboard.help text="Categorie, hoeveelheid en eenheid zijn nodig om te publiceren; de conditie is sterk aanbevolen. Merk, model en bouwjaar mogen leeg blijven als je ze niet weet." />
                                 </div>
                                 <div class="fn-fields is-three">
                                     <label class="d-field">Categorie
@@ -606,6 +635,7 @@
                             <div class="fn-block specs">
                                 <div class="d-titleline">
                                     <h2 class="d-h2">Kenmerken</h2>
+                                    <span class="fn-need is-optional">Optioneel</span>
                                     <x-dashboard.help text="Ivy weet per categorie welke kenmerken kopers verwachten. Mis je er een, dan zet je hem er zelf bij." />
                                 </div>
                                 <p class="fn-note" x-show="! draft?.category_id" x-cloak><span>Kies eerst een categorie; dan weet Ivy welke kenmerken kopers verwachten.</span></p>
@@ -652,23 +682,37 @@
                         {{-- 5 · Vorm ------------------------------------------------ --}}
                         <section x-show="step === 4" x-cloak aria-label="Verkoopvorm" class="d-stack">
                             <div class="fn-block">
+                                <div class="d-titleline">
+                                    <h2 class="d-h2">Verkoopvorm</h2>
+                                    <span class="fn-need">Verplicht</span>
+                                </div>
                                 <div class="fn-options">
-                                    <template x-for="form in [{v: 'auction', label: 'Veiling', hint: 'Oplopend bieden. De markt bepaalt de prijs.'}, {v: 'dutch', label: 'Afslag', hint: 'De prijs daalt in stappen. Wie afmijnt, koopt.'}, {v: 'buy_now', label: 'Koop direct', hint: 'Een vaste prijs, meteen te kopen.'}]" :key="form.v">
+                                    <template x-for="form in [{v: 'auction', icon: 'gavel', label: 'Veiling', hint: 'Kopers bieden tegen elkaar op. De markt bepaalt de prijs.'}, {v: 'dutch', icon: 'arrow-down-right', label: 'Afslag', hint: 'De prijs daalt in stappen. Wie als eerste afmijnt, koopt.'}, {v: 'buy_now', icon: 'shopping-bag', label: 'Koop direct', hint: 'Eén vaste prijs. Wie het eerst bevestigt, koopt.'}]" :key="form.v">
                                         <button type="button" class="fn-option" :class="meta.sale_type === form.v && 'is-on'" :aria-pressed="meta.sale_type === form.v" @click="set('sale_type', form.v)">
-                                            {{-- Het tarief is voor elke vorm hetzelfde: de staffel op je omzet. --}}
-                                            <b class="fn-option-fee tabular" x-text="fee.toString().replace('.', ',') + '%'"></b>
-                                            <span>bij verkoop</span>
-                                            <strong x-text="form.label" style="margin-top:10px"></strong>
+                                            <span class="fn-option-icon" aria-hidden="true">
+                                                <span x-show="form.icon === 'gavel'"><x-v4.icon name="gavel" :size="20" stroke="2" /></span>
+                                                <span x-show="form.icon === 'arrow-down-right'"><x-v4.icon name="arrow-down-right" :size="20" stroke="2" /></span>
+                                                <span x-show="form.icon === 'shopping-bag'"><x-v4.icon name="shopping-bag" :size="20" stroke="2" /></span>
+                                            </span>
+                                            <strong x-text="form.label"></strong>
                                             <span x-text="form.hint"></span>
                                         </button>
                                     </template>
                                 </div>
+                                {{-- Het tarief is voor elke vorm hetzelfde (de staffel op je omzet), dus één keer, niet op elke kaart. --}}
+                                <p class="fn-feeline">
+                                    <x-v4.icon name="banknote" :size="16" stroke="2" />
+                                    <span>Voor elke vorm hetzelfde: <b class="tabular" x-text="fee.toString().replace('.', ',') + '% succesfee'"></b>, alleen als er verkocht is.</span>
+                                </p>
                             </div>
 
                             <div class="fn-block d-stack" x-show="meta.sale_type" x-cloak>
                                 <div class="d-titleline">
-                                    <h2 class="d-h2">Prijzen</h2>
-                                    <x-dashboard.help text="De reserveprijs is niet zichtbaar voor kopers; ze zien alleen óf hij gehaald is. Een veiling verlengt bij een laat bod." />
+                                    <h2 class="d-h2">Prijzen en looptijd</h2>
+                                    <span class="fn-need">Verplicht</span>
+                                    <x-dashboard.help x-show="meta.sale_type === 'auction'" text="De reserveprijs zien kopers niet; ze zien alleen óf hij gehaald is. Met een koop-directprijs kan een koper meteen kopen in plaats van wachten; die mogelijkheid vervalt zodra er tot die prijs geboden is. Een laat bod verlengt de veiling." />
+                                    <x-dashboard.help x-show="meta.sale_type === 'dutch'" x-cloak text="De prijs begint bij de startprijs en zakt na elk interval met de stap, nooit onder de bodemprijs. Wie als eerste afmijnt, koopt." />
+                                    <x-dashboard.help x-show="meta.sale_type === 'buy_now'" x-cloak text="Eén vaste prijs, er wordt niet geboden. Wie als eerste bevestigt, koopt." />
                                 </div>
 
                                 {{-- Veiling --}}
@@ -679,17 +723,24 @@
                                         </span>
                                         <span class="d-hint">Hier begint het bieden.</span>
                                     </label>
-                                    <label class="d-field">Reserveprijs
+                                    <label class="d-field">Reserveprijs (optioneel)
                                         <span class="d-input-wrap"><i aria-hidden="true">&euro;</i>
                                             <input type="text" inputmode="decimal" class="d-input is-amount tabular" :value="euro(meta.reserve_price_cents)" @change="setEuro('reserve_price_cents', $event.target.value)">
                                         </span>
-                                        <span class="d-hint">Daaronder verkoop je niet.</span>
+                                        <span class="d-hint">Daaronder verkoop je niet. Kopers zien hem niet.</span>
+                                    </label>
+                                    {{-- Naast het bieden: wie niet wil wachten, slaat meteen af voor deze prijs. Vervalt zodra het bieden hem haalt. --}}
+                                    <label class="d-field">Koop direct (optioneel)
+                                        <span class="d-input-wrap"><i aria-hidden="true">&euro;</i>
+                                            <input type="text" inputmode="decimal" class="d-input is-amount tabular" :value="euro(meta.buy_now_price_cents)" @change="setEuro('buy_now_price_cents', $event.target.value)">
+                                        </span>
+                                        <span class="d-hint">Hiervoor kan een koper meteen kopen.</span>
                                     </label>
                                     <label class="d-field">Looptijd
-                                        <select class="d-input" :value="meta.duration_days ?? 7" @change="set('duration_days', Number($event.target.value))">
-                                            <option value="3">3 dagen</option>
-                                            <option value="7">7 dagen</option>
-                                            <option value="14">14 dagen</option>
+                                        <select class="d-input" @change="set('duration_days', Number($event.target.value))">
+                                            <template x-for="days in durationChoices()" :key="days">
+                                                <option :value="days" :selected="days === durationDays()" x-text="days + ' dagen'"></option>
+                                            </template>
                                         </select>
                                     </label>
                                 </div>
@@ -717,10 +768,10 @@
                                         <input type="number" min="5" max="600" placeholder="20" class="d-input tabular" :value="meta.dutch_interval_s ?? ''" @change="set('dutch_interval_s', Number($event.target.value) || null)">
                                     </label>
                                     <label class="d-field">Looptijd
-                                        <select class="d-input" :value="meta.duration_days ?? 7" @change="set('duration_days', Number($event.target.value))">
-                                            <option value="3">3 dagen</option>
-                                            <option value="7">7 dagen</option>
-                                            <option value="14">14 dagen</option>
+                                        <select class="d-input" @change="set('duration_days', Number($event.target.value))">
+                                            <template x-for="days in durationChoices()" :key="days">
+                                                <option :value="days" :selected="days === durationDays()" x-text="days + ' dagen'"></option>
+                                            </template>
                                         </select>
                                     </label>
                                 </div>
@@ -734,10 +785,10 @@
                                         <span class="d-hint">Wie het eerst koopt, koopt.</span>
                                     </label>
                                     <label class="d-field">Looptijd
-                                        <select class="d-input" :value="meta.duration_days ?? 7" @change="set('duration_days', Number($event.target.value))">
-                                            <option value="3">3 dagen</option>
-                                            <option value="7">7 dagen</option>
-                                            <option value="14">14 dagen</option>
+                                        <select class="d-input" @change="set('duration_days', Number($event.target.value))">
+                                            <template x-for="days in durationChoices()" :key="days">
+                                                <option :value="days" :selected="days === durationDays()" x-text="days + ' dagen'"></option>
+                                            </template>
                                         </select>
                                     </label>
                                 </div>
@@ -753,6 +804,7 @@
                                 <legend class="sr-only">Btw op deze kavel</legend>
                                 <div class="d-titleline" aria-hidden="true">
                                     <h2 class="d-h2">Btw op deze kavel</h2>
+                                    <span class="fn-need">Verplicht</span>
                                 </div>
                                 <div class="fn-options is-two">
                                     <label class="fn-option" :class="(draft?.vat_regime ?? 'margin') === 'margin' && 'is-on'">
@@ -769,11 +821,34 @@
                             </fieldset>
                         </section>
 
-                        {{-- 6 · Promotie -------------------------------------------- --}}
-                        <section x-show="step === 5" x-cloak aria-label="Promotie" class="d-stack">
+                        {{-- 6 · Ophalen en zichtbaarheid ----------------------------- --}}
+                        <section x-show="step === 5" x-cloak aria-label="Bezichtigen, ophalen en zichtbaarheid" class="d-stack">
+                            {{-- Eerst wat de verkoper hier kiest; daaronder wat vanzelf gebeurt. --}}
+                            <div class="fn-block d-stack">
+                                <div class="d-titleline">
+                                    <h2 class="d-h2">Bezichtigen en ophalen</h2>
+                                    <span class="fn-need is-optional">Optioneel</span>
+                                    <x-dashboard.help text="Bij een kijkdag stellen kopers een moment voor; jij bevestigt, daarna krijgen ze het adres. Zonder vinkjes kunnen kopers ophalen of transport aanvragen." />
+                                </div>
+                                <label class="fn-check">
+                                    <input type="checkbox" :checked="draft?.viewing_available" @change="set('viewing_available', $event.target.checked)">
+                                    <span><strong>Bezichtiging mogelijk (kijkdag)</strong><span>Kopers vragen een moment aan; jij bevestigt.</span></span>
+                                </label>
+                                <label class="fn-check">
+                                    <input type="checkbox" :checked="draft?.pickup_only" @change="set('pickup_only', $event.target.checked)">
+                                    <span><strong>Alleen zelf ophalen</strong><span>Geen transport via Aucvy.</span></span>
+                                </label>
+                                <label class="d-field" style="max-width:260px" x-show="! draft?.pickup_only" x-cloak>Transport vanaf (optioneel)
+                                    <span class="d-input-wrap"><i aria-hidden="true">&euro;</i>
+                                        <input type="text" inputmode="decimal" class="d-input is-amount tabular" :value="euro(draft?.transport_from_cents)" @change="setEuro('transport_from_cents', $event.target.value)">
+                                    </span>
+                                </label>
+                            </div>
+
                             <div class="fn-block">
                                 <div class="d-titleline">
-                                    <h2 class="d-h2">Altijd inbegrepen</h2>
+                                    <h2 class="d-h2">Hier zien kopers je kavel</h2>
+                                    <span class="fn-need is-auto">Gaat vanzelf</span>
                                 </div>
                                 <div class="fn-checklist">
                                     <div><span class="ok" aria-hidden="true"><x-v4.icon name="check" :size="14" stroke="3" /></span><span><strong>Aucvy zoekresultaten</strong><span>Je kavel is vindbaar voor alle kopers.</span></span></div>
@@ -785,10 +860,11 @@
                             {{-- Verspreiden (briefing nieuwe functies): de deelkit dekt elk kanaal vanaf dag één; koppelingen komen per kanaal. --}}
                             <div class="fn-block">
                                 <div class="d-titleline">
-                                    <h2 class="d-h2">Extra kanalen</h2>
+                                    <h2 class="d-h2">Zelf delen, na het live gaan</h2>
+                                    <span class="fn-need is-optional">Optioneel</span>
                                     <x-dashboard.help text="Social push: één planning met drie momenten (start, dag voor sluiting, laatste uur) die je in één keer goedkeurt. Een gekoppeld kanaal plaatst Aucvy zelf; koppelen doe je bij Instellingen, Koppelingen." />
                                 </div>
-                                <p class="d-lead">Zodra de kavel live staat, krijg je per kanaal een tekst van Nova, een beeld in drie formaten en een link met herkomst. Je plaatst zelf en ziet de klikken per kanaal.</p>
+                                <p class="d-lead">Hier hoef je nu niets te doen. Zodra de kavel live staat, krijg je per kanaal een kant-en-klare tekst, een beeld in drie formaten en een link. Je plaatst zelf en ziet de klikken per kanaal.</p>
                                 <div class="fn-channels">
                                     @foreach (['Marktplaats', 'Facebook', 'Instagram', 'LinkedIn', 'WhatsApp', 'Mail'] as $channel)
                                         <div><span>{{ $channel }}</span><span class="d-tag tone-grey">Deelkit</span></div>
@@ -808,10 +884,10 @@
                             </div>
 
                             {{-- Rekenvoorbeeld op de startprijs, de vaste prijs of anders € 3.000: geen belofte, wel de som. --}}
-                            <div class="fn-block" x-data="{ get basis() { return meta.buy_now_price_cents || meta.start_price_cents || meta.dutch_start_cents || 300000; } }">
+                            <div class="fn-block" x-data="{ get basis() { return askedCents() || 300000; } }">
                                 <div class="d-titleline">
                                     <h2 class="d-h2">Rekenvoorbeeld</h2>
-                                    <x-dashboard.help text="Het tarief is een staffel op je omzet van de laatste twaalf maanden en ligt vast op het moment van verkoop. Het voorbeeld rekent met je startprijs of vaste prijs; het is geen belofte." />
+                                    <x-dashboard.help text="Het tarief is een staffel op je omzet van de laatste twaalf maanden: over een grens zakt het direct, op 1 januari wordt het herzien. Het ligt vast op het moment van verkoop. Het voorbeeld rekent met je startprijs of vaste prijs; het is geen belofte." />
                                 </div>
                                 <p class="d-lead">Bij een eindbod van <b class="tabular" x-text="money(basis)"></b> ontvang jij <b class="tabular" x-text="money(basis - Math.round(basis * fee / 100) - Math.round(Math.round(basis * fee / 100) * {{ $vatPercent }} / 100))"></b>.</p>
                                 <div class="d-rows">
@@ -820,26 +896,6 @@
                                     <div class="d-row"><span>Btw over succesfee ({{ rtrim(rtrim(number_format($vatPercent, 1, ',', ''), '0'), ',') }}%)</span><strong x-text="'- ' + money(Math.round(Math.round(basis * fee / 100) * {{ $vatPercent }} / 100))"></strong></div>
                                     <div class="d-row" style="font-size:15px;font-weight:800"><span>Jij ontvangt</span><strong x-text="money(basis - Math.round(basis * fee / 100) - Math.round(Math.round(basis * fee / 100) * {{ $vatPercent }} / 100))"></strong></div>
                                 </div>
-                            </div>
-
-                            <div class="fn-block d-stack">
-                                <div class="d-titleline">
-                                    <h2 class="d-h2">Bezichtigen en ophalen</h2>
-                                    <x-dashboard.help text="Bij een kijkdag stellen kopers een moment voor; jij bevestigt, daarna krijgen ze het adres." />
-                                </div>
-                                <label class="fn-check">
-                                    <input type="checkbox" :checked="draft?.viewing_available" @change="set('viewing_available', $event.target.checked)">
-                                    <span><strong>Bezichtiging mogelijk (kijkdag)</strong></span>
-                                </label>
-                                <label class="fn-check">
-                                    <input type="checkbox" :checked="draft?.pickup_only" @change="set('pickup_only', $event.target.checked)">
-                                    <span><strong>Alleen zelf ophalen</strong><span>Geen transport via Aucvy.</span></span>
-                                </label>
-                                <label class="d-field" style="max-width:260px" x-show="! draft?.pickup_only" x-cloak>Transport vanaf
-                                    <span class="d-input-wrap"><i aria-hidden="true">&euro;</i>
-                                        <input type="text" inputmode="decimal" class="d-input is-amount tabular" :value="euro(draft?.transport_from_cents)" @change="setEuro('transport_from_cents', $event.target.value)">
-                                    </span>
-                                </label>
                             </div>
                         </section>
 
@@ -852,9 +908,6 @@
                                 <p class="fn-note is-warn" x-show="! loggedIn" x-cloak>
                                     <span><strong>Nog één stap: je zakelijke account.</strong> Je concept is bewaard en gaat mee. Publiceren kan alleen met een geverifieerd zakelijk account. Heb je er al een? Log dan in.</span>
                                 </p>
-                                <p class="fn-note is-warn" x-show="loggedIn && ! canPublish" x-cloak>
-                                    <span><strong>Nog niet alles is in orde.</strong> De punten hieronder moeten eerst af.</span>
-                                </p>
 
                                 <article class="fn-lotline">
                                     <span class="thumb" aria-hidden="true">
@@ -863,10 +916,10 @@
                                     </span>
                                     <div class="text">
                                         <strong x-text="draft?.title || 'Nog zonder titel'"></strong>
-                                        <span class="d-muted" x-text="[({auction: 'Veiling', dutch: 'Afslag', buy_now: 'Koop direct'})[meta.sale_type], (meta.duration_days ?? 7) + ' dagen', ({{ Js::from($categoryNames) }})[draft?.category_id]].filter(Boolean).join(' · ')"></span>
+                                        <span class="d-muted" x-text="[({auction: 'Veiling', dutch: 'Afslag', buy_now: 'Koop direct'})[meta.sale_type], durationDays() + ' dagen', ({{ Js::from($categoryNames) }})[draft?.category_id]].filter(Boolean).join(' · ')"></span>
                                     </div>
-                                    <div class="amount" x-show="meta.start_price_cents || meta.dutch_start_cents || meta.buy_now_price_cents">
-                                        <b class="tabular" x-text="money(meta.buy_now_price_cents && meta.sale_type === 'buy_now' ? meta.buy_now_price_cents : (meta.sale_type === 'dutch' ? meta.dutch_start_cents : meta.start_price_cents))"></b>
+                                    <div class="amount" x-show="askedCents()">
+                                        <b class="tabular" x-text="money(askedCents())"></b>
                                         <span x-text="meta.sale_type === 'buy_now' ? 'Vaste prijs' : 'Startprijs'"></span>
                                     </div>
                                 </article>
@@ -913,12 +966,12 @@
 
                         {{-- Navigatie: terug werkt, elke stap is omkeerbaar. --}}
                         <div class="fn-nav">
-                            <button type="button" class="d-btn d-btn-secondary d-btn-sq" x-show="step > 0" @click="step--">Terug</button>
+                            <button type="button" class="d-btn d-btn-secondary" x-show="step > 0" @click="step--">Terug</button>
                             <span class="d-muted" x-show="saving" x-cloak>Opslaan…</span>
                             <span class="d-muted" style="color:#177249" x-show="saved" x-cloak>Opgeslagen</span>
-                            <button type="button" class="d-btn d-btn-sq" style="margin-left:auto" x-show="step < 7 && ! (step === 2 && ivy.proposal)" @click="step++"
+                            <button type="button" class="d-btn" style="margin-left:auto" x-show="step < 7 && ! (step === 2 && ivy.proposal)" @click="goTo(step + 1)"
                                     x-text="({{ Js::from($nextLabels) }})[step] ?? 'Volgende'">{{ $nextLabels[0] }}</button>
-                            <button type="button" class="d-btn d-btn-sq" style="margin-left:auto" x-show="step === 7" x-cloak @click="publish()" :disabled="! canPublish">
+                            <button type="button" class="d-btn" style="margin-left:auto" x-show="step === 7" x-cloak @click="publish()" :disabled="! canPublish">
                                 <span x-text="loggedIn ? 'Publiceer deze kavel' : 'Inloggen en publiceren'">Publiceer deze kavel</span>
                             </button>
                         </div>
@@ -950,8 +1003,8 @@
                         {{-- Stap 5: de waarde-indicatie van Atlas naast de prijzen. --}}
                         <div class="fn-sidecard" x-show="step === 4 && draft?.value_min_cents != null" x-cloak>
                             <div class="d-titleline">
-                                <h2 class="d-h3">Waarde-indicatie van Atlas</h2>
-                                <x-dashboard.help class="is-end" text="Uit vergelijkbare verkopen. Een range, geen belofte." />
+                                <h2 class="d-h3">Waarde-indicatie</h2>
+                                <x-dashboard.help class="is-end" text="Atlas, de rekenhulp van Ivy, schat dit uit vergelijkbare verkopen. Een range, geen belofte: de markt bepaalt de eindprijs." />
                             </div>
                             <div class="d-big tabular" style="font-size:20px;margin-top:6px" x-text="money(draft?.value_min_cents) + ' – ' + money(draft?.value_max_cents)"></div>
                         </div>
@@ -966,9 +1019,9 @@
                                 </span>
                                 <div class="text">
                                     <strong x-text="draft?.title || 'Je titel komt hier'"></strong>
-                                    <span class="d-muted" x-show="meta.start_price_cents || meta.dutch_start_cents || meta.buy_now_price_cents">
+                                    <span class="d-muted" x-show="askedCents()">
                                         <span x-text="meta.sale_type === 'buy_now' ? 'Vaste prijs' : 'Startprijs'"></span>
-                                        <b class="tabular" style="color:#0e1526" x-text="money(meta.buy_now_price_cents && meta.sale_type === 'buy_now' ? meta.buy_now_price_cents : (meta.sale_type === 'dutch' ? meta.dutch_start_cents : meta.start_price_cents))"></b>
+                                        <b class="tabular" style="color:#0e1526" x-text="money(askedCents())"></b>
                                     </span>
                                 </div>
                             </article>
@@ -979,6 +1032,7 @@
                             <h2 class="d-h3">Samenvatting</h2>
                             <div class="d-rows" style="margin-top:6px">
                                 <div class="d-row"><span class="d-muted">Verkoopvorm</span><strong x-text="({auction: 'Veiling', dutch: 'Afslag', buy_now: 'Koop direct'})[meta.sale_type] ?? '-'"></strong></div>
+                                <div class="d-row" x-show="meta.sale_type === 'auction' && meta.buy_now_price_cents" x-cloak><span class="d-muted">Koop direct</span><strong class="tabular" x-text="money(meta.buy_now_price_cents)"></strong></div>
                                 <div class="d-row"><span class="d-muted">Foto's</span><strong x-text="draft?.media.length ?? 0"></strong></div>
                                 <div class="d-row"><span class="d-muted">Documenten</span><strong x-text="draft?.documents.length ?? 0"></strong></div>
                                 <div class="d-row"><span class="d-muted">Waarde-indicatie</span><strong x-text="draft?.value_min_cents != null ? money(draft.value_min_cents) + ' – ' + money(draft.value_max_cents) : 'nog geen'"></strong></div>
@@ -989,6 +1043,7 @@
 
                     </aside>
                 </div>
-            </div>
+          </div>
+        </div>
     </div>
 </x-layouts.funnel>

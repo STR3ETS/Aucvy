@@ -20,16 +20,6 @@
         ['Jij kiest en keurt goed', 'Veiling, afslag of koop direct. Zonder jouw akkoord gaat niets live.', 'Jij beslist, Finn adviseert', ['finn'], null],
         ['Verkocht en uitbetaald', 'Betaling en uitbetaling lopen via het platform. Transport regel je met de koper.', 'Flow', ['flow'], 'verkoop-6'],
     ];
-    // De zes specialisten rond het brein, Ivy eerst: naam, vakgebied, wat ze doen en een voorbeeld van hun werk.
-    // De voorbeelden horen bij de heftruck uit "Hoe het werkt" en staan er als voorbeeld bij.
-    $team = [
-        ['ivy', 'Ivy', 'Coördinator', 'Herkent wat je verkoopt, verdeelt het werk en meldt alleen wat je moet weten.', 'Advertentie geschreven, waarde onderbouwd. Het wacht op jouw akkoord.'],
-        ['atlas', 'Atlas', 'Waarde', 'Waarde-indicaties en marktdata.', '€ 9.500 tot € 12.000, op basis van 14 vergelijkbare verkopen.'],
-        ['nova', 'Nova', 'Advertentie', 'Advertentietekst en promotie.', 'Titel, omschrijving en specificaties staan klaar voor jouw akkoord.'],
-        ['finn', 'Finn', 'Prijs', 'Prijsadvies en verkoopvorm.', 'Afslag past als je een vaste einddatum hebt.'],
-        ['flow', 'Flow', 'Transport', 'Transport en planning.', 'De transportindicatie staat bij de kavel; ophalen stem je af met de koper.'],
-        ['lex', 'Lex', 'Documenten', 'Documenten en voorwaarden.', 'Onderhoudshistorie en keuringsrapport toegevoegd aan de kavel.'],
-    ];
     $checks = [
         ['Geverifieerde verkopers', 'KVK-controle en identiteitscheck voordat een kavel live kan.'],
         ['Kosten vooraf zichtbaar', 'Bod, transport en btw-regeling staan bij elkaar vóórdat je biedt.'],
@@ -106,16 +96,17 @@
                 </div>
             </div>
             @php
-                // Rechts de handel van dit moment: een echte kavel uit de uitgelichte rij, liefst een veiling die nog loopt.
+                // Rechts de handel van dit moment: een echte kavel uit de uitgelichte rij die nog loopt. Is die er niet, dan een voorbeeld.
                 $heroEuro = fn (int $cents): string => '€ '.number_format(intdiv($cents, 100), 0, ',', '.');
                 $heroLots = $featured->filter(fn ($lot): bool => $lot->media->isNotEmpty() && $lot->auction !== null && ! $lot->auction->isClosed() && $lot->auction->ends_at?->isFuture());
                 // Bij voorkeur de veiling waar het meest op geboden is: die laat het platform het best zien.
                 $heroLot = $heroLots->where('sale_type', \App\Enums\SaleType::Auction)->sortByDesc(fn ($lot): int => (int) $lot->auction->bid_count)->first() ?? $heroLots->first();
                 $heroBid = $latestBid ?? null;
             @endphp
-            @if ($heroLot)
-                <div class="d-floats d-home-floats" aria-hidden="true">
-                    <div class="d-fc p1">
+            {{-- Zwevende kaarten, met de belangrijkste belofte als blauwe kaart in het midden: geen opgeld. Decoratief; de tekst staat links. --}}
+            <div class="d-floats d-home-floats" aria-hidden="true">
+                <div class="d-fc p1">
+                    @if ($heroLot)
                         <div class="d-fc-photo">
                             <img class="d-fc-img" src="{{ $heroLot->media->first()->path }}" alt="">
                             <span class="d-fc-pill is-live">Sluit {{ $heroLot->auction->ends_at->diffForHumans() }}</span>
@@ -127,36 +118,36 @@
                                 <span class="d-fc-k">{{ $heroLot->auction->bid_count }} {{ $heroLot->auction->bid_count === 1 ? 'bod' : 'biedingen' }}</span>
                             @endif
                         </div>
-                    </div>
-                    <div class="d-fc p2 is-dark">
-                        @if ($heroLot->mayShowValueComparison())
-                            <div class="d-fc-row">
-                                <img class="d-fc-face" src="{{ asset('images/agents/atlas.jpg') }}" alt="">
-                                <div><span class="d-fc-k">Atlas waardeert</span><span class="d-fc-t">{{ $heroEuro((int) $heroLot->value_min_cents) }} tot {{ $heroEuro((int) $heroLot->value_max_cents) }}</span></div>
-                            </div>
-                            <div class="d-fc-bar" style="--w:{{ max(8, min(100, (int) round(100 * ($heroLot->currentPriceCents() - $heroLot->value_min_cents) / max(1, $heroLot->value_max_cents - $heroLot->value_min_cents)))) }}%"><i></i></div>
-                            <span class="d-fc-k" style="margin-top:8px">Opgeld voor kopers: € 0</span>
+                    @else
+                        {{-- Loopt er niets, dan staat hier het voorbeeld van verderop, en dat staat er ook bij. --}}
+                        <div class="d-fc-photo">
+                            <img class="d-fc-img" src="{{ asset('images/design/vb-designkeuken.jpg') }}" alt="">
+                            <span class="d-fc-pill">Voorbeeld</span>
+                        </div>
+                        <span class="d-fc-t is-clamp">Complete designkeuken</span>
+                        <div class="d-fc-sb" style="margin-top:8px;align-items:flex-end">
+                            <div><span class="d-fc-k">Huidig bod</span><span class="d-fc-v" style="font-size:24px">€ 12.850</span></div>
+                            <span class="d-fc-k">9 bieders</span>
+                        </div>
+                    @endif
+                </div>
+                <div class="d-fc p2 is-blue d-fc-usp">
+                    <span class="d-fc-k">Voor kopers</span>
+                    <span class="d-fc-v">€ 0 <small>opgeld</small></span>
+                    <span class="d-fc-k">Er komt geen percentage bovenop je bod.</span>
+                </div>
+                <div class="d-fc p3">
+                    <div class="d-fc-row">
+                        @if ($heroBid)
+                            <span class="d-fc-ic is-ok d-fc-pop"><x-v4.icon name="gavel" :size="18" stroke="2.2" /></span>
+                            <div style="min-width:0"><span class="d-fc-k">Nieuw bod, {{ $heroBid->placed_at?->diffForHumans() ?? 'zojuist' }}</span><span class="d-fc-t">{{ $heroEuro((int) $heroBid->amount_cents) }}</span><span class="d-fc-k is-clamp">{{ $heroBid->auction->lot->title }}</span></div>
                         @else
-                            <span class="d-fc-k">Opgeld voor kopers</span>
-                            <span class="d-fc-v" style="font-size:40px">€ 0</span>
-                            <span class="d-fc-k">Alle kosten staan erbij voordat je biedt.</span>
+                            <span class="d-fc-ic is-deep d-fc-pop"><x-v4.icon name="shield-check" :size="18" stroke="2.2" /></span>
+                            <div><span class="d-fc-t">Geverifieerde verkopers</span><span class="d-fc-k">KVK en identiteit gecontroleerd.</span></div>
                         @endif
                     </div>
-                    <div class="d-fc p3">
-                        <div class="d-fc-row">
-                            @if ($heroBid)
-                                <span class="d-fc-ic is-ok d-fc-pop"><x-v4.icon name="gavel" :size="18" stroke="2.2" /></span>
-                                <div style="min-width:0"><span class="d-fc-k">Nieuw bod, {{ $heroBid->placed_at?->diffForHumans() ?? 'zojuist' }}</span><span class="d-fc-t">{{ $heroEuro((int) $heroBid->amount_cents) }}</span><span class="d-fc-k is-clamp">{{ $heroBid->auction->lot->title }}</span></div>
-                            @else
-                                <span class="d-fc-ic is-deep d-fc-pop"><x-v4.icon name="shield-check" :size="18" stroke="2.2" /></span>
-                                <div><span class="d-fc-t">Geverifieerde verkopers</span><span class="d-fc-k">KVK en identiteit gecontroleerd.</span></div>
-                            @endif
-                        </div>
-                    </div>
                 </div>
-            @else
-                <img class="d-home-hero-photo" src="{{ asset('images/v4/footer-gavel.jpg') }}" alt="" width="408" height="685">
-            @endif
+            </div>
         </div>
     </section>
 
@@ -267,65 +258,8 @@
             </div>
         </section>
 
-        {{-- Je team: Aucvy is het brein in het midden, de zes specialisten staan eromheen en voeden het (homeBrain). --}}
-        <section class="d-sec d-band-grey d-bleed d-home-team" id="zakelijk" aria-labelledby="zakelijk-title"
-                 x-data="homeBrain({{ count($team) }})">
-            <div class="d-brain-text">
-                <span class="d-pill">Je team</span>
-                <h2 id="zakelijk-title">Een verkoopteam dat nooit slaapt.</h2>
-                <p class="d-sec-lead">Zes specialisten werken samen in één brein: Aucvy. Ivy coördineert, de anderen leveren aan en jij houdt de regie.</p>
-            </div>
-
-            <div class="d-brain" @mouseenter="hover = true" @mouseleave="hover = false">
-                <div class="d-brain-stage">
-                <span class="d-brain-ring" aria-hidden="true"></span>
-                @foreach ($team as $index => [$slug, $name, $tag])
-                    @php
-                        // Zes plekken op de cirkel, Ivy bovenaan; de straal is 38% van het vlak.
-                        $angle = -90 + $index * (360 / count($team));
-                        $left = round(50 + 38 * cos(deg2rad($angle)), 2);
-                        $top = round(50 + 38 * sin(deg2rad($angle)), 2);
-                    @endphp
-                    {{-- De lijn naar het midden, met een lichtpuntje dat naar het brein loopt. --}}
-                    <span class="d-brain-spoke" :class="{ 'is-on': active === {{ $index }} }" style="--a:{{ $angle }}deg;--d:{{ round($index * -0.55, 2) }}s" aria-hidden="true"><i></i></span>
-                    <button type="button" class="d-brain-face" :class="{ 'is-on': active === {{ $index }} }" @class(['is-on' => $index === 0])
-                            style="left:{{ $left }}%;top:{{ $top }}%" @click="pick({{ $index }})" :aria-pressed="active === {{ $index }}"
-                            aria-label="{{ $name }}: {{ $tag }}">
-                        <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="" loading="lazy" width="96" height="96">
-                        <span>{{ $name }}</span>
-                    </button>
-                @endforeach
-                <div class="d-brain-core">
-                    <span class="d-brain-pulse" aria-hidden="true"></span>
-                    <span class="d-brain-pulse" aria-hidden="true"></span>
-                    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8.8 40.8 L24 10 L39.2 40.8" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35.6" r="6.9" fill="currentColor"/></svg>
-                    <strong>Aucvy</strong>
-                </div>
-                </div>
-            </div>
-
-            <div class="d-brain-below">
-                {{-- Wie er nu uitgelicht is: wat hij of zij doet, met een voorbeeld van het werk. --}}
-                <div class="d-brain-who" aria-live="polite">
-                    @foreach ($team as $index => [$slug, $name, $tag, $role, $example])
-                        <div class="d-brain-card" x-show="active === {{ $index }}" @if ($index !== 0) x-cloak @endif>
-                            <img src="{{ asset('images/agents/'.$slug.'.jpg') }}" alt="" loading="lazy" width="64" height="64">
-                            <div>
-                                <span class="d-brain-tag">{{ $tag }}</span>
-                                <h3>{{ $name }}</h3>
-                                <p>{{ $role }}</p>
-                                <p class="d-brain-example"><span>Bijvoorbeeld</span>{{ $example }}</p>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-
-                <div class="d-brain-actions">
-                    <a class="btn btn-primary" href="{{ route('business') }}">Zakelijk verkopen <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
-                    <a class="btn btn-ghost" href="{{ route('how-it-works') }}">Hoe het werkt</a>
-                </div>
-            </div>
-        </section>
+        {{-- Je team: Aucvy is het brein in het midden, de zes specialisten eromheen (ook op Zakelijk). --}}
+        <x-marketing.brain />
 
         {{-- Eerlijk vergeleken: de drie routes als één vergelijking, met de kolom van Aucvy uitgelicht. --}}
         <section class="d-sec" aria-labelledby="compare-title">

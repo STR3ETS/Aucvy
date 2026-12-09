@@ -153,3 +153,40 @@ describe('kostenopbouw voor de ui', function () {
         expect(collect($lines)->firstWhere('key', 'transport')->note)->toBe('Zelf ophalen');
     });
 });
+
+describe('de opbouw inclusief btw (kavelpagina)', function () {
+    it('toont het bod met btw en telt exact op tot het totaal', function () {
+        // Het voorbeeld uit de kavelpagina: bod € 5.290, administratie € 15, transport vanaf € 170.
+        $costs = Money::compute(VatRegime::Vat21, 529_000, 17_000, adminFeeCents: 1_500);
+        $lines = collect($costs->inclusiveLines())->keyBy('key');
+
+        expect($lines->keys()->all())->toBe(['hammer', 'admin_fee', 'transport'])
+            ->and($lines['hammer']->label)->toBe('Bod incl. btw')
+            ->and($lines['hammer']->amountCents)->toBe(529_000 + Money::percentageOf(529_000, 21))
+            ->and($lines['hammer']->note)->toBe('€ 5.290,00 + € 1.110,90 btw')
+            ->and($lines['admin_fee']->amountCents)->toBe(1_815)
+            ->and($lines['transport']->amountCents)->toBe(20_570)
+            ->and($lines->sum('amountCents'))->toBe($costs->totalCents);
+    });
+
+    it('legt een afrondingscent nooit op het bod', function () {
+        // 0,21 x 3 cent = 0,63 en 0,21 x 3 cent = 0,63, samen 1,26: per regel afgerond komt er een cent te veel uit.
+        $costs = Money::compute(VatRegime::Vat21, 3, 3, buyerPremiumPercent: 0.0);
+        $lines = collect($costs->inclusiveLines())->keyBy('key');
+
+        expect($lines['hammer']->amountCents)->toBe(3 + Money::percentageOf(3, 21))
+            ->and($lines->sum('amountCents'))->toBe($costs->totalCents);
+    });
+
+    it('zet bij de margeregeling geen btw op het bod', function () {
+        $costs = Money::compute(VatRegime::Margin, 529_000, 17_000, adminFeeCents: 1_500);
+        $lines = collect($costs->inclusiveLines())->keyBy('key');
+
+        expect($lines['hammer']->label)->toBe('Bod')
+            ->and($lines['hammer']->amountCents)->toBe(529_000)
+            ->and($lines['hammer']->note)->toBe('Margeregeling - btw niet verrekenbaar')
+            ->and($lines['transport']->amountCents)->toBe(17_000)
+            ->and($lines['admin_fee']->amountCents)->toBe(1_815)
+            ->and($lines->sum('amountCents'))->toBe($costs->totalCents);
+    });
+});

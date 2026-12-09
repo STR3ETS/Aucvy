@@ -59,9 +59,15 @@
         </div>
     </x-slot:actions>
 
-    <section class="d-routeband d-bleed" aria-labelledby="route">
-        <span class="d-pill is-dark">Klik door de route</span>
-        <h2 id="route">Zes stappen, <span class="g">één akkoord van jou.</span></h2>
+    {{-- Het witte vel over de kop, zoals op de home: de route in het klein, klikbaar per stap. --}}
+    <section class="d-lots-sheet d-route-sheet" aria-labelledby="route">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Klik door de route</span>
+                <h2 id="route">Zes stappen, één akkoord van jou.</h2>
+            </div>
+            <p class="d-sec-lead">Speelt vanzelf af. Klik een stap om te zien wat er dan gebeurt en wie het doet.</p>
+        </div>
         <div x-data="sellingDemo" class="d-route">
 
             {{-- Links: uitleg, stappen en de actie. ----------------------- --}}
@@ -87,14 +93,14 @@
                                 {{-- Voortgang van de spelende stap. --}}
                                 <span class="absolute inset-x-0 bottom-0 h-0.5 bg-aj-blue"
                                       x-show="scene === {{ $index }} && playing"
-                                      :style="`width:${progress}%`" aria-hidden="true"></span>
+                                      :style="{ width: progress + '%' }" aria-hidden="true"></span>
                             </button>
                         </li>
                     @endforeach
                 </ol>
 
                 <div class="mt-4 flex items-center gap-3">
-                    <button type="button" class="btn btn-outline-white" style="height:40px;font-size:13px"
+                    <button type="button" class="btn btn-ghost" style="height:40px;font-size:13px"
                             @click="toggle()" :aria-pressed="! playing" x-show="! reduce">
                         <span x-show="playing">Pauze</span>
                         <span x-show="! playing" x-cloak>Afspelen</span>
@@ -302,11 +308,33 @@
         </div>
     </section>
 
-    <section class="d-sec" style="padding-top:88px" aria-labelledby="weten">
-        <span class="d-pill">Goed om te weten</span>
-        <h2 id="weten">Verkopen is alleen voor bedrijven.</h2>
-        <p class="d-sec-lead">Een concept maken kan zonder account. Om te publiceren heb je een geverifieerd zakelijk account nodig. Plaatsen is gratis; de succesfee geldt alleen bij verkoop en ligt {{ $feeRange }}.</p>
-        <div class="page-actions" style="margin-top:22px">
+    {{-- Goed om te weten: dezelfde kaarten als de kosten op Hoe het werkt. --}}
+    <section class="d-sec" aria-labelledby="weten">
+        <div class="d-sec-head">
+            <div>
+                <span class="d-pill">Goed om te weten</span>
+                <h2 id="weten">Verkopen is alleen voor bedrijven.</h2>
+            </div>
+            <p class="d-sec-lead">Een concept maken kan zonder account. Om te publiceren heb je een geverifieerd zakelijk account nodig.</p>
+        </div>
+        <div class="d-sure-grid">
+            <article class="d-sure-tile is-third">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="building" :size="22" stroke="2" /></span>
+                <h3>Een zakelijk account</h3>
+                <p>Met je KVK-inschrijving en de identiteit van wie tekenbevoegd is. Een medewerker kijkt mee, meestal binnen een werkdag.</p>
+            </article>
+            <article class="d-sure-tile is-third">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="upload" :size="22" stroke="2" /></span>
+                <h3>Gratis plaatsen</h3>
+                <p>Geen abonnement en geen plaatsingskosten. Je concept bewaren we ook als je nog niet bent ingelogd.</p>
+            </article>
+            <article class="d-sure-tile is-third is-dark">
+                <span class="d-sure-ic" aria-hidden="true"><x-v4.icon name="banknote" :size="22" stroke="2" /></span>
+                <h3>Succesfee bij verkoop</h3>
+                <p>Alleen over een geslaagde verkoop, {{ $feeRange }}. Je ziet het bedrag vóór je publiceert.</p>
+            </article>
+        </div>
+        <div class="d-sure-actions">
             <a class="btn btn-primary" href="{{ route('register', ['soort' => 'zakelijk']) }}">Zakelijk account aanmaken <x-v4.icon name="arrow-right" :size="15" stroke="2.4" /></a>
             <a class="btn btn-ghost" href="{{ route('business') }}">Zakelijk verkopen</a>
         </div>

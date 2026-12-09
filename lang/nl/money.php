@@ -16,6 +16,7 @@ return [
 
     'lines' => [
         'hammer' => 'Bod',
+        'hammer_inclusive' => 'Bod incl. btw',
         'buyer_premium' => 'Opgeld',
         'admin_fee' => 'Administratiekosten',
         'transport' => 'Transport',
@@ -28,6 +29,9 @@ return [
 
     'notes' => [
         'admin_fee' => 'Per bestelling, voor de factuur en de afhandeling; exclusief btw.',
+        'admin_fee_inclusive' => 'Per bestelling, voor de factuur en de afhandeling.',
+        'hammer_inclusive' => ':hammer + :vat btw',
+        'vat_included' => 'waarvan :vat btw',
         // Zichtbaar maken dát er een margeregeling geldt is geen detail: het
         // scheelt een zakelijke koper 21% die hij niet kan terugvorderen.
         'margin' => 'Margeregeling - btw niet verrekenbaar',

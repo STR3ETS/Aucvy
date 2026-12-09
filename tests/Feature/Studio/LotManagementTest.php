@@ -166,7 +166,8 @@ it('dupliceert naar een nieuw concept met foto, documenten en instellingen', fun
         ->and($copy->media()->count())->toBe(1)
         ->and($copy->documents()->count())->toBe(1)
         ->and($copy->draft_meta['sale_type'])->toBe('auction')
-        ->and($copy->draft_meta['ownership_declared'])->toBeTrue()
+        // Een kopie is een nieuw object: de eigendomsverklaring komt niet mee.
+        ->and($copy->draft_meta)->not->toHaveKey('ownership_declared')
         ->and($copy->draft_token)->not->toBeNull();
 
     $this->actingAs($seller)->get(route('sell', ['concept' => $copy->id]))->assertOk()->assertSee('#'.$copy->public_id);

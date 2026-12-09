@@ -596,6 +596,20 @@ export default function auction(initialState) {
 
         // Weergave -----------------------------------------------------------
 
+        /**
+         * Een bedrag plus btw, zoals de grote prijs het toont. Zelfde afronding
+         * als Money::percentageOf() op de server: halve centen naar boven.
+         */
+        withVat(cents) {
+            const basisPoints = this.state.vat_basis_points ?? 0;
+
+            return cents + Math.floor((cents * basisPoints + 5000) / 10000);
+        },
+
+        get vatIncluded() {
+            return (this.state.vat_basis_points ?? 0) > 0;
+        },
+
         formatCents(cents) {
             return '€ ' + (cents / 100).toLocaleString('nl-NL', {
                 minimumFractionDigits: 2,

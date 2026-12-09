@@ -19,8 +19,10 @@ final class PlatformFacts
 {
     /**
      * De succesfee als staffel over de omzet van de verkoper op Aucvy in de
-     * laatste twaalf maanden. Het tarief ligt vast op het moment van verkoop
-     * en wordt nooit achteraf verrekend.
+     * laatste twaalf maanden. Gaat de omzet over een grens, dan zakt het
+     * tarief direct; omhoog gaat het alleen bij de herziening op 1 januari
+     * (SellerFeeTier). Het tarief ligt vast op het moment van verkoop en
+     * wordt nooit achteraf verrekend.
      *
      * @return list<array{up_to_cents: int|null, percent: float}>
      */
@@ -38,11 +40,18 @@ final class PlatformFacts
     }
 
     /**
-     * Het tarief voor deze verkoper, nu.
+     * Het tarief voor deze verkoper, nu: het laagste van wat op het account
+     * staat en wat de omzet van nu verdient.
      */
     public static function feePercentageFor(?Company $company): float
     {
-        return self::tierFor(self::revenueCentsFor($company))['percent'];
+        $earned = self::tierFor(self::revenueCentsFor($company))['percent'];
+
+        if ($company?->fee_tier_percentage === null) {
+            return $earned;
+        }
+
+        return min($earned, (float) $company->fee_tier_percentage);
     }
 
     /**
@@ -63,15 +72,21 @@ final class PlatformFacts
 
     /**
      * De volgende, lagere trede en hoeveel omzet daar nog voor nodig is.
+     * Met het huidige tarief erbij telt de trede waar de verkoper nu op
+     * staat, ook als zijn omzet sindsdien is gezakt.
      *
      * @return array{percent: float, remaining_cents: int}|null
      */
-    public static function nextTierFor(int $revenueCents): ?array
+    public static function nextTierFor(int $revenueCents, ?float $currentPercent = null): ?array
     {
         $tiers = self::feeTiers();
 
         foreach ($tiers as $index => $tier) {
-            if ($tier['up_to_cents'] === null || $revenueCents < $tier['up_to_cents']) {
+            $isCurrent = $currentPercent === null
+                ? $tier['up_to_cents'] === null || $revenueCents < $tier['up_to_cents']
+                : $tier['percent'] <= $currentPercent;
+
+            if ($isCurrent) {
                 $next = $tiers[$index + 1] ?? null;
 
                 return $next === null ? null : ['percent' => $next['percent'], 'remaining_cents' => max(0, (int) $tier['up_to_cents'] - $revenueCents)];

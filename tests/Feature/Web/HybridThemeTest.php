@@ -27,7 +27,7 @@ it('geeft kavel plaatsen een eigen schil zonder sitemenu en voettekst', function
         ->assertSee('class="fn-question"', escape: false)
         ->assertDontSee('fn-card', escape: false)
         ->assertSee('Opslaan en sluiten')
-        ->assertSee('Stap <span x-text="step + 1">1</span> van 8', escape: false)
+        ->assertSee('Stap 1 van 8')
         ->assertDontSee('class="header', escape: false)
         ->assertDontSee('footer-c');
 });
