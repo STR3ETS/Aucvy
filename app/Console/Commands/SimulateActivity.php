@@ -327,12 +327,19 @@ final class SimulateActivity extends Command
      * biedingen, foto's en bestellingen. Kavels van andere accounts blijven
      * staan. Een bestelling houdt een kavel vast (restrict), dus eerst de
      * beoordelingen en de boekingen, dan de bestellingen, dan de kavels.
+     *
+     * Een kavel gaat zacht weg, zijn veiling blijft dus bestaan. Die wordt
+     * hier gesloten, ook bij eerder weggehaalde demokavels; anders probeert
+     * het vangnet (auctions:close-overdue) hem elke minuut te sluiten en
+     * faalt het op de kavel die er niet meer is.
      */
     private function purge(): int
     {
-        $lotIds = Lot::query()->whereIn('seller_id', collect($this->bots())->pluck('id'))->pluck('id');
+        $botIds = collect($this->bots())->pluck('id');
+        $lotIds = Lot::query()->whereIn('seller_id', $botIds)->pluck('id');
+        $everyLotId = Lot::withTrashed()->whereIn('seller_id', $botIds)->pluck('id');
 
-        DB::transaction(function () use ($lotIds): void {
+        DB::transaction(function () use ($lotIds, $everyLotId): void {
             foreach ($lotIds->chunk(200) as $chunk) {
                 $orderIds = Order::query()->whereIn('lot_id', $chunk)->pluck('id');
 
@@ -340,6 +347,10 @@ final class SimulateActivity extends Command
                 LedgerEntry::query()->whereIn('order_id', $orderIds)->delete();
                 Order::query()->whereIn('id', $orderIds)->delete();
                 Lot::query()->whereIn('id', $chunk)->delete();
+            }
+
+            foreach ($everyLotId->chunk(200) as $chunk) {
+                Auction::query()->whereIn('lot_id', $chunk)->whereNull('closed_at')->update(['closed_at' => now()]);
             }
         });
 

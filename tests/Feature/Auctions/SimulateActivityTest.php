@@ -116,7 +116,11 @@ it('haalt met --purge alleen de kavels van de simulatiebieders weg, ook met een 
     $bot = User::query()->where('email', 'sim1@aucvy.test')->firstOrFail();
 
     $botLot = Lot::factory()->live()->create(['seller_id' => $bot->id]);
-    Auction::factory()->create(['lot_id' => $botLot->id]);
+    $botAuction = Auction::factory()->create(['lot_id' => $botLot->id]);
+    // Een demokavel van een eerdere opruiming: weg, maar zijn veiling stond nog open.
+    $earlierLot = Lot::factory()->live()->create(['seller_id' => $bot->id]);
+    $earlierAuction = Auction::factory()->create(['lot_id' => $earlierLot->id, 'ends_at' => now()->subHour()]);
+    $earlierLot->delete();
     $soldLot = Lot::factory()->create(['seller_id' => $bot->id]);
     $order = Order::factory()->create(['lot_id' => $soldLot->id]);
     Review::factory()->create(['order_id' => $order->id]);
@@ -128,7 +132,11 @@ it('haalt met --purge alleen de kavels van de simulatiebieders weg, ook met een 
 
     expect(Lot::query()->whereKey([$botLot->id, $soldLot->id])->exists())->toBeFalse()
         ->and(Order::query()->whereKey($order->id)->exists())->toBeFalse()
-        ->and($otherLot->fresh())->not->toBeNull();
+        ->and($otherLot->fresh())->not->toBeNull()
+        // Geen open veilingen zonder kavel: het vangnet hoeft er niets meer mee.
+        ->and($botAuction->fresh()->closed_at)->not->toBeNull()
+        ->and($earlierAuction->fresh()->closed_at)->not->toBeNull()
+        ->and(Auction::overdue()->count())->toBe(0);
 });
 
 it('plaatst met --kitchens keukens om op te bieden en af te mijnen, met foto en lopend tot na de eindtijd', function () {
