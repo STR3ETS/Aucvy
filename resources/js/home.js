@@ -147,6 +147,17 @@ export default function initHome() {
    | de kaart een ander bedrag zien dan de kavelpagina.
    */
   const fmtCents = cents => '€ ' + Math.round(cents / 100).toLocaleString('nl-NL');
+  // De timer hoort bij de dichtstbijzijnde voorouder die er een heeft: de
+  // kaarten verschillen in opmaak (.meta, .d-lotcard-meta, de uitgelichte kavel).
+  const dutchTimers = new WeakMap();
+  const timerFor = (dutch) => {
+    if (! dutchTimers.has(dutch)) {
+      let scope = dutch.parentElement;
+      while (scope && ! scope.querySelector('[data-dutch-timer]')) scope = scope.parentElement;
+      dutchTimers.set(dutch, scope ? scope.querySelector('[data-dutch-timer]') : null);
+    }
+    return dutchTimers.get(dutch);
+  };
   function dutchTick() {
     document.querySelectorAll('[data-dutch]').forEach(dutch => {
       const d = dutch.dataset;
@@ -155,7 +166,7 @@ export default function initHome() {
       const now = Date.now() + parseInt(d.offset, 10);
       const elapsed = Math.floor((now - new Date(d.dutchStartsAt).getTime()) / 1000);
       const start = parseInt(d.dutchStart, 10), floor = parseInt(d.dutchFloor, 10), step = parseInt(d.dutchStep, 10), interval = parseInt(d.dutchInterval, 10);
-      const timer = dutch.closest('.meta')?.querySelector('[data-dutch-timer]');
+      const timer = timerFor(dutch);
       if (elapsed < 0) { if (timer) timer.textContent = 'start over ' + (-elapsed) + 's'; return; }
       const price = Math.max(floor, start - Math.floor(elapsed / interval) * step);
       const shown = parseInt(d.shown || d.dutchStart, 10);
